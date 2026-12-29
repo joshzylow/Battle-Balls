@@ -121,6 +121,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 @media(max-height:640px){.tile img{width:30px;height:30px}.acts .b{min-height:32px;padding-top:2px;padding-bottom:3px}.ls .b.wide{min-height:32px;padding:3px}.ls{gap:3px}}
 #tut{position:absolute;left:6px;right:6px;top:6px;z-index:5;background:#241a12ee;padding:8px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}#tut[hidden]{display:none}#tutTxt{font-size:18px;line-height:1.15}#tutSkip{flex:0 0 auto}.tutGlow{box-shadow:0 0 0 3px var(--gold)!important;animation:tutPulse .7s infinite alternate}@keyframes tutPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
 .cbx.locked{opacity:.55}.qmark{width:40px;height:40px;display:grid;place-items:center;background:#17120e;color:var(--dim);font-size:28px;margin:0 auto}
+details.more{margin-top:6px}details.more>summary{display:block;cursor:pointer;background:#3a2c20;color:var(--cream);padding:5px 9px;font-size:17px;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'+ '}details.more[open]>summary::before{content:'- '}
 </style></head><body><div id="app">
 <div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
 <div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas><div id="tut" class="fr" hidden><span id="tutTxt"></span><button class="b" id="tutSkip">Skip</button></div></div></div>
@@ -841,6 +842,7 @@ const slotsFull=i=>i.type==='skill'&&!G.player.skills[i.skill]&&Object.keys(G.pl
 function verdict(i){if(i.type==='weapon')return sameWeapon(i)?['WEAPON UP','up']:['NEW WEAPON','swap'];return G.player.skills[i.skill]?['SKILL UP','up']:slotsFull(i)?['SWAP SKILL','swap']:['NEW SKILL','new']}
 const itemIcon=i=>i.type==='weapon'?ICONS.themed[i.weapon.icon]:iconFor(i.skill),itemName=i=>i.type==='weapon'?i.weapon.name:SKILL[i.skill].name,itemSkill=i=>i.type==='weapon'?i.weapon.skill:i.skill;
 const dl=(a,b)=>a===b?`<b>${b}</b>`:`${a} <i class="ar"></i> <b class="${b>a?'up':'down'}">${b}</b>`;
+const moreInfo=h=>h?`<details class="more"><summary>More info</summary>${h}</details>`:'';
 const comboHtml=(id,skip)=>{const c=combosWith(id,ownedAll().filter(o=>o!==skip)).slice(0,2);return box('co','COMBOS WITH YOUR BUILD',c.map(k=>`<div class="cb"><img src="${iconFor(k.id)}" alt=""><span>${k.txt}</span></div>`).join(''))};
 /* recipe: both parts with the level you have, then the result */
 function part(id,add=0){const l=(G&&G.player.skills[id]||0)+add,ok=l>=BAL.fuseLv;return`<span class="pt ${ok?'ok':l?'half':''}"><img src="${iconFor(id)}" alt="${SKILL[id].name}"><em>${Math.min(l,99)}/${BAL.fuseLv}</em></span>`}
@@ -853,12 +855,12 @@ function skillPanel(id,lv,extra=''){const s=SKILL[id];return(extra||`<h3>${s.nam
 function lootPanel(){
   const p=G.player,x=L.sel;
   if(typeof x==='number'){const i=G.loot[x];
-    if(i.type==='weapon')return weaponPanel(afterPick(i),p.weapon,1)+comboHtml(i.weapon.skill,p.weapon.skill);
+    if(i.type==='weapon')return weaponPanel(afterPick(i),p.weapon,1)+moreInfo(comboHtml(i.weapon.skill,p.weapon.skill));
     const cur=p.skills[i.skill]||0,s=SKILL[i.skill],n=!cur&&p.weapon.skill!==s.id?(p.sets[s.cat]||0)+1:0,hp=i.rarity?`, and +${rarHp(i.rarity)} max health`:'';
     const cl=(a,b)=>`<div class="cells"><span><em>Level</em>${dl(a,b)}</span>${i.rarity?`<span><em>Max health</em><b class="up">+${rarHp(i.rarity)}</b></span>`:''}<span><em>Rarity</em><b>${RARITIES[i.rarity][0]}</b></span></div>`;const why=cur?box('good','SKILL UP',cl(cur,cur+i.levels)):slotsFull(i)?box('bad','SWAP SKILL',L.rep?`You lose ${SKILL[L.rep].name}.`:'Your slots are full. Tap a skill below to give it up.'):box('good','NEW SKILL',cl(i.levels,i.levels));
-    return skillPanel(i.skill,0,why)+comboHtml(i.skill)+(n===2||n===4?box('se',`COMPLETES ${n} ${s.cat.toUpperCase()}`,SETS[s.cat][n/2-1]):'')+recipe(i.skill,i.levels)}
-  if(x==='weapon')return weaponPanel(p.weapon)+comboHtml(p.weapon.skill);
-  return skillPanel(x,skillLv(p,x))+comboHtml(x)+recipe(x,0)}
+    return skillPanel(i.skill,0,why)+moreInfo(comboHtml(i.skill)+(n===2||n===4?box('se',`COMPLETES ${n} ${s.cat.toUpperCase()}`,SETS[s.cat][n/2-1]):'')+recipe(i.skill,i.levels))}
+  if(x==='weapon')return weaponPanel(p.weapon)+moreInfo(comboHtml(p.weapon.skill));
+  return skillPanel(x,skillLv(p,x))+moreInfo(comboHtml(x)+recipe(x,0))}
 function stripHtml(){const p=G.player,ids=Object.keys(p.skills),it=typeof L.sel==='number'&&G.loot[L.sel],sw=it&&it.type==='weapon',lv=it&&it.type==='skill'&&it.skill,rep=it&&slotsFull(it);
   let h=`<button class="slot wpn ${L.sel==='weapon'?'on':''} ${sw?'tgt':''}" data-b="weapon" style="--rc:${RARITIES[p.weapon.rarity][1]}" aria-label="${p.weapon.name}"><span class="im"><img src="${ICONS.themed[p.weapon.icon]}" alt=""></span></button>`;
   for(let i=0;i<Math.max(slotsNow(),ids.length);i++){const id=ids[i];h+=id?`<button class="slot ${SKILL[id].from?'fus':''} ${L.sel===id?'on':''} ${lv===id||L.rep===id?'tgt':''} ${rep?'pickme':''}" data-b="${id}" aria-label="${SKILL[id].name}"><span class="im"><img src="${iconFor(id)}" alt=""><span class="lv">${skillLv(p,id)}</span></span></button>`:`<span class="slot ${it&&i===ids.length&&verdict(it)[1]==='new'?'tgt':''}"><span class="im"></span></span>`}
@@ -1425,7 +1427,7 @@ let holdT=0,held=false;$('build').addEventListener('pointerdown',ev=>{held=false
 $('build').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b||!G)return;if(held){held=false;return}const k=b.dataset.s,id=k==='weapon'?G.player.weapon.skill:k;
   if(BM()&&isTap(id)&&canAim()&&cdReady(G.player,id)){G.arm=G.arm===id?null:id;sfx('pick');renderBuild();renderEnemies();if(tutStep===1&&G.arm){tutStep=2;tutShow()}return}readSlot(k)};
 function readSlot(k){const p=G.player;
-  info(k==='weapon'?weaponPanel(p.weapon)+(p.hits?`<div class="st">This wave: ${p.hits} hit${p.hits===1?'':'s'} landed, ${Math.round(wDmg(p))} damage now.</div>`:'')+comboHtml(p.weapon.skill):skillPanel(k,skillLv(p,k))+comboHtml(k)+recipe(k,0))}
+  info(k==='weapon'?weaponPanel(p.weapon)+(p.hits?`<div class="st">This wave: ${p.hits} hit${p.hits===1?'':'s'} landed, ${Math.round(wDmg(p))} damage now.</div>`:'')+moreInfo(comboHtml(p.weapon.skill)):skillPanel(k,skillLv(p,k))+moreInfo(comboHtml(k)+recipe(k,0)))}
 $('sets').onclick=ev=>{const b=ev.target.closest('[data-set]');if(!b||!G)return;const c=b.dataset.set,n=G.player.sets[c];info(`<h3>${tag(c)} You have ${n}</h3><p class="${n>=2?'up':''}">2 skills: ${SETS[c][0]}.</p><p class="${n>=4?'up':''}">4 skills: ${SETS[c][1]}.</p><p>Your weapon's skill counts.</p>`)};
 $('enemyBuild').onclick=ev=>{const b=ev.target.closest('[data-id]');const e=b&&G&&G.enemies.find(e=>e.id==b.dataset.id);if(e)enemyInfo(e)};
 cv.onclick=ev=>{if(!G||G.state!=='fight'||performance.now()-dragged<250)return;const r=cv.getBoundingClientRect(),q={x:(ev.clientX-r.left)/r.width*W,y:(ev.clientY-r.top)/r.height*H},e=nearest(q,G.enemies.filter(x=>!x.dead));if(e&&dist(q,e)<e.r+30)enemyInfo(e)};
