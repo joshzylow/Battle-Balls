@@ -19,7 +19,7 @@ img{image-rendering:pixelated}.ic{width:18px;height:18px;vertical-align:-3px}
 #battleLabel,.wp{font:28px/1 Pix;white-space:nowrap}.wp{color:var(--gold);text-align:right}
 .path{display:flex;gap:5px;align-items:center}.path i{width:10px;height:10px;background:#4a3a2b}.path i.done{background:var(--dim)}.path i.now{background:var(--gold);width:14px;height:14px}.path i.boss{width:18px;height:18px;background:none}.path i.boss img{width:18px;height:18px;display:block}.path i.boss.now{box-shadow:0 0 0 2px var(--gold)}
 #mid{display:grid;place-items:center;container-type:size;min-height:240px}
-#arenaWrap{margin:0;--fc:var(--cream);background:#000;width:min(100cqw - 6px,(100cqh - 6px)*.8383)}
+#arenaWrap{position:relative;margin:0;--fc:var(--cream);background:#000;width:min(100cqw - 6px,(100cqh - 6px)*.8383)}
 canvas{display:block;width:100%;aspect-ratio:560/668;image-rendering:pixelated;touch-action:manipulation}
 #ctl{display:flex;gap:4px;align-items:center;justify-content:space-between}
 .enemies{display:flex;gap:2px;flex:1;min-width:0}.en{background:none;border:0;padding:4px 2px;flex:0 1 34px;min-width:0;min-height:44px;display:grid;justify-items:center;align-content:center;gap:4px}.en img{width:24px;height:24px;max-width:100%;object-fit:contain}.en.dead{opacity:.25}.hp{height:4px;width:26px;max-width:100%;background:var(--ink);display:block}.hp i{display:block;height:100%;background:var(--red)}
@@ -119,9 +119,10 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 .tile{display:flex;flex-direction:column;align-items:center}.pr{margin-top:auto}.dm{white-space:nowrap}.acts{grid-template-columns:1fr 1fr 1fr}.vd{font:400 17px/1 Pix;padding:2px 0 3px}.tile .vd,.tile .vd.swap,.tile .vd.new{color:var(--ink)}.tw_{background:#1c2a38!important}.tw_.on{background:#2c4258!important}.tw_ .vd{background:#8fc4f0!important}.ts_{background:#2c1f38!important}.ts_.on{background:#432e58!important}.ts_ .vd{background:#d4a4ff!important}.tw_ img{border-radius:50%}.wdmg{font:400 16px/1 Pix;color:#a9d4f5;padding:0 0 1px;text-align:center}.pr{width:calc(100% + 8px);margin-bottom:-6px;padding:2px 0 3px;background:#17120f;color:var(--gold);font-size:19px;text-align:center;align-self:end}.poor .pr{color:#ff8a78}.poor img{opacity:.55}.cost{background:#17120f;color:var(--gold);padding:0 7px 2px;margin-left:6px}
 @media(max-height:760px){.tile img{width:38px;height:38px}.tile b{min-height:0}.vd{padding:1px 0 2px}.ls .hd h2{font-size:16px}.ls{gap:4px}.pr{margin-bottom:-5px;font-size:17px;padding:1px 0 2px}}
 @media(max-height:640px){.tile img{width:30px;height:30px}.acts .b{min-height:32px;padding-top:2px;padding-bottom:3px}.ls .b.wide{min-height:32px;padding:3px}.ls{gap:3px}}
+#tut{position:absolute;left:6px;right:6px;top:6px;z-index:5;background:#241a12ee;padding:8px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}#tut[hidden]{display:none}#tutTxt{font-size:18px;line-height:1.15}#tutSkip{flex:0 0 auto}.tutGlow{box-shadow:0 0 0 3px var(--gold)!important;animation:tutPulse .7s infinite alternate}@keyframes tutPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
 </style></head><body><div id="app">
 <div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
-<div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas></div></div>
+<div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas><div id="tut" class="fr" hidden><span id="tutTxt"></span><button class="b" id="tutSkip">Skip</button></div></div></div>
 <div class="zone" id="foes"><div class="lab"><span id="foeLab">ENEMIES</span><span id="foeTip"></span></div><div class="enemies" id="enemyBuild"></div></div>
 <div class="zone" id="mine"><div class="lab"><span>YOU</span><span id="turnTxt"></span></div><div id="build"></div><div id="sets"></div></div>
 <div class="overlay show" id="startOv"><div class="sheet fr"><h1>ORB OF AGES</h1><p class="tagline">Take turns. Drag back, aim and let go.</p>
@@ -579,12 +580,24 @@ function spawnWave(f){
   if(f.arena!=='open'&&!f.boss)announce(ARENAS[f.arena].name.toUpperCase(),'#f6e7c4');
   if(f.boss){announce(f.boss.name.toUpperCase(),'#ff6a55');sfx('boss')}
 }
+
+/* basic skippable tutorial: aim first, then arm an Active skill. Runs on the first run only */
+let tutStep=-1;
+const TUT=['Drag back anywhere, aim at an enemy, let go to shoot.',
+  'Active skills: tap GROW! below (TAP) to arm it.',
+  'Armed. Drag back and let go — Grow! fires with this shot.'];
+function tutShow(){const el=$('tut');if(tutStep<0||tutStep>=TUT.length){el.hidden=true;document.querySelectorAll('.tutGlow').forEach(b=>b.classList.remove('tutGlow'));return}
+  el.hidden=false;$('tutTxt').textContent=TUT[tutStep];
+  document.querySelectorAll('.tutGlow').forEach(b=>b.classList.remove('tutGlow'));
+  if(tutStep===1){const b=document.querySelector('[data-s="weapon"]');if(b)b.classList.add('tutGlow')}}
+function tutEnd(){tutStep=-1;store.set('tut',1);tutShow()}
+function tutStart(force){tutStep=(force||!store.get('tut'))?0:-1;tutShow()}
 function newRun(daily){
   const day=new Date().toISOString().slice(0,10);
   G={mode:MODE,seed:daily===true?(BM()?'bday':'day')+day:'r'+Math.random(),daily:daily===true?day:null,wave:1,points:0,kills:0,bossesDown:0,state:'fight',props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},enemies:[],clones:[],parts:[],texts:[],beams:[],domains:[],shots:[],rings:[],scheduled:[],pairs:{},banner:null,rubberAll:0,loot:[],time:0,dealt:{},taken:{},arena:ARENAS.open};
   seedR(G.seed);
   G.player=newEntity({team:'player',r:31,baseR:31,hp:BAL.hp,maxhp:BAL.hp,weapon:Object.assign(makeWeapon(0,1,2),{dmg:16,len:50})});
-  spawnWave();started=true;paused=false;setPause(false);
+  spawnWave();started=true;paused=false;setPause(false);tutStart();
   for(const o of['startOv','overOv','lootOv','infoOv'])$(o).classList.remove('show');
 }
 /* ---------- simulation ---------- */
@@ -1080,7 +1093,7 @@ function sideEnd(t){for(const e of team(t))if(e.phoenix>0){const lv=skillLv(e,'p
 function setPhase(ph,t=0){G.phase=ph;G.phT=0;G.phMax=t}
 function playerTurn(){G.side='player';G.turn++;G.mover=null;G.chain=null;sideStart('player');if(G.state!=='fight'||G.player.dead)return;
   const ot=G.turn-12;G.rage=ot>0?1+ot*.2:1;if(ot===1)announce('OVERTIME','#ff6a55');
-  if(G.arm&&!cdReady(G.player,G.arm))G.arm=null;G.aimU=null;setPhase('aim');if(!simming)hud=0}
+  if(G.arm&&!cdReady(G.player,G.arm))G.arm=null;G.aimU=null;setPhase('aim');if(!simming)hud=0;if(tutStep===1)tutShow()}
 const SHOT=()=>BAL.v0;
 function powerOf(e,p){return clamp(p,.12,1)*(e.weak?.5:1)*(G.slow&&G.slow.team!==e.team?.4:1)}
 /* fire an orb. ang is where it goes, p is 0 to 1 */
@@ -1088,7 +1101,7 @@ function shootOrb(e,ang,p){e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip
   const id=e.armed;e.armed=null;if(id&&skillLv(e,id)&&cdReady(e,id)){if(SKILL[id].every){setCd(e,id);triggerSkill(e,id)}else e.force=id}
   for(const c of team(e.team))if(c.clone&&!(c.stun>0)){const t=nearest(c,opponents(c));if(t){const a=Math.atan2(t.y-c.y,t.x-c.x);c.vx=Math.cos(a)*v*.85;c.vy=Math.sin(a)*v*.85;c.fireT=.2;c.hitCd={}}}
   setPhase('roll')}
-function playerShoot(ang,p){if(G.phase!=='aim'||G.player.dead)return false;G.player.armed=G.arm;G.arm=null;G.aimU=null;shootOrb(G.player,ang,p);return true}
+function playerShoot(ang,p){if(G.phase!=='aim'||G.player.dead)return false;if(tutStep===0){tutStep=1;tutShow()}else if(tutStep===2){tutEnd()}G.player.armed=G.arm;G.arm=null;G.aimU=null;shootOrb(G.player,ang,p);return true}
 /* nothing is moving and nothing is about to land */
 function still(){for(const e of[...team('player'),...team('enemy')])if(Math.hypot(e.vx,e.vy)>0||e.choke>0||e.drill||e.eaten>0||e.stun>0&&e===G.mover||e.dart>0)return false;
   if(G.scheduled.length||G.shots.length)return false;return!G.props.some(p=>!LASTING.has(p.kind)||p.kind==='block'&&p.fall>0||p.fuse!=null)}
@@ -1409,7 +1422,7 @@ const enemyInfo=e=>info(infoRow(iconOrb(e),`<h3>${kindName(e)}${BM()&&e.letter?'
 /* bounce mode: tap a ready skill to use it on this shot, hold it to read it */
 let holdT=0,held=false;$('build').addEventListener('pointerdown',ev=>{held=false;clearTimeout(holdT);const b=ev.target.closest('[data-s]');if(b&&BM()&&G)holdT=setTimeout(()=>{held=true;heldAt=performance.now();readSlot(b.dataset.s)},380)});for(const n of['pointerup','pointercancel','pointerleave'])$('build').addEventListener(n,()=>clearTimeout(holdT));$('build').oncontextmenu=e=>e.preventDefault();
 $('build').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b||!G)return;if(held){held=false;return}const k=b.dataset.s,id=k==='weapon'?G.player.weapon.skill:k;
-  if(BM()&&isTap(id)&&canAim()&&cdReady(G.player,id)){G.arm=G.arm===id?null:id;sfx('pick');renderBuild();renderEnemies();return}readSlot(k)};
+  if(BM()&&isTap(id)&&canAim()&&cdReady(G.player,id)){G.arm=G.arm===id?null:id;sfx('pick');renderBuild();renderEnemies();if(tutStep===1&&G.arm){tutStep=2;tutShow()}return}readSlot(k)};
 function readSlot(k){const p=G.player;
   info(k==='weapon'?weaponPanel(p.weapon)+(p.hits?`<div class="st">This wave: ${p.hits} hit${p.hits===1?'':'s'} landed, ${Math.round(wDmg(p))} damage now.</div>`:'')+comboHtml(p.weapon.skill):skillPanel(k,skillLv(p,k))+comboHtml(k)+recipe(k,0))}
 $('sets').onclick=ev=>{const b=ev.target.closest('[data-set]');if(!b||!G)return;const c=b.dataset.set,n=G.player.sets[c];info(`<h3>${tag(c)} You have ${n}</h3><p class="${n>=2?'up':''}">2 skills: ${SETS[c][0]}.</p><p class="${n>=4?'up':''}">4 skills: ${SETS[c][1]}.</p><p>Your weapon's skill counts.</p>`)};
@@ -1434,8 +1447,8 @@ $('codexFusions').innerHTML=FUSIONS.map(f=>cb(iconFor(f.id),f.name,f.from.map(i=
 $('codexSets').innerHTML=Object.entries(SETS).map(([c,t])=>`<p>${tag(c)} <b>2</b> ${t[0]}. <b>4</b> ${t[1]}.</p>`).join('');
 $('codexWeapons').innerHTML=THEMED.map((w,i)=>cb(ICONS.themed[i],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]} each hit`,skillBox(w.skill))).join('')}
 const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};document.addEventListener('pointerdown',audio);
-$('startBtn').onclick=()=>newRun();$('dailyBtn').onclick=()=>newRun(true);
-$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>Paused</h3><div class="pm"><button class="b" id="pmSound">Sound: ${soundOn?'on':'off'}</button><button class="b" id="pmCodex">Skills and weapons</button><button class="b" id="pmQuit">Quit run</button></div>`);$('infoClose').textContent='Resume';$('pmSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);$('pmSound').textContent='Sound: '+(soundOn?'on':'off')};$('pmCodex').onclick=openCodex;$('pmQuit').onclick=()=>{closeInfo();menu()}};
+$('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>newRun();$('dailyBtn').onclick=()=>newRun(true);
+$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>Paused</h3><div class="pm"><button class="b" id="pmSound">Sound: ${soundOn?'on':'off'}</button><button class="b" id="pmCodex">Skills and weapons</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">Quit run</button></div>`);$('infoClose').textContent='Resume';$('pmSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);$('pmSound').textContent='Sound: '+(soundOn?'on':'off')};$('pmCodex').onclick=openCodex;$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
 $('speedBtn').onclick=()=>{speedMul=speedMul%3+1;$('speedBtn').textContent='x'+speedMul};
 let codexP=false;const openCodex=()=>{codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
 $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classList.remove('show');if(codexP)setPause(false)};

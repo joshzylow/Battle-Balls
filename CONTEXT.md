@@ -76,6 +76,7 @@ Pop culture batch: The One Ring, Shai-Hulud (Dune), Power Pellet (Pac-Man), Blue
 - **Combos** (`COMBOS`): which skills feed which, with the sentence the loot screen shows. Add a line for every new skill, and only claim what the code does.
 - **On-death engine** (`onFall`): a revive or a fallen clone sets off Zenkai Boost, Susanoo, and on a revive Phoenix Heart, Grow! and Holy Light.
 - **Slams** (`launch`): a launched enemy takes damage at the next wall, post or block, 60% more on rubber or blocks.
+- **Tutorial:** basic skippable 3-step banner on the first run only (`tutStep`, stored `orb.tut`): drag/aim/let go, tap GROW! to arm an Active skill, shoot with it armed. Skip button always visible; Replay tutorial in the pause menu.
 - **Tap to inspect:** tapping any arena element or obstacle (`inspectAt`) opens a popup naming it, who spawned it (you / clone / enemy letter / arena) and the skill box of the skill that made it; stone blocks and posts say no skill made them. A tap is a short press with <12px movement, so it never fires a shot.
 - **Floor objects** (`G.props`, `stepProps`, `drawProp`): block, tnt, portal, hole, web, fire, stand, pellet, worm, wormup, storm, breath. Anything an enemy puts down has a dashed red ring.
 
