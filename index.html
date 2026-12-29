@@ -103,7 +103,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 .codex .cbx{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-content:start}.cbx>img{width:40px;height:40px;grid-row:1/3}.cbx h3{margin:0}.cbx .bx{grid-column:1/-1;margin-top:7px}
 @media(min-width:900px){.dp .bx .cb~.cb{display:none}}
 @media(max-height:760px){.bx.se{display:flex}.bx.se h4{flex:none;width:92px;line-height:1.3}.bx.se>div{padding:2px 8px 4px}.dp{gap:3px}.dp .bx>div{padding-top:2px;padding-bottom:4px}}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.md{border:0;text-align:left;background:#211914;box-shadow:inset 0 0 0 2px #5a4632;padding:10px;display:grid;gap:4px;align-content:start;line-height:1.05;color:var(--dim)}.md b{font-size:24px;color:var(--cream)}.md i{font:400 8px/1 Sil;background:var(--gold);color:var(--ink);padding:2px 4px 3px;vertical-align:4px}.md.on{box-shadow:inset 0 0 0 3px var(--gold);background:#4a3724;color:var(--cream)}
+.tagline{text-align:center;font-weight:700;margin:4px 0 10px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.md{border:0;text-align:left;background:#211914;box-shadow:inset 0 0 0 2px #5a4632;padding:10px;display:grid;gap:4px;align-content:start;line-height:1.05;color:var(--dim)}.md b{font-size:24px;color:var(--cream)}.md i{font:400 8px/1 Sil;background:var(--gold);color:var(--ink);padding:2px 4px 3px;vertical-align:4px}.md.on{box-shadow:inset 0 0 0 3px var(--gold);background:#4a3724;color:var(--cream)}
 .how>div{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:start;line-height:1.05}
 #foeTip,#turnTxt{font:400 17px/1 Pix;color:#fff6e6}.bm .zone{opacity:.8}.bm .zone.now{opacity:1;box-shadow:inset 0 0 0 3px var(--zc)}.bm canvas{touch-action:none}.bm #build{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .slot.tap .im{box-shadow:0 0 0 3px #ffd34d}.slot.tap .ct{color:var(--gold)}.slot.arm .im{box-shadow:0 0 0 4px #fff6e6;animation:arm .5s steps(2) infinite}.slot.arm .ct{color:#fff6e6}@keyframes arm{50%{box-shadow:0 0 0 4px #ffd34d}}
@@ -124,7 +124,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 <div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas></div></div>
 <div class="zone" id="foes"><div class="lab"><span id="foeLab">ENEMIES</span><span id="foeTip"></span></div><div class="enemies" id="enemyBuild"></div></div>
 <div class="zone" id="mine"><div class="lab"><span>YOU</span><span id="turnTxt"></span></div><div id="build"></div><div id="sets"></div></div>
-<div class="overlay show" id="startOv"><div class="sheet fr"><h1>ORB OF AGES</h1><div class="modes"><button class="md" data-mode="bounce"><b>Bounce Mode <i>NEW</i></b><span>Take turns. Drag back, aim and let go.</span></button><button class="md" data-mode="auto"><b>Auto Mode</b><span>Orbs move on their own. You pick the build.</span></button></div>
+<div class="overlay show" id="startOv"><div class="sheet fr"><h1>ORB OF AGES</h1><p class="tagline">Take turns. Drag back, aim and let go.</p>
 <div class="how" id="howTo"></div>
 <p>Tap your weapon, a skill or an enemy to see what it does.</p>
 <div class="row"><button class="b go" id="startBtn">New run</button><button class="b" id="dailyBtn">Daily run</button><button class="b" id="codexBtn">Skills and weapons</button></div><p id="bestRun"></p></div></div>
@@ -273,9 +273,9 @@ const COMBOS=[
 {give:['letitgo'],want:['grow','rasengan','kaioken','bluekaio'],txt:()=>'Fast, heavy crashes hit far harder on ice'},
 {give:['ultrainstinct','bluekaio','domain'],want:['kyoka','amaterasu','shinra','megumin','dracarys','deathnote','babylon','nopass','tsukuyomi','blackdread','timestop','tetris','shadowclone','snap','construct','roadroller','creeper','clonerasengan','onering','pellet','blueshell','bullettime','arcade','darklord'],txt:(g,w)=>`Shorter cooldowns, so ${SKILL[w].name} comes sooner`}];
 function combosWith(id,owned){const out=[];for(const o of owned){if(o===id)continue;for(const c of COMBOS){const a=c.give.includes(id)&&c.want.includes(o),b=c.want.includes(id)&&c.give.includes(o);if(a||b){out.push({id:o,txt:a?c.txt(id,o):c.txt(o,id)});break}}}return out}
-/* ---------- two ways to play. auto: orbs move on their own in real time. bounce: turns, you slingshot. BM() is true in bounce mode ----------
+/* ---------- bounce mode only: turns, you slingshot. BM() is kept as a constant-true helper for the shared skill code ----------
    Durations are written once, in seconds. In bounce mode one turn is worth TURN_S seconds, and turnsOf() is what the player reads */
-let MODE='bounce';const BM=()=>MODE==='bounce',TURN_S=4,turnsOf=s=>Math.max(1,Math.round(s/TURN_S)),durT=s=>Math.max(1,Math.ceil(s/TURN_S-.13)),tn=n=>n+(n===1?' turn':' turns');
+const MODE='bounce';const BM=()=>MODE==='bounce',TURN_S=4,turnsOf=s=>Math.max(1,Math.round(s/TURN_S)),durT=s=>Math.max(1,Math.ceil(s/TURN_S-.13)),tn=n=>n+(n===1?' turn':' turns');
 /* skills you tap before a shot in bounce mode: everything on a timer, plus the ones that used to need high speed or low health */
 const TAPS=new Set(['kaioken','lunge','grow','atomic']),isTap=id=>!!(SKILL[id].every||TAPS.has(id));
 const BTXT={
@@ -911,7 +911,7 @@ function dmgRows(o,cls){const t=Object.entries(o).sort((a,b)=>b[1]-a[1]),m=t.len
 function gameOver(){
   if(G.state==='over')return;G.state='over';G.scheduled=[];sfx('dead');if(simming)return;
   const bk=BM()?'bestB':'best',dk=BM()?'dailyB':'daily',best=store.get(bk)||0,nb=G.wave>best;if(nb)store.set(bk,G.wave);if(G.daily){const d=store.get(dk),pb=d&&d.day===G.daily?d.wave:0;store.set(dk,{day:G.daily,wave:Math.max(pb,G.wave)})}
-  const p=G.player,txt=`Orb of Ages, ${BM()?'Bounce':'Auto'} Mode${G.daily?' daily '+G.daily:''}: wave ${G.wave}, ${G.kills} kills, ${p.weapon.name} build`;
+  const p=G.player,txt=`Orb of Ages${G.daily?' daily '+G.daily:''}: wave ${G.wave}, ${G.kills} kills, ${p.weapon.name} build`;
   $('overSheet').innerHTML=`<h1>WAVE ${G.wave}</h1><p>${nb?'New best. ':`Best: wave ${best}. `}${G.kills} kills, ${G.bossesDown} boss${G.bossesDown===1?'':'es'} beaten.</p><h2 style="font-size:16px;margin-top:12px">DAMAGE DEALT</h2><div class="dm">${dmgRows(G.dealt)}</div><h2 style="font-size:16px">WHAT HURT YOU</h2><div class="dm in">${dmgRows(G.taken)}</div><div class="row"><button class="b go" id="restartBtn">${G.daily?'Retry daily':'New run'}</button><button class="b" id="copyBtn">Copy result</button><button class="b" id="menuBtn">Menu</button></div>`;
   $('restartBtn').onclick=()=>newRun(!!G.daily);$('menuBtn').onclick=menu;$('copyBtn').onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')};
   setTimeout(()=>{if(G.state==='over')$('overOv').classList.add('show')},900);
@@ -1411,13 +1411,12 @@ $('speedBtn').onclick=()=>{speedMul=speedMul%3+1;$('speedBtn').textContent='x'+s
 let codexP=false;const openCodex=()=>{codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
 $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classList.remove('show');if(codexP)setPause(false)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&G&&G.state==='fight')setPause(true)});
-function setMode(m){MODE=m;$('foeLab').textContent=BM()?'TURN ORDER':'ENEMIES';$('foeTip').textContent=BM()?'Tap an enemy to read it':'';renderEnemies.k='';store.set('mode',m);$('app').classList.toggle('bm',BM());for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m);fillCodex();bestLine();
+function setMode(){const m='bounce';$('foeLab').textContent=BM()?'TURN ORDER':'ENEMIES';$('foeTip').textContent=BM()?'Tap an enemy to read it':'';renderEnemies.k='';store.set('mode',m);$('app').classList.toggle('bm',BM());for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m);fillCodex();bestLine();
   $('howTo').innerHTML=(BM()?[['Collide','charges when your orb hits an enemy on your turn.'],['Bounce','charges on walls, posts and blocks.'],['Active','tap it before a shot, or it fires on an event.'],['Passive','is always on.']]:[['Collide','charges when orbs crash. Weapon hits count half.'],['Bounce','charges on walls, posts, blocks and portals.'],['Active','fires on a timer or an event, such as dying.'],['Passive','is always on.']]).map(([c,x])=>`<div><span>${tag(c)}</span><span>${x}</span></div>`).join('')}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-setPause(false);setMode(store.get('mode')==='auto'?'auto':'bounce');
+setPause(false);setMode();
 window.__game=()=>G;
 /* test hooks: ?auto &wave=N &loot &next &sim=SECONDS &demo */
-const q=new URLSearchParams(location.search);if(q.has('mode'))setMode(q.get('mode'));
+const q=new URLSearchParams(location.search);
 if(q.has('auto')){newRun();if(q.has('wave')){G.wave=+q.get('wave');spawnWave()}
   if(q.has('demo')){for(const s of['gear5','sharingan','infinity','haki'])addSkill(G.player,s,2);G.player.weapon=makeWeapon(3,3);calcSets(G.player);G.rubberAll=9;G.rubberBy=G.player;G.rubberDmg=8;G.player.rubber=9;renderBuild()}
   if(q.has('sim')){simming=true;for(let i=0;i<+q.get('sim')*60&&G.state==='fight';i++)tick(STEP);simming=false;renderBuild();renderEnemies();updateTop();if(G.state==='loot')showLoot()}

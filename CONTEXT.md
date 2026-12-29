@@ -28,16 +28,16 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
   - `[Passive]` — always in effect
   - Skills may have cooldowns and/or counters. Counters and cooldowns are shown live on the build panel.
 - **Skill effects are drawn from anime, games and movies.** Examples I specified: Gear V (One Piece), Force Choke (Star Wars), Second Wind (Sekiro).
-- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and each has a card with its health bar and skill icons. Only the skill that is firing shows above its orb. **In Auto Mode, two opponents per fight, sometimes three (25% from wave 4), never more than three alive.** Later waves get stronger opponents, not more of them.
+- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and each has a card with its health bar and skill icons. Only the skill that is firing shows above its orb. Later waves get stronger opponents, not more of them beyond the Bounce Mode counts below.
 - **Skills and items change how the sphere looks.** This is solved with a visual priority stack so overlapping effects stay readable:
   1. Transformation aura (only strongest shows): Gear V white rubber cloud/squash > Kaio-ken red flame > Senbonzakura pink > Phoenix blue > Ultra Instinct silver
   2. Passive marks (max ~two): Sharingan red eye spinning on the sphere, Infinity rings orbiting, Haki red lightning
   3. Weapon sprite orbiting as the actual hitbox, plus particles/banners on triggers
   - Keep this layering when adding visuals. Never stack every effect at full opacity.
 
-## Two modes (added 29 Dec 2026)
+## Bounce Mode only (29 Dec 2026)
 
-The start screen offers **Bounce Mode** (turns, default, being tried out as a possible replacement) and **Auto Mode** (the original real-time game, unchanged). `MODE` and `BM()` say which is running. Loot, skills, weapons, fusions and screens are shared. All Bounce Mode rules are in the `bounce mode: turns` block of the script.
+**Bounce Mode is the only mode.** Josh removed Auto Mode on 29 Dec 2026: no mode picker on the start screen, `MODE` is a constant `'bounce'`, stored/query mode values are ignored, and `BM()` remains only as a constant-true helper for the shared skill code. Do not re-add a mode choice. All Bounce Mode rules are in the `bounce mode: turns` block of the script.
 
 - **Your turn:** drag back anywhere in the arena, aim, let go. Orbs slow down by friction and stop. The aim is a Monster Strike style arrow (`drawArrow`): thin tail behind the orb, big head in front, longer and redder with power, and a faint beam on to the first thing the shot meets. Enemies use the same arrow in purple. Power follows the drag length.
 - **One turn order for everyone.** Each orb has `at`, the time until it acts; the lowest acts next (`nextUnit`, `advance`). Acting costs `delayOf(e)`: 100 for you, dashers and bosses, 200 for normal orbs, 300 for tanks and for normal orbs when more than 4 enemies are alive. Ultra Instinct lowers it. Stuns call `loseTurn` (+100, or +60 for you and bosses; the second push before acting counts half, a third nothing). `haste` (-60) is used by Kaio-ken, Flying Raijin and King Crimson.
@@ -49,7 +49,7 @@ The start screen offers **Bounce Mode** (turns, default, being tried out as a po
 - **Position:** posts, walls and blocks stop shots and blades (beams pass). Hitting several enemies with one shot adds 15% each (CHAIN). Beams pick the line with the most enemies. A launched enemy that hits another enemy slams both.
 - **More enemies:** 3 at wave 1, up to 6. Numbers are the `b...` entries in `BAL`, plus `v0`, `fric` and `chain`.
 - Collision damage in Bounce Mode grows with the wave (`bBodyW`), because crashes are the main attack.
-- Test with `?mode=bounce` or `?mode=auto`.
+- There is no mode parameter any more; `?mode=auto` is ignored.
 
 ## Damage model (explicit — keep it clean)
 
