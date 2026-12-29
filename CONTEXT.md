@@ -11,7 +11,7 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 - Repository: `joshzylow/Battle-Balls` (GitHub Pages target)
 - `index.html` — the whole game, self-contained (~260 KB). All art is pixel art embedded as base64 PNG in the single `const ICONS={...}` line, and the pixel fonts are embedded too. This is the file that gets pushed and played.
 - Any older local `index-src.html` / `icons.json` (painted 2.5 MB art) is out of date. Start from the `index.html` in this repo. The painted originals are in git history at commit b857e8b.
-- `ICONS` keys: `skills` (32, 36x36), `themed` (18 weapon cards, 44x44), `themedSprites` (18 arena weapons: held and aimed ones 44x20 pointing RIGHT, hover and thrown ones 26x26 upright). Optional keys that replace the code-drawn versions when present: `orbs` {player, normal, dasher, tank, elite}, `floors` {open, posts, bumpers, ring, spikes} (336x401), `fusions` (14, 36x36, currently split halves of the two parents; replace with real icons).
+- `ICONS` keys: `skills` (52, 36x36), `themed` (18 weapon cards, 44x44), `themedSprites` (18 arena weapons: held and aimed ones 44x20 pointing RIGHT, hover and thrown ones 26x26 upright). Optional keys that replace the code-drawn versions when present: `orbs` {player, normal, dasher, tank, elite}, `floors` {open, posts, bumpers, ring, spikes} (336x401), `fusions` (17, 36x36, currently split halves of the two parents; replace with real icons).
 - `ICONS.fx` = sprite-strip effects, optional: `{name:{src,n}}`, a horizontal strip of `n` square frames. Names: rasengan, standrush, gravity, portalblue, portalorange, phoenix, susanoo, purple, fire, tnt, web, domain, void (loops), blackflash, explosion, letitgo, sandworm (play once), twister, firestorm, pellet, blueshell (loops). Without a strip the drawn version shows.
 
 ## Core design (my spec — do not change without asking)
@@ -30,7 +30,7 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 - **Skill effects are drawn from anime, games and movies.** Examples I specified: Gear V (One Piece), Force Choke (Star Wars), Second Wind (Sekiro).
 - **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and each has a card with its health bar and skill icons. Only the skill that is firing shows above its orb. **In Auto Mode, two opponents per fight, sometimes three (25% from wave 4), never more than three alive.** Later waves get stronger opponents, not more of them.
 - **Skills and items change how the sphere looks.** This is solved with a visual priority stack so overlapping effects stay readable:
-  1. Transformation aura (only strongest shows): Gear V white rubber cloud/squash > Kaio-ken red flame > Bankai purple > Phoenix orange > Ultra Instinct silver
+  1. Transformation aura (only strongest shows): Gear V white rubber cloud/squash > Kaio-ken red flame > Senbonzakura pink > Phoenix blue > Ultra Instinct silver
   2. Passive marks (max ~two): Sharingan red eye spinning on the sphere, Infinity rings orbiting, Haki red lightning
   3. Weapon sprite orbiting as the actual hitbox, plus particles/banners on triggers
   - Keep this layering when adding visuals. Never stack every effect at full opacity.
@@ -39,8 +39,8 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 
 The start screen offers **Bounce Mode** (turns, default, being tried out as a possible replacement) and **Auto Mode** (the original real-time game, unchanged). `MODE` and `BM()` say which is running. Loot, skills, weapons, fusions and screens are shared. All Bounce Mode rules are in the `bounce mode: turns` block of the script.
 
-- **Your turn:** drag back anywhere in the arena, aim, let go. Orbs slow down by friction and stop. The dotted line shows your path up to the first enemy or the third wall. Power follows the drag length.
-- **Enemy turn:** each enemy has a countdown (`wait`). `!` means it moves after your shot. It pulls back, sweeps its aim and fills its power bar before it shoots (`planShot`, phase `foeAim`).
+- **Your turn:** drag back anywhere in the arena, aim, let go. Orbs slow down by friction and stop. The aim is a Monster Strike style arrow (`drawArrow`): thin tail behind the orb, big head in front, longer and redder with power, and a faint beam on to the first thing the shot meets. Enemies use the same arrow in purple. Power follows the drag length.
+- **Enemy turn:** each enemy has a countdown (`wait`). `!` means it moves after your shot. It pulls back, sweeps its aim and grows its arrow before it shoots (`planShot`, phase `foeAim`).
 - **Weapons spin all the time, also at rest and while you aim.** Any blade hurts whoever rolls into it, so when you let go matters. Hits only count while an orb is rolling, and only between the rolling orb and an opponent. Crash damage comes only from the orb whose turn it is.
 - **Turns instead of seconds:** durations are written once, in seconds. One turn is `TURN_S` (4) seconds. Text that differs is in `BTXT`. Lasting floor objects (`LASTING`) and buffs count down when their owner's side starts its turn.
 - **Tap skills** (`isTap`): everything on a timer, plus Kaio-ken, Lunge, Grow! and Atomic Breath. Tap one to arm it for the next shot, one per shot. Hold any skill to read it.
@@ -54,16 +54,20 @@ The start screen offers **Bounce Mode** (turns, default, being tried out as a po
 Two distinct damage types, and the distinction is the build axis:
 
 - **Collision damage = fixed base × impact speed.** Player base 13, clones 9, normal enemies 7, tanks/elites 10. Speed factor = relative impact speed / 260, clamped ×0.35–×1.8. Grey damage numbers. Never crits. Grow multiplies the base.
-- **Weapon damage = fixed weapon damage × crit.** Speed does not affect weapon hits. Base crit 10% at ×2; Sharingan adds crit chance and multiplier. No hidden damage multipliers from other skills (Haki = knockback, plus separate skill damage when the enemy slams into something, Bankai = reach/spin only, Kaio-ken = velocity only — velocity feeds collision damage).
+- **Weapon damage = fixed weapon damage × crit.** Speed does not affect weapon hits. Base crit 10% at ×2; Sharingan adds crit chance and multiplier. No hidden damage multipliers from other skills (Haki = knockback, plus separate skill damage when the enemy slams into something, Senbonzakura = reach/spin, its petals are separate skill damage, Kaio-ken = velocity only — velocity feeds collision damage).
 - Skill/DoT damage is separate and scales with skill level and wave.
 
 Velocity builds make collisions hurt; crit builds make the weapon hurt. Preserve that.
 
-## The 32 loot skills
+## The 52 loot skills
 
 The text, trigger, counter and cooldown of every skill live in `SKILLS`. The card shows the trigger (`need`, `every` or `on`) and then `desc`, so never repeat the trigger in `desc`.
 
 Prefer skills that change the arena or put something on the floor over plain damage. Existing examples: Gear V (rubber walls, posts and blocks), Let It Go (ice floor), Domain Expansion (a wall enemies cannot leave), Portal Bounce (linked portals), Block Drop (blocks to bounce off, three clear), TNT, Gravity Well (black hole), Spider-Sense (web), Kaio-ken (fire trail), Time Stop, Shai-Hulud (a sandworm swallows an enemy), Twister, Power Pellet, Bullet Time.
+
+**No generic names.** Josh wants the exact move, not the category: Senbonzakura rather than Bankai. Renamed on 29 Dec 2026 with ids unchanged: bankai = Senbonzakura, domain = Malevolent Shrine, timestop = The World, gravity = Chibaku Tensei, phoenix = Blue Phoenix, standrush = Ora Ora Rush, portal = Portal Gun, tetris = Tetris Drop, twister = Dorothy's Twister, calllightning = God of Thunder, holylight = Avalon, ricochet = Cap's Ricochet, lunge = Elite Lunge.
+
+Third batch (code in the `second skill batch` block: `triggerMore`, `stepPropMore`, `stepMore`, `drawPropMore`): Ashisogi Jizō, Kyōka Suigetsu, Getsuga Tenshō, Flying Raijin, Amaterasu, Shinra Tensei, Zoltraak, Explosion!, The Rumbling, Dracarys, King Crimson, Chain Chomp, Sentry Gun, Fullmetal Alchemy, Death Note, Serious Punch, Gate of Babylon, Estus Flask, You Shall Not Pass, Bungee Gum. Fusions: Infinite Tsukuyomi, Mugetsu, The Black Dread. Extra fx strip names: goldenbaby, dragon (loops), explosioncast (once).
 
 Pop culture batch: The One Ring, Shai-Hulud (Dune), Power Pellet (Pac-Man), Blue Shell (Mario Kart), Bullet Time (The Matrix), Twister, Atomic Breath (Godzilla), Horcrux (Harry Potter).
 
