@@ -9,10 +9,10 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 ## Files
 
 - Repository: `joshzylow/Battle-Balls` (GitHub Pages target)
-- `index.html` — the whole game, self-contained (~230 KB). All art is pixel art embedded as base64 PNG in the single `const ICONS={...}` line, and the pixel fonts are embedded too. This is the file that gets pushed and played.
+- `index.html` — the whole game, self-contained (~260 KB). All art is pixel art embedded as base64 PNG in the single `const ICONS={...}` line, and the pixel fonts are embedded too. This is the file that gets pushed and played.
 - Any older local `index-src.html` / `icons.json` (painted 2.5 MB art) is out of date. Start from the `index.html` in this repo. The painted originals are in git history at commit b857e8b.
-- `ICONS` keys: `skills` (24, 36x36), `themed` (18 weapon cards, 44x44), `themedSprites` (18 arena weapons: held and aimed ones 44x20 pointing RIGHT, hover and thrown ones 26x26 upright). Optional keys that replace the code-drawn versions when present: `orbs` {player, normal, dasher, tank, elite}, `floors` {open, posts, bumpers, ring, spikes} (336x401), `fusions` (10, 36x36, currently split halves of the two parents; replace with real icons).
-- `ICONS.fx` = sprite-strip effects, optional: `{name:{src,n}}`, a horizontal strip of `n` square frames. Names: rasengan, standrush, gravity, portalblue, portalorange, phoenix, susanoo, purple, fire, tnt, web, domain, void (loops), blackflash, explosion, letitgo (play once). Without a strip the drawn version shows.
+- `ICONS` keys: `skills` (32, 36x36), `themed` (18 weapon cards, 44x44), `themedSprites` (18 arena weapons: held and aimed ones 44x20 pointing RIGHT, hover and thrown ones 26x26 upright). Optional keys that replace the code-drawn versions when present: `orbs` {player, normal, dasher, tank, elite}, `floors` {open, posts, bumpers, ring, spikes} (336x401), `fusions` (14, 36x36, currently split halves of the two parents; replace with real icons).
+- `ICONS.fx` = sprite-strip effects, optional: `{name:{src,n}}`, a horizontal strip of `n` square frames. Names: rasengan, standrush, gravity, portalblue, portalorange, phoenix, susanoo, purple, fire, tnt, web, domain, void (loops), blackflash, explosion, letitgo, sandworm (play once), twister, firestorm, pellet, blueshell (loops). Without a strip the drawn version shows.
 
 ## Core design (my spec — do not change without asking)
 
@@ -28,7 +28,7 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
   - `[Passive]` — always in effect
   - Skills may have cooldowns and/or counters. Counters and cooldowns are shown live on the build panel.
 - **Skill effects are drawn from anime, games and movies.** Examples I specified: Gear V (One Piece), Force Choke (Star Wars), Second Wind (Sekiro).
-- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and their skills are shown as icons above enemy spheres.
+- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and each has a card with its health bar and skill icons. Only the skill that is firing shows above its orb. **Two opponents per fight, sometimes three (25% from wave 4), never more than three alive.** Later waves get stronger opponents, not more of them.
 - **Skills and items change how the sphere looks.** This is solved with a visual priority stack so overlapping effects stay readable:
   1. Transformation aura (only strongest shows): Gear V white rubber cloud/squash > Kaio-ken red flame > Bankai purple > Phoenix orange > Ultra Instinct silver
   2. Passive marks (max ~two): Sharingan red eye spinning on the sphere, Infinity rings orbiting, Haki red lightning
@@ -45,16 +45,18 @@ Two distinct damage types, and the distinction is the build axis:
 
 Velocity builds make collisions hurt; crit builds make the weapon hurt. Preserve that.
 
-## The 24 loot skills
+## The 32 loot skills
 
 The text, trigger, counter and cooldown of every skill live in `SKILLS`. The card shows the trigger (`need`, `every` or `on`) and then `desc`, so never repeat the trigger in `desc`.
 
-Prefer skills that change the arena or put something on the floor over plain damage. Existing examples: Gear V (rubber walls, posts and blocks), Let It Go (ice floor), Domain Expansion (a wall enemies cannot leave), Portal Bounce (linked portals), Block Drop (blocks to bounce off, three clear), TNT, Gravity Well (black hole), Spider-Sense (web), Kaio-ken (fire trail), Time Stop.
+Prefer skills that change the arena or put something on the floor over plain damage. Existing examples: Gear V (rubber walls, posts and blocks), Let It Go (ice floor), Domain Expansion (a wall enemies cannot leave), Portal Bounce (linked portals), Block Drop (blocks to bounce off, three clear), TNT, Gravity Well (black hole), Spider-Sense (web), Kaio-ken (fire trail), Time Stop, Shai-Hulud (a sandworm swallows an enemy), Twister, Power Pellet, Bullet Time.
+
+Pop culture batch: The One Ring, Shai-Hulud (Dune), Power Pellet (Pac-Man), Blue Shell (Mario Kart), Bullet Time (The Matrix), Twister, Atomic Breath (Godzilla), Horcrux (Harry Potter).
 
 - **Combos** (`COMBOS`): which skills feed which, with the sentence the loot screen shows. Add a line for every new skill, and only claim what the code does.
 - **On-death engine** (`onFall`): a revive or a fallen clone sets off Zenkai Boost, Susanoo, and on a revive Phoenix Heart, Grow! and Holy Light.
 - **Slams** (`launch`): a launched enemy takes damage at the next wall, post or block, 60% more on rubber or blocks.
-- **Floor objects** (`G.props`, `stepProps`, `drawProp`): block, tnt, portal, hole, web, fire, stand.
+- **Floor objects** (`G.props`, `stepProps`, `drawProp`): block, tnt, portal, hole, web, fire, stand, pellet, worm, wormup, storm, breath. Anything an enemy puts down has a dashed red ring.
 
 ## The 18 themed weapons (each with a unique skill)
 
@@ -68,7 +70,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - **Weapon growth** (`GROW`): each hit improves one stat for the rest of the wave, 10 stacks max. Shown on the card.
 - **Set bonuses** (`SETS`): 2 or 4 different skills with the same tag. The weapon skill counts.
 - **Six skill slots.** A new seventh skill replaces one.
-- **Fusions** (`FUSIONS`, 10): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
+- **Fusions** (`FUSIONS`, 14): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
 - **Fight choice:** normal or hard, enemies and arena shown first. Hard gives better loot and War Points. **Bosses** (`BOSSES`) every 5 waves, each with one timed attack shown by a bar.
 - **Arenas** (`ARENAS`): dojo, garden posts, ice bumpers, pit, volcano spikes.
 - **War Points** pay for rerolls (30, then +20 each) and weapon upgrades. A card can be locked.
@@ -79,9 +81,9 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 
 - All main numbers are in the `BAL` object at the top of the script.
 - Player: 220 HP, +40 max HP and a full heal between waves. Two loot picks per wave.
-- Enemies: HP = (34 + 22×wave) × type (tank 1.8, dasher 0.6, boss 1.4), growing 14% more per wave after wave 6. Their skill and burn damage to you is halved. Weapon damage ×0.48 (boss ×0.6).
+- Enemies: HP = (34 + 22×wave) × type (tank 1.8, dasher 0.6, boss 1.4), growing 15% more per wave after wave 6. Their skill and burn damage to you is halved. Weapon damage ×0.48 (boss ×0.6). The old extra opponents became strength: `crowd` in `genFight`, tuned with `BAL.foeHp` and `BAL.foeDmg`.
 - After 60s a fight enters overtime and all damage rises, so no fight stalls.
-- Simulated: wave 1 clears in ~14s at ~185 of 220 HP. A bot picking sensible loot has a median run of about wave 17; a random picker, about wave 5.
+- Simulated: wave 1 clears in ~14s at ~185 of 220 HP. A bot picking sensible loot has a median run of about wave 15; a random picker, about wave 5.
 - Skill card rarity: +1 level (Common, Uncommon), +2 (Rare to Galactic), +3 (Dimensional and up), plus 6 max HP per rarity step. Second Wind is always +1.
 - DoT must be frame-rate independent: fractional damage accumulates (`dotCarry`) and only whole points land. Scheduled multi-hits run through the game tick (`G.scheduled`), never `setTimeout`.
 
@@ -94,7 +96,8 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - The arena is 560×668 logical, drawn on a 336×401 canvas and scaled up with hard pixels. Draw with `line`, `circ`, `disc`, `text` and `blit`, never smooth arcs or gradients.
 - Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`. `window.__game()` returns state.
 - Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW, LEVEL UP, SWAP, UPGRADE or REPLACE. Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
-- Every trigger shows a banner with its icon, an icon above the orb (`drawPops`) and a flash on its slot.
+- **Who fired what** (`pop`, `drawPops`, `drawFeed`): green is you, red is an enemy, everywhere. A trigger shows a named label (yours at the bottom of the arena, enemy ones at the top), a ring and framed icon on the orb, a flash on its slot or enemy card, and a different sound for each side.
+- **Boxes:** every explanation is split into labelled boxes (`box`, `skillBox`): what changes, the skill (header in its tag colour with trigger and wait), combos, set bonus, fusion. Do not go back to loose paragraphs.
 - Look: pixel art everywhere, one notched frame style (`.fr`), no emoji, no gradients, no rounded corners. Keep the COLLIDE, BOUNCE, ACTIVE and PASSIVE tags on every skill.
 
 ## Working rules
