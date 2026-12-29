@@ -587,7 +587,7 @@ let tutStep=-1;
 const TUT=['Drag back anywhere, aim at an enemy, let go to shoot.',
   'Active skills: tap GROW! below (TAP) to arm it.',
   'Armed. Drag back and let go — Grow! fires with this shot.'];
-function tutShow(){const el=$('tut');if(tutStep<0||tutStep>=TUT.length){el.hidden=true;document.querySelectorAll('.tutGlow').forEach(b=>b.classList.remove('tutGlow'));return}
+function tutShow(){const el=$('tut');if(tutStep<0||tutStep>=TUT.length||tutStep===1&&!(G&&G.phase==='aim'&&G.side==='player')){el.hidden=true;document.querySelectorAll('.tutGlow').forEach(b=>b.classList.remove('tutGlow'));return}
   el.hidden=false;$('tutTxt').textContent=TUT[tutStep];
   document.querySelectorAll('.tutGlow').forEach(b=>b.classList.remove('tutGlow'));
   if(tutStep===1){const b=document.querySelector('[data-s="weapon"]');if(b)b.classList.add('tutGlow')}}
