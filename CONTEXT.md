@@ -17,7 +17,7 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 ## Core design (my spec — do not change without asking)
 
 - **No classes.** Your sphere bounces around a rectangular arena and uses its equipped weapon automatically. You do not steer it.
-- **Loot:** at the end of each wave you can **buy** 1 of 3 loot cards, twice, or skip a pick and save the War Points (WP): a **weapon** or a **stackable skill** (at least one of each is guaranteed; third is random; reroll costs 15 WP, then +10 each). Card price by rarity is `BAL.price`: 20, 38, 58, 82 WP and up. There is no separate weapon upgrade.
+- **Loot:** at the end of each wave you can **buy** 1 of 3 loot cards, **once per wave** (one pick since 30 Dec 2026), or skip the pick and save the War Points (WP): a **weapon** or a **stackable skill** (at least one of each is guaranteed; third is random; reroll costs 10 WP, then +5 each). Card price by rarity is `BAL.price`: 18, 33, 52, 74 WP and up. There is no separate weapon upgrade.
   - A weapon replaces your current weapon (the old one sells for 30% of its price). Buying the same weapon again raises it a tier, priced as the improved weapon. It, **extends your hitbox/reach**, and **carries its own unique skill**.
   - A skill stacks levels onto your build. Higher-rarity skill loot grants +2/+3 levels.
 - **Rarity:** Common → Uncommon → Rare → Epic → Legendary → Galactic → Dimensional → Celestial → Mythic → Eternal. Higher tiers unlock as waves climb (the bar was removed from the screen to save space) (max tier ≈ wave/2+1), but individual rolls can still come back Common. There is pity: at least one loot card is near your Best Drop tier.
@@ -76,6 +76,7 @@ Pop culture batch: The One Ring, Shai-Hulud (Dune), Power Pellet (Pac-Man), Blue
 - **Combos** (`COMBOS`): which skills feed which, with the sentence the loot screen shows. Add a line for every new skill, and only claim what the code does.
 - **On-death engine** (`onFall`): a revive or a fallen clone sets off Zenkai Boost, Susanoo, and on a revive Phoenix Heart, Grow! and Holy Light.
 - **Slams** (`launch`): a launched enemy takes damage at the next wall, post or block, 60% more on rubber or blocks.
+- **Tap to inspect:** tapping any arena element or obstacle (`inspectAt`) opens a popup naming it, who spawned it (you / clone / enemy letter / arena) and the skill box of the skill that made it; stone blocks and posts say no skill made them. A tap is a short press with <12px movement, so it never fires a shot.
 - **Floor objects** (`G.props`, `stepProps`, `drawProp`): block, tnt, portal, hole, web, fire, stand, pellet, worm, wormup, storm, breath. Anything an enemy puts down has a dashed red ring.
 
 ## The 18 themed weapons (each with a unique skill)
@@ -89,7 +90,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - **Weapon stances** (`STANCE`, `stepWeapon`): held (spins), aimed (tracks and fires: Elder Wand), hover (floats, darts out: Super Mushroom, Power Ring, Infinity Gauntlet), thrown (leaves and returns: Vibranium Shield, Poké Ball). Buster Sword swings in heavy arcs, Energy Sword stabs, Mjolnir is thrown when its lightning triggers.
 - **Weapon growth** (`GROW`): each hit improves one stat for the rest of the wave, 10 stacks max. Shown on the card.
 - **Set bonuses** (`SETS`): 2 or 4 different skills with the same tag. The weapon skill counts.
-- **Skill slots.** 2 in waves 1 to 5, then +1 every 5 waves (3 from wave 6, 4 from wave 11) up to 6, for the player and enemies (`slotsAt`). The weapon's own skill does not use a slot. When slots are full a new skill replaces one, and more cards offer skills you own or can fuse.
+- **Skill slots.** 2 in waves 1 to 4, then +1 every 4 waves (3 from wave 5, 4 from wave 9) up to 6, for the player and enemies (`slotsAt`). The weapon's own skill does not use a slot. When slots are full a new skill replaces one, and more cards offer skills you own or can fuse.
 - **Fusions** (`FUSIONS`, 17): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
 - **Fight choice:** normal or hard, enemies and arena shown first. Hard gives better loot and War Points. **Bosses** (`BOSSES`) every 5 waves, each with one timed attack shown by a bar.
 - **Arenas** (`ARENAS`): dojo, garden posts, ice bumpers, pit, volcano spikes.
@@ -100,7 +101,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 ## Current balance
 
 - All main numbers are in the `BAL` object at the top of the script.
-- Player: 220 HP, +40 max HP and a full heal between waves. Two loot picks per wave.
+- Player: 220 HP, +45 max HP and a full heal between waves. **One loot pick per wave** (30 Dec 2026); balance compensates with cheaper cards/rerolls, enemy HP slope 19 and late growth 1.10 (was 22 / 1.15), Bounce enemy HP ×1.35 and damage ×0.8 (was 1.5 / 0.85), and skill slots every 4 waves.
 - Enemies: HP = (34 + 22×wave) × type (tank 1.8, dasher 0.6, boss 1.4), growing 15% more per wave after wave 6. Their skill and burn damage to you is halved. Weapon damage ×0.48 (boss ×0.6). The old extra opponents became strength: `crowd` in `genFight`, tuned with `BAL.foeHp` and `BAL.foeDmg`.
 - After 60s a fight enters overtime and all damage rises, so no fight stalls.
 - Simulated: wave 1 clears in ~14s at ~185 of 220 HP. A bot picking sensible loot has a median run of about wave 15; a random picker, about wave 5.
