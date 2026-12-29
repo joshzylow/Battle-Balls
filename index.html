@@ -105,7 +105,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 @media(max-height:760px){.bx.se{display:flex}.bx.se h4{flex:none;width:92px;line-height:1.3}.bx.se>div{padding:2px 8px 4px}.dp{gap:3px}.dp .bx>div{padding-top:2px;padding-bottom:4px}}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.md{border:0;text-align:left;background:#211914;box-shadow:inset 0 0 0 2px #5a4632;padding:10px;display:grid;gap:4px;align-content:start;line-height:1.05;color:var(--dim)}.md b{font-size:24px;color:var(--cream)}.md i{font:400 8px/1 Sil;background:var(--gold);color:var(--ink);padding:2px 4px 3px;vertical-align:4px}.md.on{box-shadow:inset 0 0 0 3px var(--gold);background:#4a3724;color:var(--cream)}
 .how>div{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:start;line-height:1.05}
-#turnTxt{font:400 17px/1 Pix;color:#fff6e6}.bm .zone{opacity:.8}.bm .zone.now{opacity:1;box-shadow:inset 0 0 0 3px var(--zc)}.bm canvas{touch-action:none}.bm #build{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#foeTip,#turnTxt{font:400 17px/1 Pix;color:#fff6e6}.bm .zone{opacity:.8}.bm .zone.now{opacity:1;box-shadow:inset 0 0 0 3px var(--zc)}.bm canvas{touch-action:none}.bm #build{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .slot.tap .im{box-shadow:0 0 0 3px #ffd34d}.slot.tap .ct{color:var(--gold)}.slot.arm .im{box-shadow:0 0 0 4px #fff6e6;animation:arm .5s steps(2) infinite}.slot.arm .ct{color:#fff6e6}@keyframes arm{50%{box-shadow:0 0 0 4px #ffd34d}}
 .wt{font:400 8px/1 Sil;color:var(--dim);grid-column:1/-1}.wt.hot{color:#ff8a78}
 .enemies.many .en{padding:2px 4px;grid-template-columns:18px 1fr;gap:3px 4px}.many .en .or{width:17px;height:17px}.many .en .im,.many .en .im img{width:15px;height:15px}.many .en .ei{gap:2px;min-height:15px}.many .en .st{font-size:15px}
@@ -113,10 +113,12 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 @media(min-width:900px){.enemies.many{grid-template-columns:1fr 1fr}.enemies.many .en{border:0;grid-template-columns:20px 1fr}.many .en .nm{display:none}}
 .fl{grid-template-columns:1fr 1fr 1fr;gap:4px}.fr1{gap:3px;padding:4px 1px 3px;min-width:0}.fr1 i.ar,.fr1 i.pl{width:7px;height:7px}.fr1 b{font-size:16px}.fr1>img{margin-right:0}
 @media(min-width:380px) and (min-height:761px){.fr1 .pt,.fr1>img{width:28px;height:28px}}@media(max-width:379px){.fr1 b{font-size:14px}}
+.bm #foes{--zc:#8a6a3a;opacity:1}.order{position:relative;height:66px;margin:5px 4px 3px;overflow:hidden}.tc{position:absolute;top:0;width:12.5%;height:66px;padding:0 2px;background:none;border:0;color:var(--cream);display:grid;grid-template-rows:36px 5px 16px;gap:3px;justify-items:center;transition:left .35s steps(9),opacity .25s}.tc img{width:36px;height:36px;padding:3px;box-sizing:border-box;object-fit:contain;background:#4a1f1a;box-shadow:inset 0 0 0 2px #a33c30}.tc.me img{background:#2a4a1c;box-shadow:inset 0 0 0 2px #7cc84e}.tc em{position:absolute;top:0;left:calc(50% + 18px);transform:translateX(-100%);font:400 16px/13px Pix;padding:0 3px 1px;background:#a33c30;color:#fff}.tc.me em{background:#4f8a2c;font-size:14px}.tc .hp{width:36px;height:5px}.tc.me .hp i{background:var(--green)}.tc b{font:400 8px/12px Sil;color:var(--dim)}.tc.on img{box-shadow:inset 0 0 0 3px var(--gold)}.tc.on b{color:var(--gold)}.tc.up b{color:#8fe05a}.tc.dn b{color:#7fd0f5}.tc.up img{box-shadow:inset 0 0 0 3px #8fe05a}.tc.dn img{box-shadow:inset 0 0 0 3px #7fd0f5}.tc.gone{opacity:0}.tc.me{cursor:default}
+@media(max-height:640px){.order,.tc{height:56px}.tc{grid-template-rows:30px 4px 14px;gap:2px}.tc img{width:30px;height:30px}.tc em{left:calc(50% + 15px)}.tc .hp{width:30px;height:4px}}
 </style></head><body><div id="app">
 <div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
 <div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas></div></div>
-<div class="zone" id="foes"><div class="lab">ENEMIES</div><div class="enemies" id="enemyBuild"></div></div>
+<div class="zone" id="foes"><div class="lab"><span id="foeLab">ENEMIES</span><span id="foeTip"></span></div><div class="enemies" id="enemyBuild"></div></div>
 <div class="zone" id="mine"><div class="lab"><span>YOU</span><span id="turnTxt"></span></div><div id="build"></div><div id="sets"></div></div>
 <div class="overlay show" id="startOv"><div class="sheet fr"><h1>ORB OF AGES</h1><div class="modes"><button class="md" data-mode="bounce"><b>Bounce Mode <i>NEW</i></b><span>Take turns. Drag back, aim and let go.</span></button><button class="md" data-mode="auto"><b>Auto Mode</b><span>Orbs move on their own. You pick the build.</span></button></div>
 <div class="how" id="howTo"></div>
@@ -277,15 +279,15 @@ gear5:'The arena turns to rubber for 2 turns. Walls, posts and blocks fling orbs
 blackflash:'A critical blast. Landing one doubles the chance until next turn, and so do stunned enemies.',
 kamehameha:'A beam along the line that hits the most enemies. It reflects off the walls.',
 skyward:'A beam along the line that hits the most enemies. It reflects once.',
-timestop:'Dio stops time: every enemy loses its next turn.',
+timestop:'Dio stops time: every enemy drops down the turn order, so you shoot again first.',
 bankai:'Byakuya\'s blade scatters. For 2 turns petals hunt the nearest enemy as you roll, and your weapon is longer.',
 domain:'Traps and slashes enemies for 2 turns. Stop inside to recharge faster.',
 shadowclone:'A clone launches with you for 2 turns, using your weapon and skills. Bursts when it falls.',
-ultrainstinct:'You roll further. May dodge crashes, and a dodge takes 1 turn off all cooldowns.',
+ultrainstinct:'Roll further, act sooner. May dodge crashes, and a dodge cuts all cooldowns by 1 turn.',
 sharingan:'More weapon crits, above all on stunned enemies. Copies an enemy skill every 4 turns.',
 infinity:'A barrier blocks one hit, stops the attacker dead, then recharges in 2 turns.',
-spidersense:'Leap out of the way and leave a web. An enemy caught in it loses its next turn.',
-kaioken:'This shot flies 50% further and leaves a trail of fire.',
+spidersense:'Leap out of the way and leave a web. An enemy caught in it drops down the turn order.',
+kaioken:'This shot flies 50% further and trails fire, and your next turn comes sooner.',
 portal:'Two linked portals for 3 turns. Yours fling you out and count as a bounce.',
 gravity:'Pain\'s black sphere drags enemies together this turn, then collapses.',
 phoenix:'Marco\'s blue flames heal you, and burn every enemy near where you stop for 2 turns.',
@@ -303,16 +305,18 @@ flamebreathing:'Sets the enemy on fire. Hitting a burning enemy spreads the fire
 soulharvest:'Heal, gain +2 weapon damage for the wave, and raise the enemy as a ghoul for 2 turns.',
 lunge:'Your shot turns toward the nearest enemy and hits top speed.',
 capture:'Capture it. It launches with you for 3 turns.',
-void:'A domain that costs everyone inside their next turn. Keeps the barrier.',
-roadroller:'Every enemy loses its next turn. All damage you deal this shot lands again at the end, with a crush.',
+void:'A domain that pushes everyone inside down the turn order. Keeps the barrier.',
+roadroller:'Every enemy drops down the turn order. All damage you deal this shot lands again at the end, with a crush.',
 undying:'Revive at full health in a burning blast, once per wave, and burn enemies near you for 2 turns.',
 susanoo:'A giant spirit guards you for 2 turns, slashing all around and halving damage. Keeps the crits, copying and skill boost.',
-bluekaio:'Every shot flies further and trails fire. Keeps the dodge.',
+bluekaio:'Every shot flies further and trails fire, and you act sooner. Keeps the dodge.',
 coriolis:'A huge sandstorm roams for 2 turns, and a sandworm strikes from it.',
 darklord:'Vanish and ambush. When you die, return once per wave at half health, already hidden.',
 arcade:'Enemies flee for 2 turns while you bite them, and two blue shells hunt them down.',
 theone:'Dodge it, leave a web, and cut enemy power to a third until your next turn.',
-tsukuyomi:'Every enemy loses its next turn to a dream while black flames burn it for 2 turns.',
+tsukuyomi:'A dream pushes every enemy down the turn order while black flames burn it for 2 turns.',
+raijin:'Flash to one enemy after another, cutting each. You end up behind the last one, and your next turn comes sooner.',
+crimson:'Erase that hit, strike back from behind the attacker, and move up the turn order.',
 goldenbaby:"Mayuri's golden baby crawls after enemies for 2 turns in a cloud of poison.",
 kyoka:"Aizen's hypnosis: every enemy cuts down its nearest ally, and its next shot goes astray. A lone enemy cuts itself.",
 getsuga:"Ichigo's black crescent, sent down the line with the most enemies. Cover stops it.",
@@ -635,7 +639,7 @@ function activeSkills(e,target,sp){
   const go=id=>{setCd(e,id);call(e,id)};
   if(rdy('phoenix')&&f<.5){go('phoenix');e.phoenix=6;heal(e,.12+.04*skillLv(e,'phoenix'));burst(e.x,e.y,'#ff9e5a',36,280)}
   if(rdy('estus')&&f<.45){go('estus');heal(e,.3+.03*skillLv(e,'estus'));e.burn=0;burst(e.x,e.y,'#ff9e3a',30,220);floatText(e.x,e.y-e.r-24,'ESTUS','#ffd34d')}
-  if(rdy('kaioken')&&tap('kaioken',sp>330)){go('kaioken');e.kaioken=4;burst(e.x,e.y,'#ff5a4a',28,260)}
+  if(rdy('kaioken')&&tap('kaioken',sp>330)){go('kaioken');e.kaioken=4;haste(e);burst(e.x,e.y,'#ff5a4a',28,260)}
   if(rdy('grow')&&tap('grow',f<.6)){go('grow');e.grow=8;heal(e,.22);burst(e.x,e.y,'#ff8a78',30,240)}
   if(rdy('holylight')&&f<.4)holy(e);
   if(rdy('avada')){const t=opps.find(o=>o.hp/o.maxhp<.5);if(t){lv=skillLv(e,'avada');go('avada');beam(e,t,'#5df07a',6,.45,'zig');damage(e,t,pow(55,40,lv,.05),'hit','avada')}}
@@ -720,7 +724,7 @@ function stepProps(dt){
   G.props=G.props.filter(p=>!p.done)}
 function stepBoss(e,dt){
   e.bossT-=dt;if(e.bossT>0)return false;e.bossT=e.boss.every;const p=G.player,id=e.boss.id,k=1+G.wave*.05;sfx('boss');shake(5);
-  if(id==='time'){for(const o of opponents(e)){if(BM())loseTurn(o);else o.stun=Math.max(o.stun,1.6)}ring(e,400,'#7fd0f5');announce(BM()?'HALF POWER':'TIME FREEZE','#ff6a55')}
+  if(id==='time'){for(const o of opponents(e)){if(BM())loseTurn(o);else o.stun=Math.max(o.stun,1.6)}ring(e,400,'#7fd0f5');announce(BM()?'PUSHED BACK':'TIME FREEZE','#ff6a55')}
   else if(id==='gravity'){for(const o of opponents(e)){const a=Math.atan2(e.y-o.y,e.x-o.x);o.free=.5;o.vx=Math.cos(a)*520;o.vy=Math.sin(a)*520;damage(e,o,24*k,'hit','Boss')}ring(e,300,'#b46cff');announce('CRUSHING PULL','#ff6a55')}
   else if(id==='domain'){G.domains.push({x:p.x,y:p.y,r:130,t:5,owner:e,dps:22*k,label:'Boss'});announce('BURNING DOMAIN','#ff6a55')}
   else{G.rubberAll=Math.max(G.rubberAll,5);G.rubberBy=e;G.rubberDmg=8*k;throwShot(e,p,{kind:'fist',dmg:40*k,life:2,pierce:true,r:40,speed:420,skill:'Boss'});announce('GIANT FIST','#ff6a55')}
@@ -915,7 +919,7 @@ function triggerMore(e,id,near,lv,opps,hit){const aim=near?Math.atan2(near.y-e.y
       const t=nearest(o,opps.filter(q=>q!==o))||o;beam(o,t===o?{x:o.x+40,y:o.y-40}:t,'#a0f0e0',5,.6,'claw');o.daze=1;G.scheduled.push({t:.12*i,src:e,tgt:t,amount:pow(15,11,lv)+(o.weapon?wDmg(o)*.5:0),label:id})})}
   else if(id==='getsuga'){const a=BM()?bestLine_(e,aim,24):aim;slug(e,e.x+Math.cos(a)*(e.r+6),e.y+Math.sin(a)*(e.r+6),a,BM()?620:440,{kind:'wave',big:1,r:34,dmg:pow(24,18,lv,.05),pierce:true,skill:id,life:2.5});shake(4)}
   else if(id==='raijin'){let from=drawnAt(e),q=[...opps].sort((a,b)=>dist(e,a)-dist(e,b)).slice(0,2+Math.min(3,lv)),last=null;for(const o of q){beam(from,o,'#ffd34d',6,.5,'zig');from=drawnAt(o);hit(o,pow(13,10,lv));last=o}
-    if(last){const a=ang(last);burst(e.x,e.y,'#ffd34d',18,200);e.x=last.x+Math.cos(a)*(last.r+e.r+14);e.y=last.y+Math.sin(a)*(last.r+e.r+14);keepIn(e);if(BM())clearOf(e);boom(e.x,e.y,55,'#ffd34d')}}
+    if(last){const a=ang(last);burst(e.x,e.y,'#ffd34d',18,200);e.x=last.x+Math.cos(a)*(last.r+e.r+14);e.y=last.y+Math.sin(a)*(last.r+e.r+14);keepIn(e);if(BM())clearOf(e);boom(e.x,e.y,55,'#ffd34d');haste(e)}}
   else if(id==='amaterasu'){const o=[...opps].sort((a,b)=>b.hp-a.hp)[0];if(o){for(const q of opps)if(q===o||dist(q,o)<95+q.r){ignite(e,q,12,5+4*lv,id)}boom(o.x,o.y,95,'#ff3a4a')}}
   else if(id==='shinra'){const r=270;boom(e.x,e.y,r,'#ffffff');boom(e.x,e.y,r*.6,'#b9a0ff');shake(7);G.shots=G.shots.filter(s=>s.src.team===e.team||s.kind==='thrown'||Math.hypot(s.x-e.x,s.y-e.y)>r);for(const o of opps)if(dist(e,o)<r+o.r){hit(o,pow(10,8,lv));if(o.boss){o.vx+=Math.cos(ang(o))*200;o.vy+=Math.sin(ang(o))*200}else fling(e,o,ang(o),620,pow(14,11,lv),id)}}
   else if(id==='zoltraak'){[...opps].sort((a,b)=>dist(e,a)-dist(e,b)).slice(0,3).forEach(o=>castBeam(e,ang(o),0,pow(12,9,lv,.05),id,6,'#8aa0ff'))}
@@ -942,7 +946,7 @@ function stepMore(e,dt){if(!BM()){noteTick(e,dt);if(e.dead)return;if(e.ynp>0)e.y
 function yank(e){const g=skillLv(e,'bungee');if(!g)return;let n=0;for(const o of opponents(e))if(o.gum&&o.gum.src===e){o.gum=null;beam(e,o,'#ff5ab0',6,.35);damage(e,o,pow(6,5,g),'hit','bungee');if(!o.boss)fling(e,o,Math.atan2(e.y-o.y,e.x-o.x),clamp(dist(e,o)*2.2,300,620),pow(9,8,g),'bungee');n++}if(n)pop(e,'bungee')}
 /* King Crimson: returns true when the hit is erased */
 function erased(src,tgt,amount){if(!src||src.dead||src.team===tgt.team||amount<tgt.maxhp*.12||!skillLv(tgt,'crimson')||!cdReady(tgt,'crimson'))return false;
-  setCd(tgt,'crimson');call(tgt,'crimson');G.dark=.4;burst(tgt.x,tgt.y,'#ff3a5a',26,240);floatText(tgt.x,tgt.y-tgt.r-24,'ERASED','#ff5a7a');const a=Math.atan2(src.y-tgt.y,src.x-tgt.x);tgt.x=src.x+Math.cos(a)*(src.r+tgt.r+18);tgt.y=src.y+Math.sin(a)*(src.r+tgt.r+18);keepIn(tgt);if(BM())clearOf(tgt);G.scheduled.push({t:.15,src:tgt,tgt:src,amount:pow(16,12,skillLv(tgt,'crimson')),label:'crimson'});return true}
+  setCd(tgt,'crimson');call(tgt,'crimson');G.dark=.4;burst(tgt.x,tgt.y,'#ff3a5a',26,240);floatText(tgt.x,tgt.y-tgt.r-24,'ERASED','#ff5a7a');haste(tgt);const a=Math.atan2(src.y-tgt.y,src.x-tgt.x);tgt.x=src.x+Math.cos(a)*(src.r+tgt.r+18);tgt.y=src.y+Math.sin(a)*(src.r+tgt.r+18);keepIn(tgt);if(BM())clearOf(tgt);G.scheduled.push({t:.15,src:tgt,tgt:src,amount:pow(16,12,skillLv(tgt,'crimson')),label:'crimson'});return true}
 function stepPropMore(p,dt){const e=p.owner,opps=opponents(e);
   if(p.kind==='baby'){const o=nearest(p,opps.filter(o=>!(o.hid>0)));if(o){const d=Math.hypot(o.x-p.x,o.y-p.y)||1;if(d>30){p.x+=(o.x-p.x)/d*62*dt;p.y+=(o.y-p.y)/d*62*dt}}for(const o of opps)if(Math.hypot(o.x-p.x,o.y-p.y)<p.r+o.r*.4){damage(e,o,pow(7,5,p.lv)*dt*(BM()?.6:1),'dot','goldenbaby');if(!o.dead)ignite(e,o,BM()?2:1,4+3*p.lv,'goldenbaby')}}
   else if(p.kind==='explo'){if(p.t<=0){G.white=.2;blast(e,p.x,p.y,p.r,pow(42,30,p.lv,.05),'megumin','#ff9e3a',420);boom(p.x,p.y,p.r*.6,'#ffd34d');shake(12)}}
@@ -988,21 +992,33 @@ function drawMore(e,X,Y,r){const t=G.time;
    phases: aim (waiting for the player), roll (an orb is moving), foeAim (an enemy is pulling back), settle (lasting effects land), then the next side.
    The orb whose turn it is deals crash damage. Weapons spin all the time, also at rest: they hurt whoever rolls into them, so timing matters. */
 const STTXTB={held:'Always spinning',aimed:'Fires as you roll',hover:'Darts at close enemies',thrown:'Thrown as you roll'};
-const BTIP={time:'When its bar fills, your next shot has half power.',gravity:'When its bar fills, it drags you in and crushes.',domain:'When its bar fills, the floor under you burns. Roll out of it.',rubber:'When its bar fills, the walls turn to rubber and a giant fist flies.'};
+const BTIP={time:'When its bar fills, you drop down the turn order.',gravity:'When its bar fills, it drags you in and crushes.',domain:'When its bar fills, the floor under you burns. Roll out of it.',rubber:'When its bar fills, the walls turn to rubber and a giant fist flies.'};
 const bossTip=b=>BM()?BTIP[b.id]:b.tip;
 const LASTING=new Set(['portal','hole','web','fire','tnt','pellet','block','storm','baby','chomp','sentry']),COVERLESS=new Set(['fist','purple','hammer']);
 /* speed gained from rubber and bumpers fades, so every shot ends */
 const gain=k=>BM()?1+(k-1)*Math.max(0,.8-G.phT*.2):k,rolling=e=>Math.hypot(e.vx,e.vy)>70&&G.phT<4.5;
 const acting=e=>G.mover===e||!!(e.clone&&G.mover&&G.mover.team===e.team&&G.side===e.team);
 const team=t=>t==='player'?[G.player,...G.clones].filter(e=>!e.dead):G.enemies.filter(e=>!e.dead);
-function loseTurn(e){if(e.dead)return;if(e.boss||e===G.player)e.weak=1;else e.skip=1;floatText(e.x,e.y-e.r-20,e.skip?'STUNNED':'HALF POWER','#d8f4ff')}
+/* the turn order. Every orb has e.at, the time until it acts. The lowest acts next, you win ties, and acting costs delayOf(e).
+   push() (stuns) and haste() move an orb down or up. A second push before it acts counts half, a third does nothing */
+const delayOf=e=>Math.round((e.team==='player'||e.boss||e.kind==='dasher'?100:e.kind==='tank'||G.enemies.filter(o=>!o.dead&&!o.clone).length>4?300:200)*(1-.04*Math.min(6,uiLv(e))));
+const HASTE=60;
+function loseTurn(e){if(e.dead)return;if(e.clone){e.skip=1;return}const n=e.pushN||0;if(n>1)return;e.pushN=n+1;e.at+=(e===G.player||e.boss?60:100)/(n+1);if(e!==G.player&&!e.boss)e.skip=1;e.shift={d:-1,t:G.time};if(!simming)hud=0;floatText(e.x,e.y-e.r-20,'PUSHED BACK','#d8f4ff')}
+function haste(e){if(!BM()||e.clone||e.dead)return;e.at=Math.max(1,e.at-HASTE);e.shift={d:1,t:G.time};if(!simming)hud=0;floatText(e.x,e.y-e.r-34,'MOVES UP','#8fe05a')}
+const units=()=>[G.player,...G.enemies].filter(e=>!e.dead&&!e.clone);
+function nextUnit(){let b=null;for(const e of units())if(!b||e.at<b.at-1e-6)b=e;return b}
+/* the next n turns, as they stand now. An armed Kaio-ken already counts */
+function turnOrder(n=8){const L=units().map(e=>({e,at:e.at,k:e.acts||0})),out=[];if((G.phase==='roll'||G.phase==='settle')&&G.actor&&!G.actor.dead)out.push({e:G.actor,k:(G.actor.acts||1)-1});
+  let first=G.phase==='aim';while(out.length<n&&L.length){let b=L[0];for(const u of L)if(u.at<b.at-1e-6)b=u;out.push({e:b.e,k:b.k++});b.at+=delayOf(b.e)-(first&&b.e===G.player&&G.arm==='kaioken'?HASTE:0);first=false}return out}
+/* enemies that act before your next turn */
+function beforeYou(){const L=turnOrder(12),out=new Set();let i=G.phase==='aim'?1:0;if(L[0]&&L[0].e===G.player)i=1;for(;i<L.length&&L[i].e!==G.player;i++)out.add(L[i].e);return out}
 /* stone cover that is part of the arena in bounce mode. [x, y, cells wide, cells high] */
 const COVER={open:[[150,330,3,1],[410,330,3,1]],posts:[[280,334,2,1]],bumpers:[[90,300,1,2],[470,300,1,2]],ring:[],spikes:[[190,250,1,3],[370,420,1,3]]};
 const BARENA={open:'two walls to hide behind',posts:'posts and a wall for cover',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt'};
 const STONE={team:'none',dead:false,id:0};
 function startBounceWave(){for(const[x,y,w,h]of COVER[G.arenaId]||[]){const cells=[];for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.push([i-(w-1)/2,j-(h-1)/2]);G.props.push({kind:'block',stone:1,owner:STONE,cells,x,y,t:1e9,fall:0,lv:1,hue:5})}
-  const p=G.player;p.x=W/2;p.y=H-90;for(const e of[p,...G.enemies]){e.vx=e.vy=0;e.skip=e.weak=0;e.force=null;e.cut=0;clearOf(e)}
-  for(const c of G.enemies)c.wait=c.wait||1;playerTurn()}
+  const p=G.player;p.x=W/2;p.y=H-90;for(const e of[p,...G.enemies]){e.vx=e.vy=0;e.skip=e.weak=e.pushN=e.acts=0;e.shift=null;e.force=null;e.cut=0;clearOf(e)}
+  p.at=0;G.actor=null;G.enemies.forEach((e,i)=>{e.at=(e.wait||1)*100-50+i*.1;e.letter='ABCDEFGH'[i]});playerTurn()}
 /* push an orb out of posts and blocks */
 function clearOf(e){for(let k=0;k<12;k++){const n=coverHit(e.x,e.y,e.r+1);if(!n)break;e.x+=n[0]*12;e.y+=n[1]*12;keepIn(e)}}
 function coverHit(x,y,r){for(const[a,b]of G.arena.posts||[]){const d=Math.hypot(x-a,y-b);if(d<r+G.arena.pr)return[(x-a)/(d||1),(y-b)/(d||1)]}
@@ -1054,13 +1070,11 @@ function sideEnd(t){for(const e of team(t))if(e.phoenix>0){const lv=skillLv(e,'p
 function setPhase(ph,t=0){G.phase=ph;G.phT=0;G.phMax=t}
 function playerTurn(){G.side='player';G.turn++;G.mover=null;G.chain=null;sideStart('player');if(G.state!=='fight'||G.player.dead)return;
   const ot=G.turn-12;G.rage=ot>0?1+ot*.2:1;if(ot===1)announce('OVERTIME','#ff6a55');
-  /* enemies count down now, so you can see who will move after your shot */
-  for(const e of team('enemy'))if(!e.clone)e.wait=Math.max(0,(e.wait||1)-1);
   if(G.arm&&!cdReady(G.player,G.arm))G.arm=null;G.aimU=null;setPhase('aim');if(!simming)hud=0}
 const SHOT=()=>BAL.v0;
 function powerOf(e,p){return clamp(p,.12,1)*(e.weak?.5:1)*(G.slow&&G.slow.team!==e.team?.4:1)}
 /* fire an orb. ang is where it goes, p is 0 to 1 */
-function shootOrb(e,ang,p){const v=SHOT()*powerOf(e,p);e.weak=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,e.team==='player'?'#d8f0a0':'#ff9a8a',12,200);
+function shootOrb(e,ang,p){e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,e.team==='player'?'#d8f0a0':'#ff9a8a',12,200);
   const id=e.armed;e.armed=null;if(id&&skillLv(e,id)&&cdReady(e,id)){if(SKILL[id].every){setCd(e,id);triggerSkill(e,id)}else e.force=id}
   for(const c of team(e.team))if(c.clone&&!(c.stun>0)){const t=nearest(c,opponents(c));if(t){const a=Math.atan2(t.y-c.y,t.x-c.x);c.vx=Math.cos(a)*v*.85;c.vy=Math.sin(a)*v*.85;c.fireT=.2;c.hitCd={}}}
   setPhase('roll')}
@@ -1073,14 +1087,12 @@ function stepTurn(dt){if(G.state!=='fight')return;G.phT+=dt;const ph=G.phase;
   if(G.player.dead)return;
   if(ph==='roll'){if(G.phT>.25&&still()||G.phT>11){if(G.phT>11)stopAll();G.mover=null;setPhase('settle')}}
   else if(ph==='settle'){
-    if(!G.phaseDone){G.phaseDone=1;if(G.side==='player'||!G.queue.length)sideEnd(G.side)}
-    if(G.phT>(G.side==='enemy'&&G.queue.length?.08:.2)&&still()||G.phT>6){if(G.phT>6)stopAll();G.phaseDone=0;if(G.side==='player')enemySide();else nextFoe()}}
-  else if(ph==='foeAim'){const e=G.queue[0];if(!e||e.dead){G.queue.shift();nextFoe();return}if(G.phT>=G.phMax){G.queue.shift();const a=e.plan;e.armed=a.arm;shootOrb(e,a.ang,a.p)}}}
-function enemySide(){G.side='enemy';sideStart('enemy');if(G.enemies.every(e=>e.dead))return;const froze=G.frozen&&G.frozen.team==='player';
-  G.queue=team('enemy').filter(e=>{if(e.clone)return false;if(e.wait>0){if(e.skip){e.skip=0;e.wait++}return false}e.wait=e.kind==='dasher'||e.boss?1:e.kind==='tank'||team('enemy').length>4?3:2;if(froze&&!e.boss){floatText(e.x,e.y-e.r-16,'FROZEN','#d8f4ff');return false}if(e.skip){e.skip=0;floatText(e.x,e.y-e.r-16,'SKIPS','#d8f4ff');return false}return true});
-  nextFoe()}
-function nextFoe(){if(G.state!=='fight'||G.player.dead)return;while(G.queue.length&&G.queue[0].dead)G.queue.shift();
-  if(!G.queue.length){playerTurn();return}const e=G.queue[0];if(e.boss&&stepBoss(e,TURN_S)&&G.player.dead)return;e.plan=planShot(e);setPhase('foeAim',G.turn<=2&&G.wave<3?1.2:.85);if(!simming)hud=0}
+    if(!G.phaseDone){G.phaseDone=1;if(G.side==='player'||nextUnit()===G.player)sideEnd(G.side)}
+    if(G.phT>(G.side==='enemy'&&nextUnit()!==G.player?.08:.2)&&still()||G.phT>6){if(G.phT>6)stopAll();G.phaseDone=0;if(G.side==='player'){G.side='enemy';sideStart('enemy')}advance()}}
+  else if(ph==='foeAim'){const e=G.queue[0];if(!e||e.dead){advance();return}if(G.phT>=G.phMax){const a=e.plan;e.armed=a.arm;shootOrb(e,a.ang,a.p)}}}
+/* whoever is first in the order acts */
+function advance(){if(G.state!=='fight'||G.player.dead||G.enemies.every(e=>e.dead))return;const u=nextUnit(),t=u.at;for(const e of units())e.at-=t;if(u===G.player)playerTurn();else foeTurn(u)}
+function foeTurn(e){G.side='enemy';G.queue=[e];if(e.boss&&stepBoss(e,TURN_S)&&G.player.dead)return;e.plan=planShot(e);setPhase('foeAim',G.turn<=2&&G.wave<3?1.2:.85);if(!simming)hud=0}
 /* walk the path a shot will take: walls, posts, blocks. Used for your aim line and for enemy aim */
 function trace(e,ang,p,o={}){let x=e.x,y=e.y,dx=Math.cos(ang),dy=Math.sin(ang);const v=SHOT()*powerOf(e,p)*boostOf(e),st=8,i=(G.arena.inset||0)+e.r,pts=[[x,y]],hits=[];let left=Math.min(o.max||1e9,v*v/(2*BAL.fric*boostOf(e))),b=0;const tg=o.targets||opponents(e).filter(q=>!(q.hid>0));
   while(left>0){left-=st;x+=dx*st;y+=dy*st;let hit=0;
@@ -1118,9 +1130,10 @@ const foeAimNow=e=>{const k=clamp(G.phT/G.phMax,0,1),q=Math.min(1,k*1.35),ease=1
 function drawAimUnder(){if(!BM()||G.state!=='fight')return;const p=G.player;
   if(G.phase==='aim'&&G.aimU)drawArrow(p,G.aimU.a,G.aimU.p,trace(p,G.aimU.a,1,{stop:1,bounces:0}));
   else if(G.phase==='foeAim'){const e=G.queue[0];if(e&&!e.dead&&e.plan){const f=foeAimNow(e);drawArrow(e,f.a,f.p,trace(e,f.a,1,{stop:1,bounces:0}),1)}}}
-function drawAim(){if(!BM()||!G||G.state!=='fight')return;const p=G.player,t=G.time;
+function drawAim(){if(!BM()||!G||G.state!=='fight')return;const p=G.player,t=G.time,soon=beforeYou();
+  for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);ctx.fillStyle=INK;ctx.fillRect(x-7,y-7,15,15);ctx.fillStyle=go?'#e2483c':'#7a6a54';ctx.fillRect(x-6,y-6,13,13);text(e.letter,x+1,y+1,'#ffffff')}
   if(G.phase==='aim'){
-    for(const e of team('enemy'))if(!e.clone){const X=px(e.x),Y=px(e.y),r=px(e.r),x=X+r-1,y=Y-r+1,go=e.wait<=0&&!e.skip,z=go&&Math.floor(t*3)%2?1:0;ctx.fillStyle=INK;ctx.fillRect(x-7-z,y-7-z,15+2*z,15+2*z);ctx.fillStyle=e.skip?'#7f8aa0':go?'#ff5a4a':'#8a7a60';ctx.fillRect(x-6-z,y-6-z,13+2*z,13+2*z);text(e.skip?'z':go?'!':e.wait+1,x+1,y+1,'#ffffff')}
+
     const u=G.aimU;if(!u){const k=(t*1.1)%1.6,X=px(p.x),Y=px(p.y);circ(X,Y,px(p.r)+5+Math.sin(t*5)*2,'#8fe05a',2,4);if(G.turn===1&&G.wave<3){const yy=Y+Math.min(1,k)*34;ctx.fillStyle=INK;ctx.fillRect(X-5,yy+18|0,11,11);ctx.fillStyle='#fff6e6';ctx.fillRect(X-3,yy+20|0,7,7);text('DRAG BACK, LET GO',PW/2,Y-px(p.r)-22,'#f6e7c4')}return}
     const tr=trace(p,u.a,1,{stop:1,bounces:0});if(tr.hit)circ(px(tr.hit.x),px(tr.hit.y),px(tr.hit.r)+4,'#ffd34d',2,4);
     if(wDef(p).stance==='held')circ(px(p.x),px(p.y),reachOf(p)*S,'#8fe05a',1,4)}
@@ -1148,7 +1161,7 @@ function orbSprite(kind,r){const k=kind+r;if(orbC[k])return orbC[k];const n=r*2+
   if(kind==='tank')for(let a=0;a<8;a++){x.fillStyle='#d5dbe6';x.fillRect(Math.round(o+Math.cos(a*.785)*(r-4)),Math.round(o+Math.sin(a*.785)*(r-4)),2,2)}
   if(kind==='elite'){x.fillStyle='#f2b73a';for(let a=0;a<60;a++){const t=a/60*6.283;x.fillRect(Math.round(o+Math.cos(t)*(r-1.6)),Math.round(o+Math.sin(t)*(r-1.6)),1,1)}}
   return orbC[k]=c}
-const iconC={};function iconOrb(e){const k=e.clone?'clone':e.kind;return iconC[k]||(iconC[k]=orbSprite(e.team==='player'?'player':k,10).toDataURL())}
+const iconC={};function iconOrb(e){const k=e.clone?'clone':e.team==='player'?'player':e.kind;return iconC[k]||(iconC[k]=orbSprite(k,10).toDataURL())}
 /* text drawn with the pixel font, hard-edged, cached */
 const txC=new Map();
 function glyphs(t,color,size){const k=t+color+size;let c=txC.get(k);if(c)return c;if(txC.size>500)txC.clear();
@@ -1334,25 +1347,34 @@ function renderBuild(){
   $('build').querySelectorAll('[data-s]').forEach(b=>{const id=b.dataset.s==='weapon'?w.skill:b.dataset.s,t=counterTxt(p,id),c=b.querySelector('.ct');if(c.textContent!==t)c.textContent=t;b.querySelector('.cd').style.height=cdPct(p,id)+'%';b.classList.toggle('lit',G.time-(G.lit[id]??-9)<.6);b.classList.toggle('arm',BM()&&G.arm===id);b.classList.toggle('tap',BM()&&G.phase==='aim'&&isTap(id)&&cdReady(p,id)&&G.arm!==id)});
   const tt=turnText();if($('turnTxt').textContent!==tt)$('turnTxt').textContent=tt;$('mine').classList.toggle('now',BM()&&G.side==='player');$('foes').classList.toggle('now',BM()&&G.side==='enemy');
 }
+/* bounce mode: the turn order strip. One chip per coming turn, keyed by orb and turn number, so chips slide when the order changes */
+const chipEl=new Map();
+function renderOrder(){const box=$('enemyBuild');if(renderEnemies.k!=='order'){renderEnemies.k='order';box.className='order';box.innerHTML='';chipEl.clear()}
+  const L=turnOrder(8),seen=new Set(),first=new Set();L.forEach(({e,k},i)=>{const key=G.wave+'/'+e.id+'/'+k,me=e===G.player;seen.add(key);let b=chipEl.get(key);
+    if(!b){b=document.createElement('button');b.className='tc '+(me?'me':'foe');b.dataset.id=e.id;b.setAttribute('aria-label',me?'You':kindName(e)+' '+e.letter);b.innerHTML=`<img src="${iconOrb(e)}" alt=""><em>${me?'YOU':e.letter}</em><span class="hp"><i></i></span><b></b>`;b.style.left='100%';box.appendChild(b);b.offsetWidth;chipEl.set(key,b)}
+    b.style.left=i*12.5+'%';b.classList.toggle('on',i===0);b.querySelector('.hp i').style.width=clamp(e.hp/e.maxhp*100,0,100)+'%';
+    const nx=!first.has(e)&&(i>0||G.phase==='aim'||G.phase==='foeAim');if(i>0)first.add(e);const s=i>0&&nx&&e.shift&&G.time-e.shift.t<1.6?e.shift.d:0;b.classList.toggle('up',s>0);b.classList.toggle('dn',s<0);b.querySelector('b').textContent=i===0?'NOW':s>0?'UP':s<0?'DOWN':''});
+  for(const[k,b]of chipEl)if(!seen.has(k)){chipEl.delete(k);b.classList.add('gone');setTimeout(()=>b.remove(),simming?0:300)}}
+const speedTxt=e=>{const n=Math.round(delayOf(e)/100);return n<=1?'Fast: acts after each of your turns.':n===2?'Acts after every second turn of yours.':'Slow: acts after every third turn of yours.'};
 function renderEnemies(){
-  if(!G)return;const L=G.enemies.filter(e=>!e.clone),key=G.wave+L.map(e=>e.id).join();
-  if(key!==renderEnemies.k||!$('enemyBuild').firstChild){renderEnemies.k=key;$('enemyBuild').className='enemies'+(L.length>3?' many':'');$('enemyBuild').innerHTML=L.map(e=>`<button class="en" data-id="${e.id}"><img class="or" src="${iconOrb(e)}" alt=""><span class="nm">${kindName(e)}</span><span class="hp"><i></i></span>${BM()?'<span class="wt"></span>':''}<span class="ei">${enemyIds(e).map(id=>`<span class="im" data-k="${id}"><img src="${iconFor(id)}" alt="${SKILL[id].name}"><span class="cd"></span></span>`).join('')||'<span class="st">No skills</span>'}</span></button>`).join('')}
-  $('enemyBuild').querySelectorAll('.en').forEach((b,i)=>{const e=L[i];b.classList.toggle('dead',e.dead);if(BM()){const w=b.querySelector('.wt'),t=e.dead?'':e.skip?'SKIP':e.wait<=0?'NEXT':'IN '+(e.wait+(G.side==='player'?1:0));if(w.textContent!==t)w.textContent=t;w.classList.toggle('hot',e.wait<=0&&!e.skip)}b.querySelector('.hp i').style.width=clamp(e.hp/e.maxhp*100,0,100)+'%';b.querySelectorAll('[data-k]').forEach(q=>{q.querySelector('.cd').style.height=cdPct(e,q.dataset.k)+'%';q.classList.toggle('lit',G.time-(G.litE[e.id+q.dataset.k]??-9)<.8)})});
+  if(!G)return;if(BM())return renderOrder();const L=G.enemies.filter(e=>!e.clone),key=G.wave+L.map(e=>e.id).join();
+  if(key!==renderEnemies.k||!$('enemyBuild').firstChild){renderEnemies.k=key;$('enemyBuild').className='enemies'+(L.length>3?' many':'');$('enemyBuild').innerHTML=L.map(e=>`<button class="en" data-id="${e.id}"><img class="or" src="${iconOrb(e)}" alt=""><span class="nm">${kindName(e)}</span><span class="hp"><i></i></span><span class="ei">${enemyIds(e).map(id=>`<span class="im" data-k="${id}"><img src="${iconFor(id)}" alt="${SKILL[id].name}"><span class="cd"></span></span>`).join('')||'<span class="st">No skills</span>'}</span></button>`).join('')}
+  $('enemyBuild').querySelectorAll('.en').forEach((b,i)=>{const e=L[i];b.classList.toggle('dead',e.dead);b.querySelector('.hp i').style.width=clamp(e.hp/e.maxhp*100,0,100)+'%';b.querySelectorAll('[data-k]').forEach(q=>{q.querySelector('.cd').style.height=cdPct(e,q.dataset.k)+'%';q.classList.toggle('lit',G.time-(G.litE[e.id+q.dataset.k]??-9)<.8)})});
 }
 let infoPaused=false;
 function info(html){if(!$('infoOv').classList.contains('show')){infoPaused=!paused&&G&&G.state==='fight';if(infoPaused)setPause(true)}$('infoSheet').innerHTML='<div class="ibx">'+html+'</div>'+'<div class="row"><button class="b go wide" id="infoClose">Close</button></div>';$('infoClose').onclick=closeInfo;$('infoOv').classList.add('show')}
 function closeInfo(){$('infoOv').classList.remove('show');if(infoPaused)setPause(false);infoPaused=false}
 let heldAt=0;$('infoOv').onclick=e=>{if(e.target===$('infoOv')&&performance.now()-heldAt>700)closeInfo()};
 const infoRow=(img,html)=>`<div class="ir"><img src="${img}" alt=""><div>${html}</div></div>`;
-const enemyInfo=e=>info(infoRow(iconOrb(e),`<h3>${kindName(e)}</h3><div class="st">${Math.ceil(Math.max(0,e.hp))} of ${e.maxhp} health. ${e.weapon.name}, ${e.weapon.dmg} damage.</div>${e.boss?`<div class="down">${bossTip(e.boss)}</div>`:''}`)+(enemyIds(e).map(id=>skillBox(id,skillLv(e,id),1)).join('')||'<p>No skills yet.</p>'));
+const enemyInfo=e=>info(infoRow(iconOrb(e),`<h3>${kindName(e)}${BM()&&e.letter?' '+e.letter:''}</h3><div class="st">${Math.ceil(Math.max(0,e.hp))} of ${e.maxhp} health. ${e.weapon.name}, ${e.weapon.dmg} damage.${BM()?' '+speedTxt(e):''}</div>${e.boss?`<div class="down">${bossTip(e.boss)}</div>`:''}`)+(enemyIds(e).map(id=>skillBox(id,skillLv(e,id),1)).join('')||'<p>No skills yet.</p>'));
 /* bounce mode: tap a ready skill to use it on this shot, hold it to read it */
 let holdT=0,held=false;$('build').addEventListener('pointerdown',ev=>{held=false;clearTimeout(holdT);const b=ev.target.closest('[data-s]');if(b&&BM()&&G)holdT=setTimeout(()=>{held=true;heldAt=performance.now();readSlot(b.dataset.s)},380)});for(const n of['pointerup','pointercancel','pointerleave'])$('build').addEventListener(n,()=>clearTimeout(holdT));$('build').oncontextmenu=e=>e.preventDefault();
 $('build').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b||!G)return;if(held){held=false;return}const k=b.dataset.s,id=k==='weapon'?G.player.weapon.skill:k;
-  if(BM()&&isTap(id)&&canAim()&&cdReady(G.player,id)){G.arm=G.arm===id?null:id;sfx('pick');renderBuild();return}readSlot(k)};
+  if(BM()&&isTap(id)&&canAim()&&cdReady(G.player,id)){G.arm=G.arm===id?null:id;sfx('pick');renderBuild();renderEnemies();return}readSlot(k)};
 function readSlot(k){const p=G.player;
   info(k==='weapon'?weaponPanel(p.weapon)+(p.hits?`<div class="st">This wave: ${p.hits} hit${p.hits===1?'':'s'} landed, ${Math.round(wDmg(p))} damage now.</div>`:'')+comboHtml(p.weapon.skill):skillPanel(k,skillLv(p,k))+comboHtml(k)+recipe(k,0))}
 $('sets').onclick=ev=>{const b=ev.target.closest('[data-set]');if(!b||!G)return;const c=b.dataset.set,n=G.player.sets[c];info(`<h3>${tag(c)} You have ${n}</h3><p class="${n>=2?'up':''}">2 skills: ${SETS[c][0]}.</p><p class="${n>=4?'up':''}">4 skills: ${SETS[c][1]}.</p><p>Your weapon's skill counts.</p>`)};
-$('enemyBuild').onclick=ev=>{const b=ev.target.closest('[data-id]');if(b&&G)enemyInfo(G.enemies.find(e=>e.id==b.dataset.id))};
+$('enemyBuild').onclick=ev=>{const b=ev.target.closest('[data-id]');const e=b&&G&&G.enemies.find(e=>e.id==b.dataset.id);if(e)enemyInfo(e)};
 cv.onclick=ev=>{if(!G||G.state!=='fight'||performance.now()-dragged<250)return;const r=cv.getBoundingClientRect(),q={x:(ev.clientX-r.left)/r.width*W,y:(ev.clientY-r.top)/r.height*H},e=nearest(q,G.enemies.filter(x=>!x.dead));if(e&&dist(q,e)<e.r+30)enemyInfo(e)};
 /* ---------- loop: fixed 1/60 steps so speed never changes a result ---------- */
 const STEP=1/60;let hud=0;
@@ -1379,7 +1401,7 @@ $('speedBtn').onclick=()=>{speedMul=speedMul%3+1;$('speedBtn').textContent='x'+s
 let codexP=false;const openCodex=()=>{codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
 $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classList.remove('show');if(codexP)setPause(false)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&G&&G.state==='fight')setPause(true)});
-function setMode(m){MODE=m;store.set('mode',m);$('app').classList.toggle('bm',BM());for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m);fillCodex();bestLine();
+function setMode(m){MODE=m;$('foeLab').textContent=BM()?'TURN ORDER':'ENEMIES';$('foeTip').textContent=BM()?'Tap an enemy to read it':'';renderEnemies.k='';store.set('mode',m);$('app').classList.toggle('bm',BM());for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m);fillCodex();bestLine();
   $('howTo').innerHTML=(BM()?[['Collide','charges when your orb hits an enemy on your turn.'],['Bounce','charges on walls, posts and blocks.'],['Active','tap it before a shot, or it fires on an event.'],['Passive','is always on.']]:[['Collide','charges when orbs crash. Weapon hits count half.'],['Bounce','charges on walls, posts, blocks and portals.'],['Active','fires on a timer or an event, such as dying.'],['Passive','is always on.']]).map(([c,x])=>`<div><span>${tag(c)}</span><span>${x}</span></div>`).join('')}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 setPause(false);setMode(store.get('mode')==='auto'?'auto':'bounce');
