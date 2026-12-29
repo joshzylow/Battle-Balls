@@ -97,7 +97,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`. `window.__game()` returns state.
 - Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW, LEVEL UP, SWAP, UPGRADE or REPLACE. Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
 - **Who fired what** (`pop`, `drawPops`, `drawFeed`): green is you, red is an enemy, everywhere. A trigger shows a named label (yours at the bottom of the arena, enemy ones at the top), a ring and framed icon on the orb, a flash on its slot or enemy card, and a different sound for each side.
-- **Boxes:** every explanation is split into labelled boxes (`box`, `skillBox`): what changes, the skill (header in its tag colour with trigger and wait), combos, set bonus, fusion. Do not go back to loose paragraphs.
+- **Boxes:** every explanation is split into labelled boxes (`box`, `skillBox`): what changes, the skill (header in its tag colour with trigger and cooldown, shown as "12s CD"), combos, set bonus, fusion. Do not go back to loose paragraphs.
 - Look: pixel art everywhere, one notched frame style (`.fr`), no emoji, no gradients, no rounded corners. Keep the COLLIDE, BOUNCE, ACTIVE and PASSIVE tags on every skill.
 
 ## Working rules

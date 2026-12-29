@@ -689,7 +689,7 @@ const cdTxt=s=>s.every?'':s.cd?`, then ${s.cd}s cooldown`:'';
 const trigLine=s=>`<div class="tl">${tag(s.cat)} <span>${trig(s)}${cdTxt(s)}</span></div>`;
 /* every explanation is split into labelled boxes: what changes, the skill, combos, fusion */
 const box=(cls,label,body)=>body?`<section class="bx ${cls}"><h4>${label}</h4><div>${body}</div></section>`:'';
-function skillBox(id,lv,icon){const s=SKILL[id];return`<section class="bx sk ${s.cat}b"><h4><span>${catLabel(s.cat)}</span><b>${trig(s)}</b>${s.cd&&!s.every?`<em>${s.cd}s wait</em>`:''}</h4><div class="${icon?'wi':''}">${icon?`<img src="${iconFor(id)}" alt="">`:''}<span><strong>${s.name}${lv?' '+lv:''}</strong> ${s.desc}</span></div></section>`}
+function skillBox(id,lv,icon){const s=SKILL[id];return`<section class="bx sk ${s.cat}b"><h4><span>${catLabel(s.cat)}</span><b>${trig(s)}</b>${s.cd&&!s.every?`<em>${s.cd}s CD</em>`:''}</h4><div class="${icon?'wi':''}">${icon?`<img src="${iconFor(id)}" alt="">`:''}<span><strong>${s.name}${lv?' '+lv:''}</strong> ${s.desc}</span></div></section>`}
 let L={sel:0,rep:null,tab:'loot'};
 function bumpWeapon(w,min=0,dmg=0){w.rarity=Math.min(9,Math.max(w.rarity+1,min));w.dmg=Math.max(Math.round(w.dmg*1.5),dmg);w.len=Math.round(THEMED[w.themed].len+w.rarity*4);w.spin=THEMED[w.themed].spin*(1+w.rarity*.02);w.skillLv=1+Math.floor(w.rarity/3);return w}
 const sameWeapon=i=>i.type==='weapon'&&i.weapon.themed===G.player.weapon.themed;
