@@ -104,6 +104,6 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 
 - Vet every change after making it before showing me: render at mobile size (~430px) and desktop, screenshot-check loot/build/arena, and run a simulated wave (`?auto&sim=15`) to confirm fights resolve and loot appears. Say plainly what was not runtime-tested. Duplicated markers/buttons look unprofessional.
 - Keep blurbs short and space-efficient; no duplicated information.
-- Suggest/mock up first when I ask for ideas; implement when I say implement. Push to GitHub only on my explicit go, batch into as few approvals as possible, and state exactly what changed. The game file is large because art is embedded — push it as one file.
+- Suggest/mock up first when I ask for ideas; implement when I say implement. Always push finished, tested changes to main without asking first, and state exactly what changed. The game file is large because art is embedded — push it as one file.
 - Balance calls are mine: present numbers and options, do not silently retune beyond a fix I asked for.
 - New skills/weapons should follow the same pattern: one category, counter or event trigger, cooldown, stack scaling, a visual layer that fits the priority stack, and they must work when an enemy rolls them.
