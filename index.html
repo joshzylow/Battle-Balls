@@ -120,6 +120,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 @media(max-height:760px){.tile img{width:38px;height:38px}.tile b{min-height:0}.vd{padding:1px 0 2px}.ls .hd h2{font-size:16px}.ls{gap:4px}.pr{margin-bottom:-5px;font-size:17px;padding:1px 0 2px}}
 @media(max-height:640px){.tile img{width:30px;height:30px}.acts .b{min-height:32px;padding-top:2px;padding-bottom:3px}.ls .b.wide{min-height:32px;padding:3px}.ls{gap:3px}}
 #tut{position:absolute;left:6px;right:6px;top:6px;z-index:5;background:#241a12ee;padding:8px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}#tut[hidden]{display:none}#tutTxt{font-size:18px;line-height:1.15}#tutSkip{flex:0 0 auto}.tutGlow{box-shadow:0 0 0 3px var(--gold)!important;animation:tutPulse .7s infinite alternate}@keyframes tutPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+.cbx.locked{opacity:.55}.qmark{width:40px;height:40px;display:grid;place-items:center;background:#17120e;color:var(--dim);font-size:28px;margin:0 auto}
 </style></head><body><div id="app">
 <div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
 <div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas><div id="tut" class="fr" hidden><span id="tutTxt"></span><button class="b" id="tutSkip">Skip</button></div></div></div>
@@ -128,10 +129,10 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 <div class="overlay show" id="startOv"><div class="sheet fr"><h1>ORB OF AGES</h1><p class="tagline">Take turns. Drag back, aim and let go.</p>
 <div class="how" id="howTo"></div>
 <p>Tap your weapon, a skill, an enemy, or anything in the arena to see what it does and what made it.</p>
-<div class="row"><button class="b go" id="startBtn">New run</button><button class="b" id="codexBtn">Skills and weapons</button></div><p id="bestRun"></p></div></div>
+<div class="row"><button class="b go" id="startBtn">New run</button><button class="b" id="codexBtn">Archive</button></div><p id="bestRun"></p></div></div>
 <div class="overlay" id="lootOv"><div class="sheet fr" id="lootSheet"></div></div>
 <div class="overlay" id="infoOv"><div class="sheet fr" style="width:min(420px,100%)" id="infoSheet"></div></div>
-<div class="overlay" id="codexOv"><div class="sheet fr"><div class="row cxh" style="justify-content:space-between;margin:0"><h2>SKILLS</h2><button class="b" id="codexClose">Close</button></div><div class="codex" id="codexGrid"></div><h2>FUSIONS</h2><p>Get both skills to level 2, then fuse them between waves. This frees a slot, and the two parts are not offered again.</p><div class="codex" id="codexFusions"></div><h2>SET BONUSES</h2><p>Count different skills with the same tag. Your weapon's skill counts.</p><div id="codexSets"></div><h2 style="margin-top:14px">WEAPONS</h2><div class="codex" id="codexWeapons"></div></div></div>
+<div class="overlay" id="codexOv"><div class="sheet fr"><div class="row cxh" style="justify-content:space-between;margin:0"><h2>ARCHIVE</h2><button class="b" id="codexClose">Close</button></div><p id="archCount"></p><h2>SKILLS</h2><div class="codex" id="codexGrid"></div><h2>FUSIONS</h2><p>Get both skills to level 2, then fuse them between waves. This frees a slot, and the two parts are not offered again.</p><div class="codex" id="codexFusions"></div><h2>SET BONUSES</h2><p>Count different skills with the same tag. Your weapon's skill counts.</p><div id="codexSets"></div><h2 style="margin-top:14px">WEAPONS</h2><div class="codex" id="codexWeapons"></div></div></div>
 <div class="overlay" id="overOv"><div class="sheet fr" style="width:min(560px,100%)" id="overSheet"></div></div>
 </div>
 <script>
@@ -597,7 +598,7 @@ function newRun(daily){
   G={mode:MODE,seed:daily===true?(BM()?'bday':'day')+day:'r'+Math.random(),daily:daily===true?day:null,wave:1,points:0,kills:0,bossesDown:0,state:'fight',props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},enemies:[],clones:[],parts:[],texts:[],beams:[],domains:[],shots:[],rings:[],scheduled:[],pairs:{},banner:null,rubberAll:0,loot:[],time:0,dealt:{},taken:{},arena:ARENAS.open};
   seedR(G.seed);
   G.player=newEntity({team:'player',r:31,baseR:31,hp:BAL.hp,maxhp:BAL.hp,weapon:Object.assign(makeWeapon(0,1,2),{dmg:16,len:50})});
-  spawnWave();started=true;paused=false;setPause(false);tutStart();
+  markSeen('weapons',G.player.weapon.name);markSeen('skills',G.player.weapon.skill);spawnWave();started=true;paused=false;setPause(false);tutStart();
   for(const o of['startOv','overOv','lootOv','infoOv'])$(o).classList.remove('show');
 }
 /* ---------- simulation ---------- */
@@ -893,14 +894,14 @@ function showFusions(){
   $('lootOv').classList.add('show');
 }
 function reroll(){const c=rerollCost();if(G.points<c)return false;G.points-=c;G.rerolls++;G.loot=makeLoot();sfx('pick');return true}
-function fuse(id){const f=SKILL[id],p=G.player,lv=Math.max(1,p.skills[f.from[0]]+p.skills[f.from[1]]-2);for(const k of f.from){delete p.skills[k];delete p.counters[k]}addSkill(p,id,lv);sfx('fuse');
+function fuse(id){const f=SKILL[id],p=G.player,lv=Math.max(1,p.skills[f.from[0]]+p.skills[f.from[1]]-2);for(const k of f.from){delete p.skills[k];delete p.counters[k]}markSeen('skills',id);addSkill(p,id,lv);sfx('fuse');
   const no=spent();if(G.locked&&no.has(G.locked.skill))G.locked=null;G.loot=G.loot.map(i=>{if(!no.has(i.skill))return i;let it,g=0;do it=mkItem('skill',i.rarity);while(g++<15&&G.loot.some(o=>itemKey(o)===itemKey(it)));return it})}
 function chooseLoot(idx,replace){
   const item=G.loot[idx],p=G.player,cost=priceOf(item);if(!canBuy(item)||slotsFull(item)&&!replace)return false;G.points-=cost;
-  if(item.type==='weapon'){if(sameWeapon(item))bumpWeapon(p.weapon,item.rarity,item.weapon.dmg);else{G.points+=sellFor();p.weapon=item.weapon}calcSets(p)}
+  if(item.type==='weapon'){markSeen('weapons',item.weapon.name);markSeen('skills',item.weapon.skill);if(sameWeapon(item))bumpWeapon(p.weapon,item.rarity,item.weapon.dmg);else{G.points+=sellFor();p.weapon=item.weapon}calcSets(p)}
   else{
     if(slotsFull(item)){delete p.skills[replace];delete p.counters[replace]}
-    addSkill(p,item.skill,item.levels);p.maxhp+=rarHp(item.rarity);p.hp=p.maxhp}
+    markSeen('skills',item.skill);addSkill(p,item.skill,item.levels);p.maxhp+=rarHp(item.rarity);p.hp=p.maxhp}
   sfx('pick');if(G.locked===item)G.locked=null;endPick();return true}
 /* a skipped pick costs nothing, and the WP carries over */
 function skipPick(){sfx('pick');endPick()}
@@ -1439,16 +1440,22 @@ function frame(ts){
 }
 function setPause(v){paused=v;$('pauseBtn').innerHTML=`<img class="ic" src="${v?IC.play:IC.pause}" alt="">`}
 
+
+/* archive: only skills and weapons you have chosen before are revealed */
+function seenGet(){return store.get('seen')||{skills:[],weapons:[]}}
+function markSeen(kind,id){const v=seenGet();if(!v[kind].includes(id)){v[kind].push(id);store.set('seen',v)}}
 function fillCodex(){
 const cx=(img,n,c,sub,d)=>`<div><img src="${img}" alt=""><span><b>${n}</b> ${tag(c)}<br><small class="st">${sub}</small><p>${d}</p></span></div>`;
 const cb=(im,n,src,b)=>`<div class="cbx"><img src="${im}" alt=""><h3>${n}</h3><div class="st">${src}</div>${b}</div>`;
-$('codexGrid').innerHTML=SKILLS.map(s=>cb(iconFor(s.id),s.name,s.src+(FUSE_OF[s.id]?', fuses with '+SKILL[FUSE_OF[s.id][0]].name:''),skillBox(s.id))).join('');
-$('codexFusions').innerHTML=FUSIONS.map(f=>cb(iconFor(f.id),f.name,f.from.map(i=>SKILL[i].name).join(' + '),skillBox(f.id))).join('');
+const seen=seenGet(),locked=()=>`<div class="cbx locked"><div class="qmark">?</div><div><h3>???</h3><div class="st">Not chosen yet</div></div></div>`;
+$('archCount').textContent=`${seen.skills.length} of ${SKILLS.length+FUSIONS.length} skills and ${seen.weapons.length} of ${THEMED.length} weapons discovered. Pick one in loot to reveal it here.`;
+$('codexGrid').innerHTML=SKILLS.map(s=>seen.skills.includes(s.id)?cb(iconFor(s.id),s.name,s.src+(FUSE_OF[s.id]&&seen.skills.includes(FUSE_OF[s.id][0])?', fuses with '+SKILL[FUSE_OF[s.id][0]].name:''),skillBox(s.id)):locked()).join('');
+$('codexFusions').innerHTML=FUSIONS.map(f=>seen.skills.includes(f.id)?cb(iconFor(f.id),f.name,f.from.map(i=>SKILL[i].name).join(' + '),skillBox(f.id)):locked()).join('');
 $('codexSets').innerHTML=Object.entries(SETS).map(([c,t])=>`<p>${tag(c)} <b>2</b> ${t[0]}. <b>4</b> ${t[1]}.</p>`).join('');
-$('codexWeapons').innerHTML=THEMED.map((w,i)=>cb(ICONS.themed[i],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]} each hit`,skillBox(w.skill))).join('')}
+$('codexWeapons').innerHTML=THEMED.map((w,i)=>seen.weapons.includes(w.name)?cb(ICONS.themed[i],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]} each hit`,skillBox(w.skill)):locked()).join('')}
 const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};document.addEventListener('pointerdown',audio);
 $('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>newRun();
-$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>Paused</h3><div class="pm"><button class="b" id="pmSound">Sound: ${soundOn?'on':'off'}</button><button class="b" id="pmCodex">Skills and weapons</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">Quit run</button></div>`);$('infoClose').textContent='Resume';$('pmSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);$('pmSound').textContent='Sound: '+(soundOn?'on':'off')};$('pmCodex').onclick=openCodex;$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
+$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>Paused</h3><div class="pm"><button class="b" id="pmSound">Sound: ${soundOn?'on':'off'}</button><button class="b" id="pmCodex">Archive</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">Quit run</button></div>`);$('infoClose').textContent='Resume';$('pmSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);$('pmSound').textContent='Sound: '+(soundOn?'on':'off')};$('pmCodex').onclick=openCodex;$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
 $('speedBtn').onclick=()=>{speedMul=speedMul%3+1;$('speedBtn').textContent='x'+speedMul};
 let codexP=false;const openCodex=()=>{codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
 $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classList.remove('show');if(codexP)setPause(false)};
