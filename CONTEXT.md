@@ -9,25 +9,26 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 ## Files
 
 - Repository: `joshzylow/Battle-Balls` (GitHub Pages target)
-- `index.html` — the whole game, self-contained (~180 KB). All art is pixel art embedded as base64 PNG in the single `const ICONS={...}` line, and the pixel fonts are embedded too. This is the file that gets pushed and played.
+- `index.html` — the whole game, self-contained (~230 KB). All art is pixel art embedded as base64 PNG in the single `const ICONS={...}` line, and the pixel fonts are embedded too. This is the file that gets pushed and played.
 - Any older local `index-src.html` / `icons.json` (painted 2.5 MB art) is out of date. Start from the `index.html` in this repo. The painted originals are in git history at commit b857e8b.
-- `ICONS` keys: `skills` (20, 36x36), `themed` (18 weapon cards, 44x44), `themedSprites` (18 arena weapons: held and aimed ones 44x20 pointing RIGHT, hover and thrown ones 26x26 upright). Optional keys that replace the code-drawn versions when present: `orbs` {player, normal, dasher, tank, elite}, `floors` {open, posts, bumpers, ring, spikes} (336x401), `fusions` {itkame, void, bajrang, clonerasengan, roadroller, undying} (36x36).
+- `ICONS` keys: `skills` (24, 36x36), `themed` (18 weapon cards, 44x44), `themedSprites` (18 arena weapons: held and aimed ones 44x20 pointing RIGHT, hover and thrown ones 26x26 upright). Optional keys that replace the code-drawn versions when present: `orbs` {player, normal, dasher, tank, elite}, `floors` {open, posts, bumpers, ring, spikes} (336x401), `fusions` (10, 36x36, currently split halves of the two parents; replace with real icons).
+- `ICONS.fx` = sprite-strip effects, optional: `{name:{src,n}}`, a horizontal strip of `n` square frames. Names: rasengan, standrush, gravity, portalblue, portalorange, phoenix, susanoo, purple, fire, tnt, web, domain, void (loops), blackflash, explosion, letitgo (play once). Without a strip the drawn version shows.
 
 ## Core design (my spec — do not change without asking)
 
 - **No classes.** Your sphere bounces around a rectangular arena and uses its equipped weapon automatically. You do not steer it.
-- **Loot:** at the end of each wave you choose 1 of 3 loot cards, twice: a **weapon** or a **stackable skill** (at least one of each is guaranteed; third is random; reroll costs 40 War Points).
-  - A weapon replaces your current weapon (old one sold for War Points), **extends your hitbox/reach**, and **carries its own unique skill**.
+- **Loot:** at the end of each wave you choose 1 of 3 loot cards, twice: a **weapon** or a **stackable skill** (at least one of each is guaranteed; third is random; reroll costs 30 War Points, then +20 each).
+  - A weapon replaces your current weapon (old one sold for War Points). The same weapon again upgrades it a tier instead. It, **extends your hitbox/reach**, and **carries its own unique skill**.
   - A skill stacks levels onto your build. Higher-rarity skill loot grants +2/+3 levels.
-- **Rarity:** Common → Uncommon → Rare → Epic → Legendary → Galactic → Dimensional → Celestial → Mythic → Eternal. A "Best Drop" bar unlocks higher tiers as waves climb (max tier ≈ wave/2+1), but individual rolls can still come back Common. There is pity: at least one loot card is near your Best Drop tier.
+- **Rarity:** Common → Uncommon → Rare → Epic → Legendary → Galactic → Dimensional → Celestial → Mythic → Eternal. Higher tiers unlock as waves climb (the bar was removed from the screen to save space) (max tier ≈ wave/2+1), but individual rolls can still come back Common. There is pity: at least one loot card is near your Best Drop tier.
 - **Skill categories** (every skill, including weapon skills, has exactly one):
   - `[Collide]` — triggered on collision with an opponent (usually after N collides)
   - `[Bounce]` — triggered on contact with a wall (usually after N bounces)
-  - `[Active]` — triggered when an event occurs (death, kill, low HP, high velocity, enemy low HP, etc.)
+  - `[Active]` — triggered when an event occurs (death, kill, low HP, high velocity, enemy low HP, etc.) or on a timer (`every`)
   - `[Passive]` — always in effect
   - Skills may have cooldowns and/or counters. Counters and cooldowns are shown live on the build panel.
 - **Skill effects are drawn from anime, games and movies.** Examples I specified: Gear V (One Piece), Force Choke (Star Wars), Second Wind (Sekiro).
-- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemy skills are listed under the arena and shown as icons above enemy spheres.
+- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and their skills are shown as icons above enemy spheres.
 - **Skills and items change how the sphere looks.** This is solved with a visual priority stack so overlapping effects stay readable:
   1. Transformation aura (only strongest shows): Gear V white rubber cloud/squash > Kaio-ken red flame > Bankai purple > Phoenix orange > Ultra Instinct silver
   2. Passive marks (max ~two): Sharingan red eye spinning on the sphere, Infinity rings orbiting, Haki red lightning
@@ -39,21 +40,25 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 Two distinct damage types, and the distinction is the build axis:
 
 - **Collision damage = fixed base × impact speed.** Player base 13, clones 9, normal enemies 7, tanks/elites 10. Speed factor = relative impact speed / 260, clamped ×0.35–×1.8. Grey damage numbers. Never crits. Grow multiplies the base.
-- **Weapon damage = fixed weapon damage × crit.** Speed does not affect weapon hits. Base crit 10% at ×2; Sharingan adds crit chance and multiplier. No hidden damage multipliers from other skills (Haki = knockback only, Bankai = reach/spin only, Kaio-ken = velocity only — velocity feeds collision damage).
+- **Weapon damage = fixed weapon damage × crit.** Speed does not affect weapon hits. Base crit 10% at ×2; Sharingan adds crit chance and multiplier. No hidden damage multipliers from other skills (Haki = knockback, plus separate skill damage when the enemy slams into something, Bankai = reach/spin only, Kaio-ken = velocity only — velocity feeds collision damage).
 - Skill/DoT damage is separate and scales with skill level and wave.
 
 Velocity builds make collisions hurt; crit builds make the weapon hurt. Preserve that.
 
-## The 20 loot skills
+## The 24 loot skills
 
-Collide: Force Choke (3 collides, hold nearest enemy + DoT 2s, CD 15s), Rasengan (4 collides, AoE knockback), Black Flash (chance on collide, crit explosion), Gravity Well (4 collides, pull + crush), Stand Rush (5 collides, scheduled multi-hit barrage).
-Bounce: Gear V (3 bounces, rubber world 10s — walls wobble, all bounces/collisions gain velocity, CD 20s), Kamehameha (4 bounces, beam), Bankai (3 bounces, reach/spin surge 6s, CD 18s), Domain Expansion (5 bounces, slowing/burning zone 6s, CD 22s), Portal Bounce (chance to portal to opposite wall).
-Active: Second Wind (revive full HP on death, once per wave per stack), Time Stop (below 30% HP, freeze opponents 3s, CD 30s), Shadow Clone (on kill, temporary clone orb), Spider-Sense (dodge burst when enemy weapon nears), Kaio-ken (at high velocity, speed surge), Phoenix Heart (first time below 50% HP: heal + burning aura).
-Passive: Ultra Instinct (speed + dodge body damage), Conqueror Haki (weapon knockback), Sharingan (weapon crit), Infinity (barrier ring periodically negates a hit).
+The text, trigger, counter and cooldown of every skill live in `SKILLS`. The card shows the trigger (`need`, `every` or `on`) and then `desc`, so never repeat the trigger in `desc`.
+
+Prefer skills that change the arena or put something on the floor over plain damage. Existing examples: Gear V (rubber walls, posts and blocks), Let It Go (ice floor), Domain Expansion (a wall enemies cannot leave), Portal Bounce (linked portals), Block Drop (blocks to bounce off, three clear), TNT, Gravity Well (black hole), Spider-Sense (web), Kaio-ken (fire trail), Time Stop.
+
+- **Combos** (`COMBOS`): which skills feed which, with the sentence the loot screen shows. Add a line for every new skill, and only claim what the code does.
+- **On-death engine** (`onFall`): a revive or a fallen clone sets off Zenkai Boost, Susanoo, and on a revive Phoenix Heart, Grow! and Holy Light.
+- **Slams** (`launch`): a launched enemy takes damage at the next wall, post or block, 60% more on rubber or blocks.
+- **Floor objects** (`G.props`, `stepProps`, `drawProp`): block, tnt, portal, hole, web, fire, stand.
 
 ## The 18 themed weapons (each with a unique skill)
 
-Lightsaber → Force Choke; Zanpakutō → Bankai; Super Mushroom → Grow! (grow huge, heavier collisions, heal; starting weapon); Mjolnir → Call Lightning; Excalibur → Holy Light; Keyblade → Trinity Limit; Master Sword → Skyward Strike; Buster Sword → Omnislash; Elder Wand → Avada Kedavra (opponent below 50% HP); Infinity Gauntlet → The Snap (all opponents lose % max HP); Nichirin Blade → Flame Breathing (ignite on collide); Samehada → Chakra Drain (lifesteal); Tessaiga → Wind Scar; Frostmourne → Soul Harvest (+weapon damage per kill this wave, heal); Energy Sword → Lunge; Vibranium Shield → Shield Ricochet (every bounce); Power Ring → Hard-Light Construct (periodic fist); Poké Ball → Capture! (remove non-elite below 25% HP).
+Lightsaber → Force Choke; Zanpakutō → Bankai; Super Mushroom → Grow! (grow huge, heavier collisions, heal; starting weapon); Mjolnir → Call Lightning; Excalibur → Holy Light; Keyblade → Trinity Limit; Master Sword → Skyward Strike; Buster Sword → Omnislash; Elder Wand → Avada Kedavra (opponent below 50% HP); Infinity Gauntlet → The Snap (all opponents lose % max HP); Nichirin Blade → Flame Breathing (ignite on collide); Samehada → Chakra Drain (lifesteal); Tessaiga → Wind Scar; Frostmourne → Soul Harvest (+weapon damage per kill this wave, heal, raises a ghoul); Energy Sword → Lunge; Vibranium Shield → Shield Ricochet (every bounce); Power Ring → Hard-Light Construct (periodic fist); Poké Ball → Capture! (a normal enemy below 25% HP fights for you for 10s).
 
 Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling; reach and spin are per-weapon (e.g. Buster Sword long/slow, Energy Sword short/fast); weapon skill level = 1 + rarity/3.
 
@@ -63,7 +68,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - **Weapon growth** (`GROW`): each hit improves one stat for the rest of the wave, 10 stacks max. Shown on the card.
 - **Set bonuses** (`SETS`): 2 or 4 different skills with the same tag. The weapon skill counts.
 - **Six skill slots.** A new seventh skill replaces one.
-- **Fusions** (`FUSIONS`): two specific skills at level 2 merge into one and free a slot.
+- **Fusions** (`FUSIONS`, 10): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
 - **Fight choice:** normal or hard, enemies and arena shown first. Hard gives better loot and War Points. **Bosses** (`BOSSES`) every 5 waves, each with one timed attack shown by a bar.
 - **Arenas** (`ARENAS`): dojo, garden posts, ice bumpers, pit, volcano spikes.
 - **War Points** pay for rerolls (30, then +20 each) and weapon upgrades. A card can be locked.
@@ -76,7 +81,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - Player: 220 HP, +40 max HP and a full heal between waves. Two loot picks per wave.
 - Enemies: HP = (34 + 22×wave) × type (tank 1.8, dasher 0.6, boss 1.4), growing 14% more per wave after wave 6. Their skill and burn damage to you is halved. Weapon damage ×0.48 (boss ×0.6).
 - After 60s a fight enters overtime and all damage rises, so no fight stalls.
-- Simulated: wave 1 clears in ~14s at ~185 of 220 HP. A bot picking sensible loot has a median run of wave 16; a random picker, wave 5.
+- Simulated: wave 1 clears in ~14s at ~185 of 220 HP. A bot picking sensible loot has a median run of about wave 17; a random picker, about wave 5.
 - Skill card rarity: +1 level (Common, Uncommon), +2 (Rare to Galactic), +3 (Dimensional and up), plus 6 max HP per rarity step. Second Wind is always +1.
 - DoT must be frame-rate independent: fractional damage accumulates (`dotCarry`) and only whole points land. Scheduled multi-hits run through the game tick (`G.scheduled`), never `setTimeout`.
 
@@ -88,6 +93,8 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - `tick(1/60)` is a fixed step at every speed. Anything that affects a fight must use `R()`, `rnd`, `irnd` or `choice` (seeded); `fx()` and `Math.random` are for visuals only, or daily runs stop matching.
 - The arena is 560×668 logical, drawn on a 336×401 canvas and scaled up with hard pixels. Draw with `line`, `circ`, `disc`, `text` and `blit`, never smooth arcs or gradients.
 - Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`. `window.__game()` returns state.
+- Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW, LEVEL UP, SWAP, UPGRADE or REPLACE. Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
+- Every trigger shows a banner with its icon, an icon above the orb (`drawPops`) and a flash on its slot.
 - Look: pixel art everywhere, one notched frame style (`.fr`), no emoji, no gradients, no rounded corners. Keep the COLLIDE, BOUNCE, ACTIVE and PASSIVE tags on every skill.
 
 ## Working rules
