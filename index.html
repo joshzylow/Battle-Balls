@@ -1102,7 +1102,7 @@ function shootOrb(e,ang,p){for(const pr of G.props)if(pr.kind==='sentry')pr.shot
   const id=e.armed;e.armed=null;if(id&&skillLv(e,id)&&cdReady(e,id)){if(SKILL[id].every){setCd(e,id);triggerSkill(e,id)}else e.force=id}
   for(const c of team(e.team))if(c.clone&&!(c.stun>0)){const t=nearest(c,opponents(c));if(t){const a=Math.atan2(t.y-c.y,t.x-c.x);c.vx=Math.cos(a)*v*.85;c.vy=Math.sin(a)*v*.85;c.fireT=.2;c.hitCd={}}}
   setPhase('roll')}
-function playerShoot(ang,p){if(G.phase!=='aim'||G.player.dead)return false;if(tutStep===0){tutStep=1;tutShow()}else if(tutStep===2){tutEnd()}G.player.armed=G.arm;G.arm=null;G.aimU=null;shootOrb(G.player,ang,p);return true}
+function playerShoot(ang,p){if(G.phase!=='aim'||G.player.dead)return false;if(tutStep===0)tutStep=1;else if(tutStep===2)tutEnd();G.player.armed=G.arm;G.arm=null;G.aimU=null;shootOrb(G.player,ang,p);tutShow();return true}
 /* nothing is moving and nothing is about to land */
 function still(){for(const e of[...team('player'),...team('enemy')])if(Math.hypot(e.vx,e.vy)>0||e.choke>0||e.drill||e.eaten>0||e.stun>0&&e===G.mover||e.dart>0)return false;
   if(G.scheduled.length||G.shots.length)return false;return!G.props.some(p=>!LASTING.has(p.kind)||p.kind==='block'&&p.fall>0||p.fuse!=null)}
