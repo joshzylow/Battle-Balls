@@ -128,7 +128,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 <div class="overlay show" id="startOv"><div class="sheet fr"><h1>ORB OF AGES</h1><p class="tagline">Take turns. Drag back, aim and let go.</p>
 <div class="how" id="howTo"></div>
 <p>Tap your weapon, a skill, an enemy, or anything in the arena to see what it does and what made it.</p>
-<div class="row"><button class="b go" id="startBtn">New run</button><button class="b" id="dailyBtn">Daily run</button><button class="b" id="codexBtn">Skills and weapons</button></div><p id="bestRun"></p></div></div>
+<div class="row"><button class="b go" id="startBtn">New run</button><button class="b" id="codexBtn">Skills and weapons</button></div><p id="bestRun"></p></div></div>
 <div class="overlay" id="lootOv"><div class="sheet fr" id="lootSheet"></div></div>
 <div class="overlay" id="infoOv"><div class="sheet fr" style="width:min(420px,100%)" id="infoSheet"></div></div>
 <div class="overlay" id="codexOv"><div class="sheet fr"><div class="row cxh" style="justify-content:space-between;margin:0"><h2>SKILLS</h2><button class="b" id="codexClose">Close</button></div><div class="codex" id="codexGrid"></div><h2>FUSIONS</h2><p>Get both skills to level 2, then fuse them between waves. This frees a slot, and the two parts are not offered again.</p><div class="codex" id="codexFusions"></div><h2>SET BONUSES</h2><p>Count different skills with the same tag. Your weapon's skill counts.</p><div id="codexSets"></div><h2 style="margin-top:14px">WEAPONS</h2><div class="codex" id="codexWeapons"></div></div></div>
@@ -930,7 +930,7 @@ function gameOver(){
   setTimeout(()=>{if(G.state==='over')$('overOv').classList.add('show')},900);
 }
 function menu(){started=false;G=null;for(const o of['overOv','lootOv','infoOv'])$(o).classList.remove('show');bestLine();$('startOv').classList.add('show')}
-function bestLine(){const b=store.get(BM()?'bestB':'best'),d=store.get(BM()?'dailyB':'daily'),t=new Date().toISOString().slice(0,10);$('bestRun').textContent=(b?`Best run: wave ${b}. `:'')+(d&&d.day===t?`Today's daily: wave ${d.wave}.`:'Everyone gets the same daily run.')}
+function bestLine(){const b=store.get('bestB');$('bestRun').textContent=b?`Best run: wave ${b}.`:''}
 /* ---------- second skill batch: triggers, floor objects and drawing ---------- */
 const drawnAt=e=>({x:e.x,y:e.y});
 function slug(e,x,y,a,sp,o){G.shots.push(Object.assign({src:e,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,hit:{},bounces:0,a,r:9,life:2},o))}
@@ -1447,7 +1447,7 @@ $('codexFusions').innerHTML=FUSIONS.map(f=>cb(iconFor(f.id),f.name,f.from.map(i=
 $('codexSets').innerHTML=Object.entries(SETS).map(([c,t])=>`<p>${tag(c)} <b>2</b> ${t[0]}. <b>4</b> ${t[1]}.</p>`).join('');
 $('codexWeapons').innerHTML=THEMED.map((w,i)=>cb(ICONS.themed[i],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]} each hit`,skillBox(w.skill))).join('')}
 const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};document.addEventListener('pointerdown',audio);
-$('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>newRun();$('dailyBtn').onclick=()=>newRun(true);
+$('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>newRun();
 $('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>Paused</h3><div class="pm"><button class="b" id="pmSound">Sound: ${soundOn?'on':'off'}</button><button class="b" id="pmCodex">Skills and weapons</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">Quit run</button></div>`);$('infoClose').textContent='Resume';$('pmSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);$('pmSound').textContent='Sound: '+(soundOn?'on':'off')};$('pmCodex').onclick=openCodex;$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
 $('speedBtn').onclick=()=>{speedMul=speedMul%3+1;$('speedBtn').textContent='x'+speedMul};
 let codexP=false;const openCodex=()=>{codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
