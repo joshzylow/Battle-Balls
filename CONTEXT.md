@@ -28,12 +28,26 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
   - `[Passive]` — always in effect
   - Skills may have cooldowns and/or counters. Counters and cooldowns are shown live on the build panel.
 - **Skill effects are drawn from anime, games and movies.** Examples I specified: Gear V (One Piece), Force Choke (Star Wars), Second Wind (Sekiro).
-- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and each has a card with its health bar and skill icons. Only the skill that is firing shows above its orb. **Two opponents per fight, sometimes three (25% from wave 4), never more than three alive.** Later waves get stronger opponents, not more of them.
+- **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and each has a card with its health bar and skill icons. Only the skill that is firing shows above its orb. **In Auto Mode, two opponents per fight, sometimes three (25% from wave 4), never more than three alive.** Later waves get stronger opponents, not more of them.
 - **Skills and items change how the sphere looks.** This is solved with a visual priority stack so overlapping effects stay readable:
   1. Transformation aura (only strongest shows): Gear V white rubber cloud/squash > Kaio-ken red flame > Bankai purple > Phoenix orange > Ultra Instinct silver
   2. Passive marks (max ~two): Sharingan red eye spinning on the sphere, Infinity rings orbiting, Haki red lightning
   3. Weapon sprite orbiting as the actual hitbox, plus particles/banners on triggers
   - Keep this layering when adding visuals. Never stack every effect at full opacity.
+
+## Two modes (added 29 Dec 2026)
+
+The start screen offers **Bounce Mode** (turns, default, being tried out as a possible replacement) and **Auto Mode** (the original real-time game, unchanged). `MODE` and `BM()` say which is running. Loot, skills, weapons, fusions and screens are shared. All Bounce Mode rules are in the `bounce mode: turns` block of the script.
+
+- **Your turn:** drag back anywhere in the arena, aim, let go. Orbs slow down by friction and stop. The dotted line shows your path up to the first enemy or the third wall. Power follows the drag length.
+- **Enemy turn:** each enemy has a countdown (`wait`). `!` means it moves after your shot. It pulls back, sweeps its aim and fills its power bar before it shoots (`planShot`, phase `foeAim`).
+- **Weapons spin all the time, also at rest and while you aim.** Any blade hurts whoever rolls into it, so when you let go matters. Hits only count while an orb is rolling, and only between the rolling orb and an opponent. Crash damage comes only from the orb whose turn it is.
+- **Turns instead of seconds:** durations are written once, in seconds. One turn is `TURN_S` (4) seconds. Text that differs is in `BTXT`. Lasting floor objects (`LASTING`) and buffs count down when their owner's side starts its turn.
+- **Tap skills** (`isTap`): everything on a timer, plus Kaio-ken, Lunge, Grow! and Atomic Breath. Tap one to arm it for the next shot, one per shot. Hold any skill to read it.
+- **Position:** posts, walls and blocks stop shots and blades (beams pass). Hitting several enemies with one shot adds 15% each (CHAIN). Beams pick the line with the most enemies. A launched enemy that hits another enemy slams both.
+- **More enemies:** 3 at wave 1, up to 6. Numbers are the `b...` entries in `BAL`, plus `v0`, `fric` and `chain`.
+- Collision damage in Bounce Mode grows with the wave (`bBodyW`), because crashes are the main attack.
+- Test with `?mode=bounce` or `?mode=auto`.
 
 ## Damage model (explicit — keep it clean)
 
