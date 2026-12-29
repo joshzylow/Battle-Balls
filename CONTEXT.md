@@ -17,8 +17,8 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 ## Core design (my spec — do not change without asking)
 
 - **No classes.** Your sphere bounces around a rectangular arena and uses its equipped weapon automatically. You do not steer it.
-- **Loot:** at the end of each wave you choose 1 of 3 loot cards, twice: a **weapon** or a **stackable skill** (at least one of each is guaranteed; third is random; reroll costs 30 War Points, then +20 each).
-  - A weapon replaces your current weapon (old one sold for War Points). The same weapon again upgrades it a tier instead. It, **extends your hitbox/reach**, and **carries its own unique skill**.
+- **Loot:** at the end of each wave you can **buy** 1 of 3 loot cards, twice, or skip a pick and save the War Points (WP): a **weapon** or a **stackable skill** (at least one of each is guaranteed; third is random; reroll costs 15 WP, then +10 each). Card price by rarity is `BAL.price`: 20, 38, 58, 82 WP and up. There is no separate weapon upgrade.
+  - A weapon replaces your current weapon (the old one sells for 30% of its price). Buying the same weapon again raises it a tier, priced as the improved weapon. It, **extends your hitbox/reach**, and **carries its own unique skill**.
   - A skill stacks levels onto your build. Higher-rarity skill loot grants +2/+3 levels.
 - **Rarity:** Common → Uncommon → Rare → Epic → Legendary → Galactic → Dimensional → Celestial → Mythic → Eternal. Higher tiers unlock as waves climb (the bar was removed from the screen to save space) (max tier ≈ wave/2+1), but individual rolls can still come back Common. There is pity: at least one loot card is near your Best Drop tier.
 - **Skill categories** (every skill, including weapon skills, has exactly one):
@@ -89,11 +89,11 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - **Weapon stances** (`STANCE`, `stepWeapon`): held (spins), aimed (tracks and fires: Elder Wand), hover (floats, darts out: Super Mushroom, Power Ring, Infinity Gauntlet), thrown (leaves and returns: Vibranium Shield, Poké Ball). Buster Sword swings in heavy arcs, Energy Sword stabs, Mjolnir is thrown when its lightning triggers.
 - **Weapon growth** (`GROW`): each hit improves one stat for the rest of the wave, 10 stacks max. Shown on the card.
 - **Set bonuses** (`SETS`): 2 or 4 different skills with the same tag. The weapon skill counts.
-- **Six skill slots.** A new seventh skill replaces one.
-- **Fusions** (`FUSIONS`, 14): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
+- **Skill slots.** 2 in waves 1 to 5, then +1 every 5 waves (3 from wave 6, 4 from wave 11) up to 6, for the player and enemies (`slotsAt`). The weapon's own skill does not use a slot. When slots are full a new skill replaces one, and more cards offer skills you own or can fuse.
+- **Fusions** (`FUSIONS`, 17): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
 - **Fight choice:** normal or hard, enemies and arena shown first. Hard gives better loot and War Points. **Bosses** (`BOSSES`) every 5 waves, each with one timed attack shown by a bar.
 - **Arenas** (`ARENAS`): dojo, garden posts, ice bumpers, pit, volcano spikes.
-- **War Points** pay for rerolls (30, then +20 each) and weapon upgrades. A card can be locked.
+- **War Points** come from kills and wave clears, and pay for loot cards and rerolls. Fusing is free. A card can be locked.
 - **Results screen, daily run** (seeded, same for everyone, no online leaderboard), sound effects.
 - Weapon hits count as half a collide. Stunned orbs' weapons stop too. An enemy Capture deals a heavy hit instead of killing. Speed skills now raise collision damage.
 
@@ -115,7 +115,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - `tick(1/60)` is a fixed step at every speed. Anything that affects a fight must use `R()`, `rnd`, `irnd` or `choice` (seeded); `fx()` and `Math.random` are for visuals only, or daily runs stop matching.
 - The arena is 560×668 logical, drawn on a 336×401 canvas and scaled up with hard pixels. Draw with `line`, `circ`, `disc`, `text` and `blit`, never smooth arcs or gradients.
 - Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`. `window.__game()` returns state.
-- Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW, LEVEL UP, SWAP, UPGRADE or REPLACE. Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
+- Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW WEAPON or WEAPON UP (blue, round icon) and NEW SKILL, SKILL UP or SWAP SKILL (purple, square icon). Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
 - **Who fired what** (`pop`, `drawPops`, `drawFeed`): green is you, red is an enemy, everywhere. A trigger shows a named label (yours at the bottom of the arena, enemy ones at the top), a ring and framed icon on the orb, a flash on its slot or enemy card, and a different sound for each side.
 - **Boxes:** every explanation is split into labelled boxes (`box`, `skillBox`): what changes, the skill (header in its tag colour with trigger and cooldown, shown as "12s CD"), combos, set bonus, fusion. Do not go back to loose paragraphs.
 - Look: pixel art everywhere, one notched frame style (`.fr`), no emoji, no gradients, no rounded corners. Keep the COLLIDE, BOUNCE, ACTIVE and PASSIVE tags on every skill.
