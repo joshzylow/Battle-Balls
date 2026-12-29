@@ -330,7 +330,7 @@ zoltraak:"Three piercing beams, each aimed at a different enemy. Cover does not 
 megumin:"Megumin's one spell: a colossal blast where enemies are thickest. Your next shot has half power.",
 dracarys:"A dragon strafes the nearest enemy and leaves a wall of fire for a turn.",
 chomp:"Chained up where you bounced for 3 turns. Lunges at any enemy inside its circle.",
-sentry:"Built where you bounced, for 2 turns. Shoots while orbs roll, but not through cover.",
+sentry:"Built where you bounced, for 2 turns. Shoots while orbs roll, max 3 shots a turn, but not through cover.",
 alchemy:"Clap: spikes tear through the nearest enemy and leave a stone wall to hide behind for 3 turns.",
 deathnote:"Writes down the healthiest enemy. Its heart stops in 3 turns, for a big share of its full health.",
 babylon:"Golden gates open behind you and fire legendary blades. Cover stops them.",
@@ -979,7 +979,7 @@ function stepPropMore(p,dt){const e=p.owner,opps=opponents(e);
     for(const o of opps)if(!p.got[o.id]&&Math.abs(o.x-p.x)<o.r+20&&Math.abs(o.y-p.y)<o.r+26){p.got[o.id]=1;damage(e,o,pow(15,11,p.lv,.05),'hit',p.id);if(p.big)blast(e,p.x,p.y,110,pow(22,16,p.lv,.05),p.id,'#ff5a2a',260)}
     if(p.x<-70||p.x>W+70)p.t=0}
   else if(p.kind==='chomp'){p.l=Math.max(0,p.l-dt*3);p.ft-=dt;if(p.ft<=0&&swinging()){const o=nearest(p,opps.filter(o=>!(o.hid>0)));if(o&&Math.hypot(o.x-p.x,o.y-p.y)<150+o.r){p.ft=1;p.l=1;p.a=Math.atan2(o.y-p.y,o.x-p.x);p.ld=Math.hypot(o.x-p.x,o.y-p.y);damage(e,o,pow(13,10,p.lv),'hit','chomp');shake(2);if(!o.dead&&!o.boss){o.vx+=Math.cos(p.a)*260;o.vy+=Math.sin(p.a)*260}}}}
-  else if(p.kind==='sentry'){p.ft-=dt;const o=nearest(p,opps.filter(o=>!(o.hid>0)&&(!BM()||clear(p,o))));if(o){p.a+=clamp(angDiff(p.a,Math.atan2(o.y-p.y,o.x-p.x)),-9*dt,9*dt);if(p.ft<=0&&swinging()){p.ft=.42;p.rc=.1;slug(e,p.x+Math.cos(p.a)*20,p.y+Math.sin(p.a)*20,p.a,BM()?760:460,{kind:'slug',dmg:pow(5,4,p.lv),skill:'sentry',r:7})}}p.rc=Math.max(0,(p.rc||0)-dt)}}
+  else if(p.kind==='sentry'){p.ft-=dt;const o=nearest(p,opps.filter(o=>!(o.hid>0)&&(!BM()||clear(p,o))));if(o){p.a+=clamp(angDiff(p.a,Math.atan2(o.y-p.y,o.x-p.x)),-9*dt,9*dt);if(p.ft<=0&&swinging()&&(p.shots||0)<3){p.shots=(p.shots||0)+1;p.ft=.42;p.rc=.1;slug(e,p.x+Math.cos(p.a)*20,p.y+Math.sin(p.a)*20,p.a,BM()?760:460,{kind:'slug',dmg:pow(5,4,p.lv),skill:'sentry',r:7})}}p.rc=Math.max(0,(p.rc||0)-dt)}}
 function petals(e,n,lv){const c=6;for(let i=0;i<c;i++){const a=Math.atan2(n.y-e.y,n.x-e.x)+(i-2.5)*.55;slug(e,e.x+Math.cos(a)*(e.r+10),e.y+Math.sin(a)*(e.r+10),a,330,{kind:'petal',home:n,dmg:pow(10,9,lv)/4,skill:'bankai',r:9,life:1.6,off:i})}}
 /* drawing */
 function px5(x,y,c,z=5){ctx.fillStyle=INK;ctx.fillRect(x-(z>>1)-1|0,y-(z>>1)-1|0,z+2,z+2);ctx.fillStyle=c;ctx.fillRect(x-(z>>1)|0,y-(z>>1)|0,z,z)}
@@ -1097,7 +1097,7 @@ function playerTurn(){G.side='player';G.turn++;G.mover=null;G.chain=null;sideSta
 const SHOT=()=>BAL.v0;
 function powerOf(e,p){return clamp(p,.12,1)*(e.weak?.5:1)*(G.slow&&G.slow.team!==e.team?.4:1)}
 /* fire an orb. ang is where it goes, p is 0 to 1 */
-function shootOrb(e,ang,p){e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,e.team==='player'?'#d8f0a0':'#ff9a8a',12,200);
+function shootOrb(e,ang,p){for(const pr of G.props)if(pr.kind==='sentry')pr.shots=0;e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,e.team==='player'?'#d8f0a0':'#ff9a8a',12,200);
   const id=e.armed;e.armed=null;if(id&&skillLv(e,id)&&cdReady(e,id)){if(SKILL[id].every){setCd(e,id);triggerSkill(e,id)}else e.force=id}
   for(const c of team(e.team))if(c.clone&&!(c.stun>0)){const t=nearest(c,opponents(c));if(t){const a=Math.atan2(t.y-c.y,t.x-c.x);c.vx=Math.cos(a)*v*.85;c.vy=Math.sin(a)*v*.85;c.fireT=.2;c.hitCd={}}}
   setPhase('roll')}
