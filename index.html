@@ -148,6 +148,8 @@ details.more{margin-top:6px}details.more>summary{display:block;cursor:pointer;ba
 #build .slot .tag{width:38px;padding:1px 0 2px}
 #build .slot .ct{height:12px;font-size:14px;line-height:12px}
 .hrow{grid-template-columns:36px minmax(0,1fr) repeat(4,42px)}
+.order,.tc{height:36px}.tc{grid-template-rows:26px 4px;gap:2px}.tc b{position:absolute;left:0;right:0;top:0;font-size:11px;line-height:11px;color:#ffd34d;text-shadow:1px 1px 0 #17120f}
+.tc.on{box-shadow:inset 0 0 0 3px #ffd34d!important;background:#3a2f14}
 </style></head><body><div id="app">
 <div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
 <div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas><div id="tut" class="fr" hidden><span id="tutTxt"></span><button class="b" id="tutSkip">Skip</button></div></div></div>
@@ -1464,7 +1466,7 @@ function renderOrder(){const box=$('enemyBuild');if(renderEnemies.k!=='order'){r
   const L=turnOrder(8),seen=new Set(),first=new Set();L.forEach(({e,k},i)=>{const key=G.wave+'/'+e.id+'/'+k,me=isHero(e);seen.add(key);let b=chipEl.get(key);
     if(!b){b=document.createElement('button');b.className='tc '+(me?'me':'foe');b.dataset.id=e.id;b.setAttribute('aria-label',me?heroName(e):kindName(e)+' '+e.letter);if(me)b.style.setProperty('--hc',heroCol(e));b.innerHTML=`<img src="${iconOrb(e)}" alt=""><em>${me?e.hero+1:e.letter}</em><span class="hp"><i></i></span><b></b>`;b.style.left='100%';b.style.transition='none';box.appendChild(b);b.style.left=i*12.5+'%';b.offsetWidth;b.style.transition='';chipEl.set(key,b)}
     b.style.left=i*12.5+'%';b.classList.toggle('on',i===0);b.querySelector('.hp i').style.width=clamp(e.hp/e.maxhp*100,0,100)+'%';
-    const nx=!first.has(e)&&(i>0||G.phase==='aim'||G.phase==='foeAim');if(i>0)first.add(e);const s=i>0&&nx&&e.shift&&G.time-e.shift.t<1.6?e.shift.d:0;b.classList.toggle('up',s>0);b.classList.toggle('dn',s<0);b.querySelector('b').textContent=i===0?'NOW':s>0?'UP':s<0?'DOWN':''});
+    const nx=!first.has(e)&&(i>0||G.phase==='aim'||G.phase==='foeAim');if(i>0)first.add(e);const s=i>0&&nx&&e.shift&&G.time-e.shift.t<1.6?e.shift.d:0;b.classList.toggle('up',s>0);b.classList.toggle('dn',s<0);b.querySelector('b').textContent=s>0?'UP':s<0?'DOWN':''});
   for(const[k,b]of chipEl)if(!seen.has(k)){chipEl.delete(k);b.classList.add('gone');setTimeout(()=>b.remove(),simming?0:300)}}
 const speedTxt=e=>{const d=delayOf(e);return d<=120?'Fast: acts often.':d>=280?'Slow: acts rarely.':'Acts between your heroes.'};
 function renderEnemies(){
