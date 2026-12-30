@@ -1261,7 +1261,7 @@ function drawAimUnder(){if(!BM()||G.state!=='fight')return;const p=G.active;if(!
   if(G.phase==='aim'&&G.aimU)drawArrow(p,G.aimU.a,G.aimU.p,trace(p,G.aimU.a,1,{stop:1,bounces:0}));
   else if(G.phase==='foeAim'){const e=G.queue[0];if(e&&!e.dead&&e.plan){const f=foeAimNow(e);drawArrow(e,f.a,f.p,trace(e,f.a,1,{stop:1,bounces:0}),1)}}}
 function drawAim(){if(!BM()||!G||G.state!=='fight')return;const p=G.active,t=G.time,soon=beforeYou();if(!p)return;
-  for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);ctx.fillStyle=INK;ctx.fillRect(x-8,y-8,19,19);ctx.fillStyle=go?'#e2483c':'#7a6a54';ctx.fillRect(x-7,y-7,17,17);text(e.letter,x+1,y+1,'#ffffff',2)}
+  for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);ctx.fillStyle=INK;ctx.fillRect(x-7,y-7,15,15);ctx.fillStyle=go?'#e2483c':'#7a6a54';ctx.fillRect(x-6,y-6,13,13);text(e.letter,x+1,y+1,'#ffffff')}
   if(G.phase==='aim'){
 
     const u=G.aimU;if(!u){const k=(t*1.1)%1.6,X=px(p.x),Y=px(p.y);circ(X,Y,px(p.r)+5+Math.sin(t*5)*2,heroCol(p),2,4);if(G.turn===1&&G.wave<3){const yy=Y+Math.min(1,k)*34;ctx.fillStyle=INK;ctx.fillRect(X-5,yy+18|0,11,11);ctx.fillStyle='#fff6e6';ctx.fillRect(X-3,yy+20|0,7,7);text('DRAG BACK, LET GO',PW/2,Y-px(p.r)-22,'#f6e7c4')}return}
@@ -1362,7 +1362,7 @@ function drawSphere(e){
   let up=Y-r-9;
   if(e.boss){const w=44,f=clamp(1-e.bossT/e.boss.every,0,1);ctx.fillStyle=INK;ctx.fillRect(X-w/2-1,up-3,w+2,6);ctx.fillStyle=f>.85&&Math.floor(t*10)%2?'#fff':'#ff6a55';ctx.fillRect(X-w/2,up-2,Math.round(w*f),4);up-=11}
   ctx.globalAlpha=1;if(hid)circ(X,Y,r+5+Math.sin(t*6)*2,'#f2b73a',2,2);
-  if(isHero(e)){const bx=X-r-4,by=Y-r-4;ctx.fillStyle=INK;ctx.fillRect(bx-1,by-1,19,19);ctx.fillStyle=heroCol(e);ctx.fillRect(bx,by,17,17);text(String(e.hero+1),bx+9,by+9,'#17120f',2);
+  if(isHero(e)){const bx=X-r-2,by=Y-r-2;ctx.fillStyle=INK;ctx.fillRect(bx-1,by-1,13,13);ctx.fillStyle=heroCol(e);ctx.fillRect(bx,by,11,11);text(String(e.hero+1),bx+6,by+6,'#17120f');
     if(e===G.active&&G.phase==='aim')circ(X,Y,r+6+Math.sin(t*5)*2,heroCol(e),2,4)}
 }
 const whC={};function whiteOrb(r){if(whC[r])return whC[r];const n=r*2+3,[c,x]=mk(n,n);x.drawImage(orbSprite('empty',r),0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff6e6';x.fillRect(0,0,n,n);return whC[r]=c}
