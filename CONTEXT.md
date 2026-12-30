@@ -8,6 +8,10 @@ You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 
 
 > **Status 30 Dec 2026:** the three-hero rework and the [Tag] skill class are built and vetted locally but **not yet pushed** — live (a8b2e7c) is still the one-hero game. Push `index.html` + this file together when Josh gives the go.
 
+## Characters (30 Dec 2026)
+
+16 player-only characters (Goku, Naruto, Luffy, Gojo, Tanjiro, Mario, Link, Pikachu, Sonic, Kirby, Master Chief, Kratos, Ichigo, Josuke, Denji, Geralt), squat pixel sprites sliced/keyed from a generated 4x4 magenta sheet, embedded as ICONS.chars. Three distinct random characters per run; character name replaces weapon name on hero bars; character skill (Passive) shown before weapon skill; sprite drawn in arena and turn-order/loot tabs. Effects are hooks keyed by hero.char index in CHARS order.
+
 ## Set bonuses removed (30 Dec 2026)
 
 Category set bonuses and their UI are gone at Joshua's request — do not re-add. `setOn` always returns false.
