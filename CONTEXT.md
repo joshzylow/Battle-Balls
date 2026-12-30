@@ -8,6 +8,10 @@ You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 
 
 > **Status 30 Dec 2026:** the three-hero rework and the [Tag] skill class are built and vetted locally but **not yet pushed** — live (a8b2e7c) is still the one-hero game. Push `index.html` + this file together when Josh gives the go.
 
+## Enemies (30 Dec 2026)
+
+12 minion sprites (slime/goblin/skeleton/imp/mushroom/bat/spider/golem/ghost/orc/mimic/robot) for regular enemies, tank=golem/orc, dasher=imp/bat; bosses reskinned to iconic villains Frieza/Madara/Sukuna/Sephiroth (original Clock Tyrant/Gravity King/Domain Lord/Rubber Emperor removed at Joshua's instruction, mechanics kept). Sprites ICONS.enemies, sphere-bounds sizing like heroes.
+
 ## Characters (30 Dec 2026)
 
 16 player-only characters (Goku, Naruto, Luffy, Gojo, Tanjiro, Mario, Link, Pikachu, Sonic, Kirby, Master Chief, Kratos, Ichigo, Josuke, Denji, Geralt), squat pixel sprites sliced/keyed from a generated 4x4 magenta sheet, embedded as ICONS.chars. Three distinct random characters per run; character name replaces weapon name on hero bars; character skill (Passive) shown before weapon skill; sprite drawn in arena and turn-order/loot tabs. Effects are hooks keyed by hero.char index in CHARS order.
