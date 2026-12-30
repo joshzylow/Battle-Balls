@@ -166,11 +166,11 @@ const CHARS=[
 {name:'Naruto',skill:'Never Give Up',desc:'Revives once per run at 30% health.'},
 {name:'Luffy',skill:'Rubber Body',desc:'Each bounce speeds him up.'},
 {name:'Gojo',skill:'Six Eyes',desc:'His skills need 1 fewer bounce, collide or tag.'},
-{name:'Tanjiro',skill:'Total Concentration',desc:'His cooldowns are 1 turn shorter.'},
+{name:'Tanjiro',skill:'Total Concentration',desc:'His cooldowns are 3 turns shorter.'},
 {name:'Mario',skill:'Stomp',desc:'Crashes deal bonus damage after a bounce.'},
 {name:'Link',skill:'Courage',desc:'Crashes hit 40% harder while he is the last hero standing.'},
 {name:'Pikachu',skill:'Static',desc:'Enemies that crash into him are briefly stunned.'},
-{name:'Sonic',skill:'Gotta Go Fast',desc:'Starts each wave moving up the turn order.'},
+{name:'Sonic',skill:'Gotta Go Fast',desc:'Every 5 turns, moves up the turn order.'},
 {name:'Kirby',skill:'Inhale',desc:'Swallows an enemy he finishes off and fires one of its skills. If it has none, he heals.'},
 {name:'Master Chief',skill:'Energy Shield',desc:'A barrier blocks one hit each wave.'},
 {name:'Kratos',skill:'Spartan Rage',desc:'Below 40% health, every crash he lands heals him.'},
@@ -213,7 +213,7 @@ const SKILLS=[
 {id:'sandworm',icon:25,name:'Shai-Hulud',src:'Dune',cat:'Bounce',need:5,cd:12,desc:'A sandworm tunnels after the nearest enemy, swallows it, then spits it at a wall.'},
 {id:'pellet',icon:26,name:'Power Pellet',src:'Pac-Man',cat:'Active',every:10,desc:'Drops a pellet on the floor. Touch it and enemies turn blue and flee for 5s while you bite them unharmed.'},
 {id:'blueshell',icon:27,name:'Blue Shell',src:'Mario Kart',cat:'Active',every:9,desc:'Flies past everyone to hit the enemy with the most health, then explodes.'},
-{id:'bullettime',icon:28,name:'Bullet Time',src:'The Matrix',cat:'Active',every:14,desc:'Enemies and their shots move at a third of their speed for 4s. You do not.'},
+{id:'bullettime',icon:28,name:'Bullet Time',src:'The Matrix',cat:'Active',every:14,desc:'Enemy shots have a third of their power for the next 3 turns. You do not.'},
 {id:'twister',icon:29,name:"Dorothy's Twister",src:'The Wizard of Oz',cat:'Collide',need:4,cd:13,desc:'A tornado roams for 6s and flings enemies. It picks up TNT, and turns to fire if it meets any.'},
 {id:'atomic',icon:30,name:'Atomic Breath',src:'Godzilla',cat:'Active',on:'Each time you lose 20% health',cd:5,desc:'Your orb charges up and sweeps a wide beam across the arena.'},
 {id:'horcrux',icon:31,name:'Horcrux',src:'Harry Potter',cat:'Passive',on:'When you die',cd:0,desc:'A hidden piece of your soul brings you back at 25% health, once per wave. More health with levels.'},
@@ -240,7 +240,7 @@ const SKILLS=[
 {id:'batonpass',icon:52,name:'Baton Pass',src:'Pokémon',cat:'Tag',need:1,cd:8,desc:'The tag launches you onward: big speed boost and you move up the turn order.'},
 {id:'fusiondance',icon:53,name:'Fusion Dance',src:'Dragon Ball',cat:'Tag',need:2,cd:16,desc:'Perfect sync. Grow huge for 6s and heal, heavier crashes.'},
 {id:'senzu',icon:54,name:'Senzu Bean',src:'Dragon Ball',cat:'Tag',need:2,cd:20,desc:'You and the ally who tagged you both heal a chunk and shrug off burns.'},
-{id:'helpinghand',icon:55,name:'Helping Hand',src:'Pokémon',cat:'Tag',need:1,cd:10,desc:'Your cooldowns drop by 2 turns and a barrier blocks the next hit.'},
+{id:'helpinghand',icon:55,name:'Helping Hand',src:'Pokémon',cat:'Tag',need:1,cd:10,desc:'Your cooldowns drop by 6 turns and a barrier blocks the next hit.'},
 {id:'dynamicentry',icon:56,name:'Dynamic Entry',src:'Naruto',cat:'Tag',need:1,cd:10,desc:'The tag slingshots you straight at the nearest enemy.'},
 ];
 const SKILL=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
@@ -286,7 +286,7 @@ const FUSIONS=[
 {id:'coriolis',from:['sandworm','twister'],name:'Coriolis Storm',src:'Dune',cat:'Bounce',need:4,cd:14,desc:'A huge sandstorm roams the arena, and a sandworm strikes from it every 2s.'},
 {id:'darklord',from:['onering','horcrux'],name:'The Dark Lord',src:'Tolkien / Rowling',cat:'Active',every:10,desc:'Vanish for 3s and ambush. When you die, return once per wave at half health, already hidden.'},
 {id:'arcade',from:['pellet','blueshell'],name:'Arcade Mode',src:'Pac-Man / Mario Kart',cat:'Active',every:12,desc:'Enemies flee for 5s while you bite them, and two blue shells hunt them down.'},
-{id:'theone',from:['bullettime','spidersense'],name:'The One',src:'The Matrix',cat:'Passive',on:'When a weapon is about to hit',cd:6,desc:'Dodge it, leave a web, and slow every enemy to a third of their speed for 2s.'},
+{id:'theone',from:['bullettime','spidersense'],name:'The One',src:'The Matrix',cat:'Passive',on:'When a weapon is about to hit',cd:6,desc:'Dodge it, leave a web, and slow every enemy to a third of their speed for 2 turns.'},
 {id:'tsukuyomi',from:['kyoka','amaterasu'],name:'Infinite Tsukuyomi',src:'Bleach / Naruto',cat:'Active',every:16,desc:'Every enemy is trapped in a dream for over 2s while black flames burn it.'},
 {id:'mugetsu',from:['getsuga','bankai'],name:'Mugetsu',src:'Bleach',cat:'Bounce',need:4,cd:13,desc:'A wall of darkness crosses the arena and cuts everyone in front of you.'},
 {id:'blackdread',from:['dracarys','megumin'],name:'The Black Dread',src:'Game of Thrones',cat:'Active',every:15,desc:'Balerion strafes the arena. Every enemy he passes over explodes, and the fire line stays.'}];
@@ -329,8 +329,8 @@ function combosWith(id,owned){const out=[];for(const o of owned){if(o===id)conti
 const MODE='bounce';const BM=()=>MODE==='bounce',TURN_S=4,turnsOf=s=>Math.max(1,Math.round(s/TURN_S)),durT=s=>Math.max(1,Math.ceil(s/TURN_S-.13)),tn=n=>n+(n===1?' turn':' turns');
 /* skills you tap before a shot in bounce mode: everything on a timer, plus the ones that used to need high speed or low health */
 const TAPS=new Set(['kaioken','lunge','grow','atomic']),isTap=id=>!!(SKILL[id]&&(SKILL[id].every||TAPS.has(id)));
-const BTXT={batonpass:'The tag launches you onward: big speed boost and you move up the turn order.',fusiondance:'Perfect sync. Grow huge for 2 turns and heal, heavier crashes.',senzu:'You and the ally who tagged you both heal a chunk and shrug off burns.',helpinghand:'Your cooldowns drop by 2 turns and a barrier blocks the next hit.',dynamicentry:'The tag slingshots you straight at the nearest enemy.',
-gear5:'The arena turns to rubber for 2 turns. Walls, posts and blocks fling orbs faster and slap enemies.',
+const BTXT={batonpass:'The tag launches you onward: big speed boost and you move up the turn order.',fusiondance:'Perfect sync. Grow huge for 3 turns and heal, heavier crashes.',senzu:'You and the ally who tagged you both heal a chunk and shrug off burns.',helpinghand:'Your cooldowns drop by 6 turns and a barrier blocks the next hit.',dynamicentry:'The tag slingshots you straight at the nearest enemy.',
+gear5:'The arena turns to rubber for 4 turns. Walls, posts and blocks fling orbs faster and slap enemies.',
 blackflash:'A critical blast. Landing one doubles the chance until next turn, and so do stunned enemies.',
 kamehameha:'A beam along the line that hits the most enemies. It reflects off the walls.',
 skyward:'A beam along the line that hits the most enemies. It reflects once.',
@@ -338,7 +338,7 @@ timestop:'Dio stops time: every enemy drops down the turn order, so you shoot ag
 bankai:'Byakuya\'s blade scatters. For 2 turns petals hunt the nearest enemy as you roll, and your weapon is longer.',
 domain:'Traps and slashes enemies for 2 turns. Stop inside to recharge faster.',
 shadowclone:'A clone launches with you for 2 turns, using your weapon and skills. Bursts when it falls.',
-ultrainstinct:'Roll further, act sooner. May dodge crashes, and a dodge cuts all cooldowns by 1 turn.',
+ultrainstinct:'Roll further, act sooner. May dodge crashes, and a dodge cuts all cooldowns by 3 turns.',
 sharingan:'More weapon crits, above all on stunned enemies. Copies an enemy skill every 4 turns.',
 infinity:'A barrier blocks one hit, stops the attacker dead, then recharges in 2 turns.',
 spidersense:'Leap out of the way and leave a web. An enemy caught in it drops down the turn order.',
@@ -348,13 +348,13 @@ gravity:'Pain\'s black sphere drags enemies together this turn, then collapses.'
 phoenix:'Marco\'s blue flames heal you, and burn every enemy near where you stop for 2 turns.',
 zenkai:'All your other skills gain +1 level this wave and come off cooldown. Up to 5 times, more with levels.',
 tetris:'Drops a block on the nearest enemy. It stays as cover to hide behind or bounce off. Three blocks clear in a blast.',
-letitgo:'Ice for 2 turns. Enemy shots go astray, and your crashes hit 50% harder.',
+letitgo:'Ice for 3 turns. Enemy shots go astray, and your crashes hit 50% harder.',
 onering:'Vanish until your next turn. Enemies shoot blind, and the first one you touch is ambushed.',
 pellet:'Drops a pellet ahead of you. Roll over it and enemies flee for 2 turns while you bite them unharmed.',
-bullettime:'Enemy slingshots have a third of their power until your next turn.',
+bullettime:'Enemy slingshots have a third of their power for the next 3 turns.',
 twister:'A tornado roams for 2 turns and flings enemies. It picks up TNT, and turns to fire if it meets any.',
 atomic:'A wide beam along your aim, through every enemy in the line.',
-grow:'Grow huge for 2 turns: heavier crashes and longer reach. Heals 22%.',
+grow:'Grow huge for 4 turns: heavier crashes and longer reach. Heals 22%.',
 calllightning:'Lightning strikes every enemy, and the hammer flies out.',
 flamebreathing:'Sets the enemy on fire. Hitting a burning enemy spreads the fire.',
 soulharvest:'Heal, gain +2 weapon damage for the wave, and raise the enemy as a ghoul for 2 turns.',
@@ -368,7 +368,7 @@ bluekaio:'Every shot flies further and trails fire, and you act sooner. Keeps th
 coriolis:'A huge sandstorm roams for 2 turns, and a sandworm strikes from it.',
 darklord:'Vanish and ambush. When you die, return once per wave at half health, already hidden.',
 arcade:'Enemies flee for 2 turns while you bite them, and two blue shells hunt them down.',
-theone:'Dodge it, leave a web, and cut enemy power to a third until your next turn.',
+theone:'Dodge it, leave a web, and cut enemy power to a third for 2 turns.',
 tsukuyomi:'A dream pushes every enemy down the turn order while black flames burn it for 2 turns.',
 raijin:'Flash to one enemy after another, cutting each. You end up behind the last one, and your next turn comes sooner.',
 crimson:'Erase that hit, strike back from behind the attacker, and move up the turn order.',
@@ -450,7 +450,7 @@ const RELICS=[
 {id:'flubber',name:'Flubber',src:'Flubber',tag:'SKILLS',desc:'Bounce skills deal 35% more damage.'},
 {id:'hands',name:'Hulk Hands',src:'Marvel',tag:'SKILLS',desc:'Collide skills deal 35% more damage.'},
 {id:'reactor',name:'Arc Reactor',src:'Iron Man',tag:'SKILLS',desc:'Active skills deal 35% more damage.'},
-{id:'turner',name:'Time-Turner',src:'Harry Potter',tag:'SKILLS',desc:"Every third turn, a hero's cooldowns drop by 1 extra turn."},
+{id:'turner',name:'Time-Turner',src:'Harry Potter',tag:'SKILLS',desc:"Every third turn, a hero's cooldowns drop by 3 extra turns."},
 {id:'mask',name:"Majora's Mask",src:'Zelda',tag:'WHEN',desc:'Heroes below 40% health deal 30% more damage.'},
 {id:'triforce',name:'Triforce',src:'Zelda',tag:'WHEN',desc:'While all three heroes stand, they deal 15% more damage.'},
 {id:'bosskey',name:'Boss Key',src:'Zelda',tag:'WHEN',desc:'Deal 30% more damage to bosses.'},
@@ -469,11 +469,11 @@ function relicInfo(){info('<h3>Relics</h3>'+(G.relics.length?G.relics.map(id=>re
    Fused skills have their own pair. Every other skill gets the pair for its kind. Heroes only */
 const cast=id=>(e,lv)=>{const w=e.weak,o=e.skills[id];e.skills[id]=Math.max(o||0,Math.ceil(lv/2));copying=true;triggerSkill(e,id,null);copying=false;if(o)e.skills[id]=o;else delete e.skills[id];e.weak=w};
 const echo=(e,lv,id)=>{echoing=true;triggerSkill(e,id);echoing=false};
-const teamHeal=f=>e=>{for(const h of aliveHeroes()){heal(h,f);burst(h.x,h.y,'#9be07a',14,160)}},teamShield=()=>{for(const h of aliveHeroes()){h.tagShield=1;h.shieldCd=0;boom(h.x,h.y,50,'#7fd0f5')}};
+const teamHeal=f=>e=>{for(const h of aliveHeroes()){heal(h,f);burst(h.x,h.y,'#9be07a',14,160)}},teamShield=()=>{for(const h of aliveHeroes()){h.tagShield=1;h.shieldCd=0;h.shieldSrc='team';boom(h.x,h.y,50,'#7fd0f5')}};
 let echoing=false;
 const PERKS={
 itkame:[['Leaves a pair of portals behind.',cast('portal')],['Fires a second beam.',echo]],
-void:[["Every hero's cooldowns drop by 1 turn.",()=>{for(const h of aliveHeroes())for(const k in h.cds)if(k!=='void')h.cds[k]=Math.max(0,h.cds[k]-1)}],['A Hollow Purple follows.',cast('purple')]],
+void:[["Every hero's cooldowns drop by 3 turns.",()=>{for(const h of aliveHeroes())for(const k in h.cds)if(k!=='void')h.cds[k]=Math.max(0,h.cds[k]-3)}],['A Hollow Purple follows.',cast('purple')]],
 bajrang:[['The punch stuns every enemy.',e=>{for(const o of opponents(e))o.stun=Math.max(o.stun,1);boom(e.x,e.y,300,'#ffffff')}],['Throws a second fist.',echo]],
 clonerasengan:[['A Shadow Clone stays to fight.',cast('shadowclone')],['Two more clones charge in.',echo]],
 roadroller:[['Your next turn comes sooner.',e=>haste(e)],['Ends with an Ora Ora Rush.',cast('standrush')]],
@@ -508,11 +508,11 @@ function pop(e,id){if(simming||e.clone)return;G.pops=G.pops.filter(p=>p.e!==e||p
 function announce(txt,color='#f2b73a'){G.banner={txt,color,t:0}}
 function shake(n){if(G)G.shake=Math.max(G.shake||0,n*(typeof SET!=='undefined'?SET.shake:1))}
 function beam(a,b,color,width,life=.4,style){G.beams.push({x1:a.x,y1:a.y,x2:b.x,y2:b.y,color,width,life,style,t:0})}
-const cdTurns=(e,id)=>Math.max(1,turnsOf(SKILL[id].cd)-(isHero(e)&&e.char===4?1:0)-(isHero(e)&&perksOf(id)?perksOf(id)[0]===PERK_CD&&perkOn(e,id,1)?1:SKILL[id].from?Math.max(0,Math.floor(baseLv(e,id)/5)-2):0:0)-(setOn(e,'Active',2)?1:0));
+const cdTurns=(e,id)=>Math.max(1,turnsOf(SKILL[id].cd)*3-(isHero(e)&&e.char===4?3:0)-(isHero(e)&&perksOf(id)?perksOf(id)[0]===PERK_CD&&perkOn(e,id,1)?3:SKILL[id].from?Math.max(0,Math.floor(baseLv(e,id)/5)*3-6):0:0)-(setOn(e,'Active',2)?3:0));
 function cdReady(e,id){return(e.cds[id]||0)<=0}
 function setCd(e,id){const s=SKILL[id];if(s.cd)e.cds[id]=BM()?cdTurns(e,id):s.cd;if(s.cat==='Active'&&setOn(e,'Active',4))heal(e,.03)}
 /* timed skills start part way through, so they fire early in the wave but not all at once */
-function startTimers(e){ownedIds(e).forEach(id=>{const s=SKILL[id];if(BM()?isTap(id)&&e.team==='enemy':s.every)e.cds[id]=BM()?1:s.every*(e.team==='player'?.35:.6)})}
+function startTimers(e){ownedIds(e).forEach(id=>{const s=SKILL[id];if(BM()?isTap(id)&&e.team==='enemy':s.every)e.cds[id]=BM()?3:s.every*(e.team==='player'?.35:.6)})}
 function heal(e,f){e.hp=Math.min(e.maxhp,e.hp+e.maxhp*f)}
 function bumpCounter(e,id,target,by=1){
   const s=SKILL[id];if(!s.need||!cdReady(e,id)||!skillLv(e,id))return;
@@ -526,9 +526,14 @@ function damage(src,tgt,amount,kind='hit',label){
   if(!tgt||tgt.dead||!(amount>0))return 0;
   if(tgt.hid>0&&kind!=='dot'&&kind!=='stash')return 0;if(tgt.pac>0&&kind==='body')return 0;
   if(kind!=='dot'){const inf=barrierLv(tgt);
-    if(inf&&tgt.shieldCd<=0){tgt.tagShield=0;tgt.shieldCd=Math.max(3,9-inf*1.2);floatText(tgt.x,tgt.y-tgt.r-14,'BLOCK','#7fd0f5');burst(tgt.x,tgt.y,'#7fd0f5',10,140);if(src&&!src.dead&&dist(src,tgt)<200){src.stun=Math.max(src.stun,src.boss?.4:.9);pop(tgt,skillLv(tgt,'void')?'void':'infinity')}return 0}}
+    if(inf&&tgt.shieldCd<=0){const infLv=skillLv(tgt,'infinity')+skillLv(tgt,'void');
+      if(infLv){tgt.shieldCd=Math.max(4,6-infLv*1.2);floatText(tgt.x,tgt.y-tgt.r-14,'BLOCK','#7fd0f5');burst(tgt.x,tgt.y,'#7fd0f5',10,140);
+        if(src&&!src.dead&&dist(src,tgt)<200){src.stun=Math.max(src.stun,src.boss?.4:.9);pop(tgt,skillLv(tgt,'void')?'void':'infinity')}}
+      else{const quen=tgt.shieldSrc==='quen';tgt.tagShield=0;tgt.shieldSrc=null;
+        floatText(tgt.x,tgt.y-tgt.r-14,quen?'QUEN BLOCK':'BLOCK',quen?'#ffd34d':'#7fd0f5');burst(tgt.x,tgt.y,quen?'#ffd34d':'#7fd0f5',10,140)}
+      return 0}}
   const ui=uiLv(tgt);
-  if(kind==='body'&&ui&&R()<Math.min(.5,.14*ui)){floatText(tgt.x,tgt.y-tgt.r-12,'DODGE','#e8edf2');for(const k in tgt.cds)tgt.cds[k]=Math.max(0,tgt.cds[k]-1);tgt.ghost=.4;return 0}
+  if(kind==='body'&&ui&&R()<Math.min(.5,.14*ui)){floatText(tgt.x,tgt.y-tgt.r-12,'DODGE','#e8edf2');for(const k in tgt.cds)tgt.cds[k]=Math.max(0,tgt.cds[k]-3);tgt.ghost=.4;return 0}
   if((kind==='hit'||kind==='dot')&&tgt.team==='player'&&src&&src.team==='enemy')amount*=BAL.enemySkillDmg;
   if(G.rage>1&&kind!=='stash')amount*=G.rage;
   amount*=relicMul(src,tgt,kind,label);if(isHero(tgt)&&has('armor'))amount*=.88;
@@ -629,13 +634,13 @@ function triggerSkill(e,id,target){if(SKILL[id].cat==='Tag')G.tagFired=(G.tagFir
   else if(id==='sandworm'&&near)callWorm(e,e.x,e.y,lv,id);
   else if(id==='pellet'){const i=(G.arena.inset||0)+50,s=Math.hypot(e.vx,e.vy)||1;G.props.push({kind:'pellet',owner:e,lv,x:clamp(e.x+e.vx/s*150,i,W-i),y:clamp(e.y+e.vy/s*150,i,H-i),t:12})}
   else if(id==='blueshell'||id==='arcade'){if(id==='arcade'){e.pac=5;boom(e.x,e.y,90,'#ffd34d')}const L=[...opps].sort((a,b)=>b.hp-a.hp);for(let i=0;i<(id==='arcade'?2:1);i++){const t=L[i%Math.max(1,L.length)];if(t)throwShot(e,t,{kind:'shell',dmg:pow(24,17,lv,.05),life:5,r:13,speed:320,skill:id,home:t,only:t,off:i?1:-1})}}
-  else if(id==='bullettime'){G.slow={team:e.team,owner:e,t:4,max:4}}
+  else if(id==='bullettime'){G.slow={team:e.team,owner:e,t:6,max:6}}
   else if(id==='twister'||id==='coriolis'){const big=id==='coriolis';G.props.push({kind:'storm',owner:e,lv,big,id,x:e.x,y:e.y,t:big?8:6,r:big?85:58,a:aim,wt:1})}
   else if(id==='bajrang'&&near){G.rubberAll=Math.max(G.rubberAll,5);G.rubberBy=e;G.rubberDmg=pow(6,5,lv);e.rubber=5;throwShot(e,near,{kind:'fist',dmg:pow(44,30,lv,.05),life:2,pierce:true,r:46,speed:520,skill:id});shake(4)}
   else if(id==='batonpass'){const sp=Math.hypot(e.vx,e.vy)||1,k=1.5+.12*Math.min(6,lv);e.vx*=k;e.vy*=k;e.free=Math.max(e.free,.6);haste(e);burst(e.x,e.y,'#ffd34d',22,240);floatText(e.x,e.y-e.r-20,'BATON PASS','#ffd34d')}
   else if(id==='fusiondance'){e.grow=Math.max(e.grow,6);heal(e,.10+.02*Math.min(6,lv));boom(e.x,e.y,120,'#7fd0f5');floatText(e.x,e.y-e.r-20,'FUSION','#7fd0f5')}
   else if(id==='senzu'){heal(e,.16+.03*Math.min(6,lv));e.burn=0;if(target&&!target.dead){heal(target,.10+.02*Math.min(6,lv));target.burn=0}burst(e.x,e.y,'#9be07a',26,220);floatText(e.x,e.y-e.r-20,'SENZU','#9be07a')}
-  else if(id==='helpinghand'){for(const k in e.cds)e.cds[k]=Math.max(0,e.cds[k]-2);e.shieldCd=0;e.tagShield=1;burst(e.x,e.y,'#ffe9a3',20,200);floatText(e.x,e.y-e.r-20,'HELPING HAND','#ffe9a3')}
+  else if(id==='helpinghand'){for(const k in e.cds)e.cds[k]=Math.max(0,e.cds[k]-6);e.shieldCd=0;e.tagShield=1;e.shieldSrc='helpinghand';burst(e.x,e.y,'#ffe9a3',20,200);floatText(e.x,e.y-e.r-20,'HELPING HAND','#ffe9a3')}
   else if(id==='dynamicentry'&&near){const a=Math.atan2(near.y-e.y,near.x-e.x),v=760+40*Math.min(6,lv);e.vx=Math.cos(a)*v;e.vy=Math.sin(a)*v;e.free=Math.max(e.free,.5);burst(e.x,e.y,'#ff8ad8',22,260);floatText(e.x,e.y-e.r-20,'DYNAMIC ENTRY','#ff8ad8')}
   else if(id==='clonerasengan'){for(let i=0;i<2;i++){const t=opps[i%Math.max(1,opps.length)];if(t)throwShot(e,t,{kind:'clone',dmg:pow(22,15,lv,.05),life:3,r:16,speed:300,skill:id,home:t,off:i?1:-1})}}
 }
@@ -699,11 +704,11 @@ function genFight(wave,hard){
 function reviveCount(e){return(skillLv(e,'secondwind')?Math.min(e.team==='player'?3:1,e.skills.secondwind||1):0)+(skillLv(e,'undying')?1:0)}
 function spawnWave(f){
   seedR(G.seed+'/fight'+G.wave+(f&&f.hard?'h':''));f=f||genFight(G.wave,false);
-  Object.assign(G,{fight:f,enemies:f.enemies,arena:ARENAS[f.arena],arenaId:f.arena,clones:[],domains:[],beams:[],shots:[],rings:[],scheduled:[],props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},turn:0,phase:'',side:'player',mover:null,queue:[],chain:null,arm:null,aimU:null,rubberAll:0,rubberBy:null,time0:G.time,rage:1,waveTotal:f.enemies.length,state:'fight',pairs:{}});
+  Object.assign(G,{fight:f,enemies:f.enemies,arena:ARENAS[f.arena],arenaId:f.arena,clones:[],domains:[],beams:[],shots:[],rings:[],scheduled:[],props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},turn:0,turns:0,phase:'',side:'player',mover:null,queue:[],chain:null,arm:null,aimU:null,rubberAll:0,rubberBy:null,time0:G.time,rage:1,waveTotal:f.enemies.length,state:'fight',pairs:{}});
   /* every wave starts clean: heroes back in formation, dead heroes back up, stuck positions, buffs and visuals cleared */
   G.heroes.forEach((p,i)=>{Object.assign(p,{dead:false,hp:p.maxhp,phoenixUsed:false,x:W*(.25+.25*i),y:H-110,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,stun:0,choke:0,burn:0,grow:0,kaioken:0,bankai:0,phoenix:0,rubber:0,souls:0,hits:0,cds:{},counters:{},hitCd:{},away:false,dart:0,dartTo:null,fireT:.4,stashT:0,stash:0,zen:0,susT:0,drill:null,slam:null,webT:0,zone:0,zip:0,portCd:0,hid:0,pac:0,hurt:0,ynp:0,note:null,gum:null,weak:0,flash:0,squash:0,ghost:0,free:0,shieldCd:0,tagShield:0,armed:null,force:null,eaten:0,skip:0,pushN:0,shift:null,cut:0,acts:0,tagT:0,biteT:0,slapT:0,stunMark:0,stab:0,recoil:0})});
   G.active=G.heroes[0];G.player=G.heroes[0];
-  for(const h of G.heroes){if(h.char===10||Object.keys(h.skills).some(id=>perksOf(id)&&perksOf(id)[0]===PERK_SHIELD&&perkOn(h,id,1))){h.tagShield=1;h.shieldCd=0}}for(const e of[...G.heroes,...G.enemies]){calcSets(e);e.revives=reviveCount(e);e.hcx=skillLv(e,'horcrux')||skillLv(e,'darklord')?1:0;startTimers(e)}G.heroes.forEach(keepIn);G.enemies.forEach(keepIn);
+  for(const h of G.heroes){if(h.char===10||Object.keys(h.skills).some(id=>perksOf(id)&&perksOf(id)[0]===PERK_SHIELD&&perkOn(h,id,1))){h.tagShield=1;h.shieldCd=0;h.shieldSrc=h.char===10?'chief':'perk'}}for(const e of[...G.heroes,...G.enemies]){calcSets(e);e.revives=reviveCount(e);e.hcx=skillLv(e,'horcrux')||skillLv(e,'darklord')?1:0;startTimers(e)}G.heroes.forEach(keepIn);G.enemies.forEach(keepIn);
   if(BM())startBounceWave();
   saveRun();updateTop();renderBuild();renderEnemies();
   if(f.arena!=='open'&&!f.boss)announce(ARENAS[f.arena].name.toUpperCase(),'#f6e7c4');
@@ -802,7 +807,7 @@ function activeSkills(e,target,sp){
   if(rdy('lunge')&&tap('lunge',sp>320)&&target){go('lunge');e.free=.5;const a=Math.atan2(target.y-e.y,target.x-e.x),v=BM()?BAL.v0*1.2:550;e.vx=Math.cos(a)*v;e.vy=Math.sin(a)*v;burst(e.x,e.y,'#5ac8ff',20,220)}
   if(rdy('atomic')&&tap('atomic',e.hurt>=e.maxhp*.2)&&target){e.hurt=0;setCd(e,'atomic');call(e,'atomic');if(BM()){castBeam(e,e.shotA,1,pow(38,26,skillLv(e,'atomic'),.05),'atomic',20,'#3aa8e8')}else G.props.push({kind:'breath',owner:e,lv:skillLv(e,'atomic'),x:e.x,y:e.y,a:Math.atan2(target.y-e.y,target.x-e.x)-.8,t:1.5,hit:{}})}
   const one=rdy('theone');if((one||rdy('spidersense'))&&target){const near=BM()?!acting(e)&&G.mover===target&&Math.hypot(target.vx,target.vy)>120&&dist(e,target)<e.r+target.r+58:dist(e,target)<e.r+(target.weapon.len+BAL.reach)+18||G.shots.some(s=>s.src.team!==e.team&&Math.hypot(s.x-e.x,s.y-e.y)<e.r+60);
-    if(near){const sid=one?'theone':'spidersense';setCd(e,sid);if(one)G.slow={team:e.team,owner:e,t:2,max:2};e.free=.35;const a=Math.atan2(e.y-target.y,e.x-target.x);G.props.push({kind:'web',owner:e,x:(e.x+target.x)/2,y:(e.y+target.y)/2,t:5,r:44,lv:skillLv(e,sid)});const kk=BM()?430:260,a2=BM()?a+(R()<.5?1:-1):a;e.vx+=Math.cos(a2)*kk;e.vy+=Math.sin(a2)*kk;call(e,sid)}}
+    if(near){const sid=one?'theone':'spidersense';setCd(e,sid);if(one)G.slow={team:e.team,owner:e,t:4,max:4};e.free=.35;const a=Math.atan2(e.y-target.y,e.x-target.x);G.props.push({kind:'web',owner:e,x:(e.x+target.x)/2,y:(e.y+target.y)/2,t:5,r:44,lv:skillLv(e,sid)});const kk=BM()?430:260,a2=BM()?a+(R()<.5?1:-1):a;e.vx+=Math.cos(a2)*kk;e.vy+=Math.sin(a2)*kk;call(e,sid)}}
   e.force=null;
 }
 /* weapon stances */
@@ -966,8 +971,8 @@ function makeLoot(){
 }
 const rerollCost=()=>BAL.reroll+BAL.rerollStep*G.rerolls,/* another copy of your weapon costs what the improved weapon is worth */priceOf=(i,h=heroOf())=>i.type==='relic'?BAL.relic:BAL.price(sameWeapon(i,h)?afterPick(i,h).rarity:i.rarity),canBuy=i=>G.points>=priceOf(i),sellFor=(h=heroOf())=>Math.round(BAL.price(h.weapon.rarity)*BAL.sell);
 const readyFusions=(h=heroOf())=>FUSIONS.filter(f=>f.from.every(id=>(h.skills[id]||0)>=BAL.fuseLv));
-const cdTxt=s=>BM()?(s.cd?`, ${tn(turnsOf(s.cd))} cooldown`:''):s.every?'':s.cd?`, then ${s.cd}s cooldown`:'';
-const cdShort=s=>BM()?(s.cd?tn(turnsOf(s.cd)).toUpperCase().replace('TURNS','turn').replace('TURN','turn')+' CD':''):s.cd&&!s.every?s.cd+'s CD':'';
+const cdTxt=s=>BM()?(s.cd?`, ${tn(turnsOf(s.cd)*3)} cooldown`:''):s.every?'':s.cd?`, then ${s.cd}s cooldown`:'';
+const cdShort=s=>BM()?(s.cd?tn(turnsOf(s.cd)*3).toUpperCase().replace('TURNS','turn').replace('TURN','turn')+' CD':''):s.cd&&!s.every?s.cd+'s CD':'';
 /* one line that says what sets a skill off, used on every screen */
 const trigLine=s=>`<div class="tl">${tag(s.cat)} <span>${trig(s)}${cdTxt(s)}</span></div>`;
 /* every explanation is split into labelled boxes: what changes, the skill, combos, fusion */
@@ -1202,7 +1207,7 @@ const COVER={open:[[150,330,3,1],[410,330,3,1]],posts:[[280,334,2,1]],bumpers:[[
 const BARENA={open:'two walls to hide behind',posts:'posts and a wall for cover',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt'};
 const STONE={team:'none',dead:false,id:0};
 function startBounceWave(){for(const[x,y,w,h]of COVER[G.arenaId]||[]){const cells=[];for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.push([i-(w-1)/2,j-(h-1)/2]);G.props.push({kind:'block',stone:1,owner:STONE,cells,x,y,t:1e9,fall:0,lv:1,hue:5})}
-  G.heroes.forEach((h,i)=>{h.x=W*(.25+.25*i);h.y=H-90;h.at=i*70-(h.char===8?50:0)-(Object.keys(h.skills).some(id=>perksOf(id)&&(perksOf(id)[1]===PERK_FAST&&perkOn(h,id,2)||id==='bluekaio'&&perkOn(h,id,1)))?50:0)});
+  G.heroes.forEach((h,i)=>{h.x=W*(.25+.25*i);h.y=H-90;h.at=i*70-(Object.keys(h.skills).some(id=>perksOf(id)&&(perksOf(id)[1]===PERK_FAST&&perkOn(h,id,2)||id==='bluekaio'&&perkOn(h,id,1)))?50:0)});
   for(const e of[...G.heroes,...G.enemies]){e.vx=e.vy=0;e.skip=e.weak=e.pushN=e.acts=0;e.shift=null;e.force=null;e.cut=0;clearOf(e)}
   G.actor=null;G.enemies.forEach((e,i)=>{e.at=35+i*65;e.letter='ABCDEFGH'[i]});playerTurn(G.heroes[0])}
 /* push an orb out of posts and blocks */
@@ -1229,7 +1234,7 @@ function bumpB(a,b,base){
   const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny,impact=-rel;if(rel<0){const q=G.rubberAll>0?1.2:1;
     if(mv){const h=heavy(b),k=(1+(foe?.82:.4))*q;const an=a.vx*nx+a.vy*ny;a.vx-=an*nx*k;a.vy-=an*ny*k;b.vx+=nx*impact*h*q;b.vy+=ny*impact*h*q}
     else{a.vx+=rel*nx*.95;a.vy+=rel*ny*.95;b.vx-=rel*nx*.95;b.vy-=rel*ny*.95}}
-  if(!foe){if(mv&&impact>90&&!(a.tagT>G.time)){a.tagT=G.time+.5;G.tagCount=(G.tagCount||0)+1;floatText(b.x,b.y-b.r-16,'TAG','#ff8ad8');charge(b,'Tag',a,1);if(has('bracelet')){if(isHero(a))heal(a,.05);if(isHero(b))heal(b,.05)}if(isHero(a)&&a.char===13)heal(b,.08);if(isHero(b)&&b.char===15){b.tagShield=1;b.shieldCd=0}if(setOn(b,'Tag',4))heal(b,.04)}
+  if(!foe){if(mv&&impact>90&&!(a.tagT>G.time)){a.tagT=G.time+.5;G.tagCount=(G.tagCount||0)+1;floatText(b.x,b.y-b.r-16,'TAG','#ff8ad8');charge(b,'Tag',a,1);if(has('bracelet')){if(isHero(a))heal(a,.05);if(isHero(b))heal(b,.05)}if(isHero(a)&&a.char===13)heal(b,.08);if(isHero(b)&&b.char===15){b.tagShield=1;b.shieldCd=0;b.shieldSrc='quen';floatText(b.x,b.y-b.r-20,'QUEN','#ffd34d');burst(b.x,b.y,'#ffd34d',12,160)}if(setOn(b,'Tag',4))heal(b,.04)}
     if(impact>140)for(const[o,q]of[[a,b],[b,a]])if(o.slam&&!o.dead){const s=o.slam;o.slam=null;floatText((a.x+b.x)/2,(a.y+b.y)/2,'SLAM','#ff9e5a');burst((a.x+b.x)/2,(a.y+b.y)/2,'#ffe9a3',14,220);shake(3);damage(s.src,o,s.dmg,'hit',s.id);damage(s.src,q,s.dmg,'hit',s.id)}return}
   for(const[h,o]of[[a,b],[b,a]])if(h.pac>0&&!(o.biteT>G.time)&&impact>30){o.biteT=G.time+.45;const l=skillLv(h,'pellet')+skillLv(h,'arcade');floatText(o.x,o.y-o.r-18,'CHOMP','#ffd34d');damage(h,o,pow(15,12,Math.max(1,l)),'hit',skillLv(h,'arcade')?'arcade':'pellet')}
   if(!mv||impact<40||b.dead)return;const key=a.id+'-'+b.id;if((G.pairs[key]||0)>G.time)return;G.pairs[key]=G.time+.3;
@@ -1238,26 +1243,32 @@ function bumpB(a,b,base){
   damage(a,b,base(a)*sf*(a.team==='player'?BAL.bBody:BAL.bFoeBody)*(1+BAL.bBodyW*(G.wave-1)),'body');a.bounced=0;if(isHero(a)&&a.char===11&&!a.dead&&a.hp<a.maxhp*.4)heal(a,.05);if(isHero(b)&&b.char===7&&!a.dead){a.stun=Math.max(a.stun,.7);floatText(a.x,a.y-a.r-16,'STATIC','#ffd34d')}if(!a.dead)onCollide(a,b)}
 /* ---------- turns ---------- */
 const BUFFS=['shieldCd','rubber','bankai','kaioken','phoenix','grow','zone','susT','hid','pac','ynp'];
-/* what counts down when one orb's turn begins: its own cooldowns, buffs, burn, clones and floor objects.
-   Per-unit (not per-side) so three heroes interleaved with enemies do not tick everything three times as fast */
-function unitStart(e){
-  if(G.rubberAll>0&&G.rubberBy===e)G.rubberAll=Math.max(0,G.rubberAll-TURN_S);
-  for(const k of['ice','frozen','slow'])if(G[k]&&(G[k].owner===e||!G[k].owner&&G[k].team===e.team&&e===units().find(u=>u.team===e.team))&&(G[k].t-=TURN_S)<=.6)G[k]=null;
-  for(const p of G.props)if(LASTING.has(p.kind)&&!p.stone&&p.owner===e){p.t-=TURN_S;if(p.kind==='storm')p.wt=.6}
-  const dom=G.domains.some(d=>d.trap&&d.owner===e&&Math.hypot(e.x-d.x,e.y-d.y)<d.r);
-  for(const k in e.cds)e.cds[k]=Math.max(0,e.cds[k]-(dom?2:1)-(isHero(e)&&has('turner')&&(e.acts||0)%3===2?1:0));if(isHero(e)&&!e.dead&&has('lembas')&&(e.acts||0)>0)heal(e,.04);
-  for(const k of BUFFS)if(e[k]>0){e[k]-=TURN_S;if(e[k]<=.6)e[k]=0}
-  for(const c of G.clones)if(c.master===e.id&&c.clone>0&&(c.clone-=TURN_S)<=.6){c.clone=1;c.dead=true;burst(c.x,c.y,'#b9a0ff',18,180)}
-  noteTick(e,TURN_S);if(!e.dead){if(e.gum&&(e.gum.t-=TURN_S)<=0)e.gum=null;
-    if(e.burn>0){const q=Math.min(e.burn,TURN_S);e.burn-=q;damage(e.burnSrc,e,Math.max(1,e.burnDps*q),'hit',e.burnLabel);if(e.burn<.6)e.burn=0}}
-  for(const d of G.domains)if(d.owner===e)d.t-=TURN_S;G.domains=G.domains.filter(d=>d.t>.6&&!d.owner.dead);
+/* Turns count OVERALL: every unit's turn (heroes and enemies) is one turn, and every timer
+   ticks at the start of each overall turn. One overall turn is worth TURN_S/2 seconds of
+   duration; cooldowns are written x3 in overall turns (see cdTurns) so pacing is preserved. */
+function unitStart(e){G.turns=(G.turns||0)+1;
+  const ot=Math.floor((G.turns-100)/9);G.rage=ot>0?1+ot*.2:1;if(G.turns===100)announce('OVERTIME','#ff6a55');
+  const sonic=G.heroes.find(h=>h.char===8&&!h.dead);
+  if(sonic&&G.turns%5===0){sonic.at-=50;floatText(sonic.x,sonic.y-sonic.r-20,'GOTTA GO FAST','#7fd0f5');burst(sonic.x,sonic.y,'#7fd0f5',12,160)}
+  const T=TURN_S/2;
+  if(G.rubberAll>0)G.rubberAll=Math.max(0,G.rubberAll-T);
+  for(const k of['ice','frozen','slow'])if(G[k]&&(G[k].t-=T)<0)G[k]=null;
+  for(const p of G.props)if(LASTING.has(p.kind)&&!p.stone){p.t-=T;if(p.kind==='storm'&&p.owner===e)p.wt=.6}
+  for(const u of units()){
+    const dom=G.domains.some(d=>d.trap&&d.owner===u&&Math.hypot(u.x-d.x,u.y-d.y)<d.r);
+    for(const k in u.cds)u.cds[k]=Math.max(0,u.cds[k]-(dom?2:1)-(u===e&&isHero(u)&&has('turner')&&(u.acts||0)%3===2?3:0));
+    for(const k of BUFFS)if(u[k]>0){u[k]-=T;if(u[k]<=.6)u[k]=0}
+    noteTick(u,T);if(!u.dead){if(u.gum&&(u.gum.t-=T)<=0)u.gum=null;
+      if(u.burn>0){const q=Math.min(u.burn,T);u.burn-=q;damage(u.burnSrc,u,Math.max(1,u.burnDps*q),'hit',u.burnLabel);if(u.burn<.6)u.burn=0}}}
+  if(isHero(e)&&!e.dead&&has('lembas')&&(e.acts||0)>0)heal(e,.04);
+  for(const c of G.clones)if(c.clone>0&&(c.clone-=T)<=.6){c.clone=1;c.dead=true;burst(c.x,c.y,'#b9a0ff',18,180)}
+  for(const d of G.domains)d.t-=T;G.domains=G.domains.filter(d=>d.t>.6&&!d.owner.dead);
   G.clones=G.clones.filter(c=>!c.dead)}
 /* auras and domains bite once, when their owner has finished moving */
 function unitEnd(e){if(!e||e.dead)return;if(e.phoenix>0){const lv=skillLv(e,'phoenix')+2*skillLv(e,'undying');let n=0;for(const o of opponents(e))if(dist(e,o)<150){damage(e,o,pow(16,12,lv),'hit','phoenix');n++}if(n)boom(e.x,e.y,150,'#ff9e3a')}
   for(const d of G.domains)if(d.owner===e)for(const o of opponents(e))if(Math.hypot(o.x-d.x,o.y-d.y)<d.r+o.r*.3)damage(e,o,d.dps*2,'hit',d.label)}
 function setPhase(ph,t=0){G.phase=ph;G.phT=0;G.phMax=t}
 function playerTurn(h){G.side='player';G.active=h;G.turn++;G.mover=null;G.chain=null;unitStart(h);if(G.state!=='fight'||h.dead||allHeroesDead()){if(!allHeroesDead()&&G.state==='fight')advance();return}
-  const ot=Math.floor((G.turn-37)/3);G.rage=ot>0?1+ot*.2:1;if(G.turn===40)announce('OVERTIME','#ff6a55');
   G.arm=null;G.aimU=null;setPhase('aim');if(!simming)hud=0;renderBuild();renderEnemies();tutShow()}
 const SHOT=()=>BAL.v0;
 function powerOf(e,p){return clamp(p,.12,1)*(e.weak?.5:1)*(G.slow&&G.slow.team!==e.team?.4:1)}
@@ -1756,7 +1767,7 @@ const MP_ZERO=new Set('stun choke rubber bankai kaioken phoenix shieldCd revives
 function enc(v,d=0){if(typeof v==='number')return isFinite(v)?Math.round(v*100)/100:v>0?1e9:0;if(v==null||typeof v!=='object')return typeof v==='function'?undefined:v;if(v===STONE)return{$:-1};if(isOrb(v)&&d)return{$:v.id};if(v instanceof Set||v instanceof Map||d>5)return undefined;if(Array.isArray(v))return v.map(q=>enc(q,d+1));
   const o={};for(const k in v){if(MP_SKIP.has(k))continue;const q=enc(v[k],d+1);if(q!==undefined&&(d||q!==false&&q!==null&&!(q===0&&MP_ZERO.has(k))))o[k]=q}return o}
 function dec(v,by){if(v==null||typeof v!=='object')return v;if('$'in v)return v.$===-1?STONE:by[v.$]||null;if(Array.isArray(v))return v.map(q=>dec(q,by));const o={};for(const k in v)o[k]=dec(v[k],by);return o}
-const MP_G=['wave','points','state','phase','side','turn','arenaId','time','rubberAll','phT','phMax','relics','kills','bossesDown','ice','frozen','slow'];
+const MP_G=['wave','points','state','phase','side','turn','turns','arenaId','time','rubberAll','phT','phMax','relics','kills','bossesDown','ice','frozen','slow'];
 function mpSnapshot(){const s={paused};for(const k of MP_G)s[k]=enc(G[k],1);for(const k of['heroes','enemies','clones'])s[k]=G[k].map(e=>enc(e));for(const k of['props','domains','shots'])s[k]=G[k].map(p=>enc(p,1));
   s.active=G.active?G.active.id:null;s.actor=G.actor?G.actor.id:null;s.foe=G.queue&&G.queue[0]?G.queue[0].id:null;s.fx=MP.fx.splice(0).slice(-50);return s}
 function mpBroadcast(){if(!MP.on||!MP.host||!MP.started||!MP.online||!G||!started)return;
