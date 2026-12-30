@@ -124,7 +124,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:10px;height:10px;background:var(-
 details.more{margin-top:6px}details.more>summary{display:block;cursor:pointer;background:#3a2c20;color:var(--cream);padding:5px 9px;font-size:17px;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'+ '}details.more[open]>summary::before{content:'- '}
 .tag.Tag{background:#ff8ad8}
 #build{display:grid;grid-template-columns:1fr;gap:3px;padding:4px 6px 2px}
-.hrow{display:grid;grid-template-columns:36px minmax(0,1fr) repeat(4,46px);gap:4px;align-items:center;padding:3px;background:#211914;box-shadow:inset 0 0 0 2px #3a2c20}
+.hrow{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(5,46px);gap:4px;align-items:center;padding:3px;background:#211914;box-shadow:inset 0 0 0 2px #3a2c20}
 .hrow.now{box-shadow:inset 0 0 0 3px var(--hc)} .hrow.dead{opacity:.35}
 .hbadge{display:grid;place-items:center;height:44px;background:var(--hc);color:var(--ink);font:400 20px/1 Pix}
 .hmeta{min-width:0;line-height:1}.hmeta b{display:block;font-size:17px;white-space:nowrap;overflow:hidden}.hmeta .hp{display:block;height:5px;background:#17120f;margin-top:3px}.hmeta .hp i{display:block;height:100%;background:var(--hc)}
@@ -134,11 +134,11 @@ details.more{margin-top:6px}details.more>summary{display:block;cursor:pointer;ba
 .htab{border:0;background:#211914;color:var(--cream);box-shadow:inset 0 0 0 2px #4a3a2b;padding:4px 5px;display:grid;grid-template-columns:24px 30px minmax(0,1fr);gap:5px;align-items:center;text-align:left;line-height:1;min-width:0}
 .htab.on{box-shadow:inset 0 0 0 3px var(--hc);background:#3a2c20}.htab .hbadge{height:28px;font-size:18px}.htab img{width:30px;height:30px}.htab b{font-size:16px;display:block;white-space:nowrap;overflow:hidden}.htab span{font-size:14px;color:var(--dim);display:block;white-space:nowrap;overflow:hidden}
 .tc.me em{background:var(--hc,#8fe05a)} .tc.me.on{box-shadow:inset 0 0 0 3px var(--hc,#8fe05a)}
-@media(max-height:700px){.hrow{grid-template-columns:30px minmax(0,1fr) repeat(4,34px)}#build .slot .im{width:34px;height:34px}#build .slot .tag{width:34px}.hbadge{height:32px}}
+@media(max-height:700px){.hrow{grid-template-columns:22px minmax(0,1fr) repeat(5,34px)}#build .slot .im{width:34px;height:34px}#build .slot .tag{width:34px}.hbadge{height:32px}}
 @media(min-width:900px){#build .slot{grid-template-columns:none;justify-items:center}#build .slot .nm{display:none}}
 #sets{flex-wrap:wrap;justify-content:flex-start;gap:3px 8px}.hmeta b{font-size:15px}
 @media(max-height:700px){#mid{min-height:0}.order,.tc{height:44px}.tc{grid-template-rows:22px 4px 12px}.tc img{width:22px;height:22px}#build .slot .tag{display:none}
-.hrow{grid-template-columns:26px minmax(0,1fr) repeat(4,32px);padding:1px 2px}.hbadge{height:30px;font-size:17px}
+.hrow{grid-template-columns:20px minmax(0,1fr) repeat(5,32px);padding:1px 2px}.hbadge{height:30px;font-size:17px}
 #build .slot .im{width:28px;height:28px}#build .slot .tag{width:28px}#build .slot .ct{height:11px;font-size:12px}
 .hmeta b{font-size:13px}#sets{display:none}.setc{font-size:15px}#app{gap:4px}}
 .tc b{font-size:13px;line-height:12px;text-align:center}.hmeta b{line-height:1.1}.hmeta .hp{margin-top:4px}#sets{align-items:center}.setc{display:inline-flex;align-items:center;gap:4px;line-height:1}
@@ -150,7 +150,7 @@ details.more{margin-top:6px}details.more>summary{display:block;cursor:pointer;ba
 .hrow{grid-template-columns:36px minmax(0,1fr) repeat(4,42px)}
 .order,.tc{height:36px}.tc{grid-template-rows:26px 4px;gap:2px}.tc b{position:absolute;left:0;right:0;top:0;font-size:11px;line-height:11px;color:#ffd34d;text-shadow:1px 1px 0 #17120f}
 .tc.on{box-shadow:inset 0 0 0 3px #ffd34d!important;background:#3a2f14}
-.hrow{grid-template-columns:22px minmax(0,1fr) repeat(4,42px)}.hbadge{font-size:16px}
+.hrow{grid-template-columns:22px minmax(0,1fr) repeat(5,42px)}.hbadge{font-size:16px}
 .hrow{grid-template-columns:22px minmax(0,1fr) repeat(5,42px)}
 </style></head><body><div id="app">
 <div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
@@ -160,7 +160,7 @@ details.more{margin-top:6px}details.more>summary{display:block;cursor:pointer;ba
 <div class="overlay show" id="startOv"><div class="sheet fr"><h1>BATTLE BALLS</h1><p class="tagline">Three heroes. Take turns. Drag back, aim and let go.</p>
 <div class="how" id="howTo"></div>
 <p>Your three heroes (1 green, 2 gold, 3 blue) each have their own weapon and skill slots. Two loot picks per wave: choose which hero gets each. Tap a weapon, a skill, an enemy, or anything in the arena to see what it does and what made it.</p>
-<div class="row"><button class="b go" id="startBtn">New run</button><button class="b" id="codexBtn">Archive</button></div><p id="bestRun"></p></div></div>
+<div class="row"><button class="b go" id="contBtn" hidden>Continue</button><button class="b go" id="startBtn">New run</button><button class="b" id="codexBtn">Archive</button></div><p id="bestRun"></p></div></div>
 <div class="overlay" id="lootOv"><div class="sheet fr" id="lootSheet"></div></div>
 <div class="overlay" id="infoOv"><div class="sheet fr" style="width:min(420px,100%)" id="infoSheet"></div></div>
 <div class="overlay" id="codexOv"><div class="sheet fr"><div class="row cxh" style="justify-content:space-between;margin:0"><h2>ARCHIVE</h2><button class="b" id="codexClose">Close</button></div><p id="archCount"></p><h2>SKILLS</h2><div class="codex" id="codexGrid"></div><h2>FUSIONS</h2><p>Get both skills to level 2, then fuse them between waves. This frees a slot, and the two parts are not offered again.</p><div class="codex" id="codexFusions"></div><h2>SET BONUSES</h2><p>Count different skills with the same tag. Your weapon's skill counts.</p><div id="codexSets"></div><h2 style="margin-top:14px">WEAPONS</h2><div class="codex" id="codexWeapons"></div></div></div>
@@ -643,7 +643,7 @@ function spawnWave(f){
   G.active=G.heroes[0];G.player=G.heroes[0];
   for(const h of G.heroes){if(h.char===3||h.char===10){h.tagShield=1;h.shieldCd=0}}for(const e of[...G.heroes,...G.enemies]){calcSets(e);e.revives=reviveCount(e);e.hcx=skillLv(e,'horcrux')||skillLv(e,'darklord')?1:0;startTimers(e)}G.heroes.forEach(keepIn);G.enemies.forEach(keepIn);
   if(BM())startBounceWave();
-  updateTop();renderBuild();renderEnemies();
+  saveRun();updateTop();renderBuild();renderEnemies();
   if(f.arena!=='open'&&!f.boss)announce(ARENAS[f.arena].name.toUpperCase(),'#f6e7c4');
   if(f.boss){announce(f.boss.name.toUpperCase(),'#ff6a55');sfx('boss')}
 }
@@ -659,6 +659,8 @@ function tutShow(){const el=$('tut');if(tutStep<0||tutStep>=TUT.length||tutStep=
   if(tutStep===1){const b=document.querySelector('[data-h="'+G.active.hero+'"][data-s="weapon"]');if(b)b.classList.add('tutGlow')}}
 function tutEnd(){tutStep=-1;store.set('tut',1);tutShow()}
 function tutStart(force){tutStep=(force||!store.get('tut'))?0:-1;tutShow()}
+function saveRun(){if(!G||G.state==='over')return;store.set('run',{seed:G.seed,wave:G.wave,points:G.points,kills:G.kills,bossesDown:G.bossesDown,heroes:G.heroes.map(h=>({char:h.char,maxhp:h.maxhp,weapon:h.weapon,skills:h.skills}))})}
+function restoreRun(){const sv=store.get('run');if(!sv||!sv.heroes)return false;newRun();G.seed=sv.seed;G.wave=sv.wave;G.points=sv.points;G.kills=sv.kills;G.bossesDown=sv.bossesDown;sv.heroes.forEach((sh,i)=>{const h=G.heroes[i];h.char=sh.char;h.maxhp=sh.maxhp;h.hp=sh.maxhp;h.weapon=sh.weapon;h.skills=sh.skills});spawnWave();return true}
 function newRun(daily){
   const day=new Date().toISOString().slice(0,10);
   G={mode:MODE,seed:daily===true?(BM()?'bday':'day')+day:'r'+Math.random(),daily:daily===true?day:null,wave:1,points:0,kills:0,bossesDown:0,state:'fight',props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},enemies:[],clones:[],parts:[],texts:[],beams:[],domains:[],shots:[],rings:[],scheduled:[],pairs:{},banner:null,rubberAll:0,loot:[],time:0,dealt:{},taken:{},arena:ARENAS.open};
@@ -1340,7 +1342,7 @@ function drawSphere(e){
   const dw=Math.round(n*(1+sq)),dh=Math.round(n*(1-sq*.7)),x0=X-(dw>>1),y0=Y-(dh>>1),cut=Math.round(n*(1-clamp(e.hp/e.maxhp,0,1)));
   const src=art&&art.complete&&art.width?art:full,sw=src.width,sh=src.height;
   const cimg=isHero(e)?charImg(e.char):e.team==='enemy'&&e.sprite!=null?enemyImg(e.sprite):null;
-  if(cimg&&cimg.complete&&cimg.width){const cs=dw;ctx.drawImage(cimg,X-(cs>>1),Y-(cs>>1),cs,cs)}
+  if(cimg&&cimg.complete&&cimg.width){const cs=dw;ctx.imageSmoothingEnabled=false;ctx.drawImage(cimg,X-(cs>>1),Y-(cs>>1),cs,cs);ctx.imageSmoothingEnabled=true}
   else if(e.flash>0){ctx.drawImage(whiteOrb(r),x0,y0,dw,dh)}
   else{ctx.drawImage(orbSprite('empty',r),x0,y0,dw,dh);if(cut<n)ctx.drawImage(src,0,sh*cut/n,sw,sh*(1-cut/n),x0,y0+Math.round(dh*cut/n),dw,dh-Math.round(dh*cut/n))}
   if(e.rubber>0){ctx.fillStyle='#fff';ctx.fillRect(X-r*.6,Y-r-2,r*.6,4);ctx.fillRect(X-r*.2,Y-r-4,r*.7,6);ctx.fillRect(X+r*.3,Y-r-1,r*.4,3)}
@@ -1538,7 +1540,7 @@ $('codexFusions').innerHTML=FUSIONS.map(f=>seen.skills.includes(f.id)?cb(iconFor
 $('codexSets').innerHTML=Object.entries(SETS).map(([c,t])=>`<p>${tag(c)} <b>2</b> ${t[0]}. <b>4</b> ${t[1]}.</p>`).join('');
 $('codexWeapons').innerHTML=THEMED.map((w,i)=>seen.weapons.includes(w.name)?cb(ICONS.themed[i],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]} each hit`,skillBox(w.skill)):locked()).join('')}
 const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};document.addEventListener('pointerdown',audio);
-$('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>newRun();
+$('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>{store.set('run',null);newRun()};$('contBtn').onclick=()=>restoreRun();{const sv=store.get('run');if(sv&&sv.wave){$('contBtn').hidden=false;$('contBtn').textContent='Continue wave '+sv.wave}}
 $('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>Paused</h3><div class="pm"><button class="b" id="pmSound">Sound: ${soundOn?'on':'off'}</button><button class="b" id="pmCodex">Archive</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">Quit run</button></div>`);$('infoClose').textContent='Resume';$('pmSound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);$('pmSound').textContent='Sound: '+(soundOn?'on':'off')};$('pmCodex').onclick=openCodex;$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
 $('speedBtn').onclick=()=>{speedMul=speedMul%3+1;$('speedBtn').textContent='x'+speedMul};
 let codexP=false;const openCodex=()=>{codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
