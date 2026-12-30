@@ -1377,12 +1377,12 @@ function advance(){if(G.state!=='fight'||allHeroesDead()||G.enemies.every(e=>e.d
 function foeTurn(e){G.side='enemy';G.queue=[e];unitStart(e);if(e.dead||allHeroesDead()){advance();return}if(e.boss&&stepBoss(e,TURN_S)&&allHeroesDead())return;if(MP.on&&mpOwner(e)){G.active=e;G.arm=null;G.aimU=null;setPhase('aim');renderBuild();renderEnemies();return}e.plan=planShot(e);setPhase('foeAim',G.turn<=2&&G.wave<3?1.2:.85);if(!simming)hud=0;renderBuild();renderEnemies()}
 /* walk the path a shot will take: walls, posts, blocks. Used for your aim line and for enemy aim */
 function trace(e,ang,p,o={}){let x=e.x,y=e.y,dx=Math.cos(ang),dy=Math.sin(ang);const v=SHOT()*powerOf(e,p)*boostOf(e),st=8,i=(G.arena.inset||0)+e.r,pts=[[x,y]],hits=[];let left=Math.min(o.max||1e9,v*v/(2*BAL.fric*boostOf(e))),b=0;const tg=o.targets||opponents(e).filter(q=>!(q.hid>0));
-  const usedPad=new Set(),paths=G.arena.rails?arenaRails():[];
+  const usedPad=new Set(),usedRail=new Set(),paths=G.arena.rails?arenaRails():[];
   while(left>0){left-=st;x+=dx*st;y+=dy*st;let hit=0;
     if(G.arena.pads)for(let pi=0;pi<G.arena.pads.length;pi++){const[qx,qy,qa]=G.arena.pads[pi];
       if(!usedPad.has(pi)&&Math.hypot(x-qx,y-qy)<46&&dx*Math.cos(qa)+dy*Math.sin(qa)>.5){usedPad.add(pi);left*=1.8;pts.push([qx,qy]);dx=dx*.35+Math.cos(qa)*.65;dy=dy*.35+Math.sin(qa)*.65;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;break}}
-    for(const path of paths){const en=railAt(path,0);
-      if(Math.hypot(x-en.x,y-en.y)<e.r+14&&dx*en.tx+dy*en.ty>.55){const ex=railAt(path,path.len);pts.push([en.x,en.y],[ex.x,ex.y]);x=ex.x;y=ex.y;dx=ex.tx;dy=ex.ty;left=Math.max(left,420);break}}
+    for(const path of paths){if(usedRail.has(path))continue;const en=railAt(path,0);/* each rail counts once, or two rails that feed each other would trace for ever and freeze the page */
+      if(Math.hypot(x-en.x,y-en.y)<e.r+14&&dx*en.tx+dy*en.ty>.55){usedRail.add(path);const ex=railAt(path,path.len);pts.push([en.x,en.y],[ex.x,ex.y]);x=ex.x;y=ex.y;dx=ex.tx;dy=ex.ty;left=Math.max(left,420);break}}
     if(x<i){x=i;dx=Math.abs(dx);hit=1}else if(x>W-i){x=W-i;dx=-Math.abs(dx);hit=1}if(y<i){y=i;dy=Math.abs(dy);hit=1}else if(y>H-i){y=H-i;dy=-Math.abs(dy);hit=1}
     const n=coverHit(x,y,e.r);if(n){const vn=dx*n[0]+dy*n[1];if(vn<0){dx-=2*vn*n[0];dy-=2*vn*n[1];hit=1}x+=n[0]*2;y+=n[1]*2}
     if(hit){b++;pts.push([x,y]);if(o.bounces!=null&&b>o.bounces)break}
