@@ -6,7 +6,7 @@ Copy everything below the line into Claude to continue development.
 
 You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 2026), a single-file HTML turn-based arena game inspired by the mobile game *Ball of Ages*, but with different mechanics that I specified. Work on the existing code; do not redesign it from scratch.
 
-> **Status 30 Dec 2026:** the three-hero rework and the [Tag] skill class are built and vetted locally but **not yet pushed** — live (a8b2e7c) is still the one-hero game. Push `index.html` + this file together when Josh gives the go.
+> **Status 30 Dec 2026:** the three-hero game is live on main. Later the same day: one owner per skill and weapon, and a new shop (see below).
 
 ## Enemies (30 Dec 2026)
 
@@ -15,6 +15,12 @@ You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 
 ## Characters (30 Dec 2026)
 
 16 player-only characters (Goku, Naruto, Luffy, Gojo, Tanjiro, Mario, Link, Pikachu, Sonic, Kirby, Master Chief, Kratos, Ichigo, Josuke, Denji, Geralt), squat pixel sprites sliced/keyed from a generated 4x4 magenta sheet, embedded as ICONS.chars. Three distinct random characters per run; character name replaces weapon name on hero bars; character skill (Passive) shown before weapon skill; sprite drawn in arena and turn-order/loot tabs. Effects are hooks keyed by hero.char index in CHARS order.
+
+## No duplicates (30 Dec 2026)
+
+Josh: "Duplicated skills are a problem." The team never doubles up. Each loot skill and each weapon belongs to one hero (`ownerOf`, `wpnOwner`), a weapon's own skill counts as that hero's skill (`wpnGives`), and parts used in a fusion are gone for the whole team (`spent`). `blocked(item)` decides what may be offered; use it for any new loot source. Buying a skill another hero owns moves it with its levels, so fusion parts can be brought together. A held weapon can only be upgraded by its holder. Enemies in one fight do not share a loot skill.
+
+Character passives must not copy each other or a loot skill's name: Gojo is Six Eyes (skills need 1 fewer), Kirby fires a skill of the enemy he finishes (`inhale`), Kratos heals on crashes below 40% health, Ichigo has +15% weapon crit.
 
 ## Set bonuses removed (30 Dec 2026)
 
@@ -31,7 +37,7 @@ Category set bonuses and their UI are gone at Joshua's request — do not re-add
 ## Core design (my spec — do not change without asking)
 
 - **No classes. Three heroes** (30 Dec 2026): Hero 1 green (Super Mushroom/Grow!), Hero 2 gold (Vibranium Shield/Cap's Ricochet), Hero 3 blue (Master Sword/Skyward Strike), each with its own weapon, HP, skill slots, sets and fusions. `G.heroes[3]`; `G.player` is only a lead-hero alias for legacy code, `G.active` is the hero whose turn it is. A hero who falls stays down for that wave; the run ends only when all three fall. Between waves everyone revives, heals fully, and resets to formation (x 140/280/420, y H-90) with buffs, counters, cooldowns and stuck visuals cleared — orbs must never start a wave where they ended the last one.
-- **Loot:** at the end of each wave you get **2 picks** (30 Dec 2026), each buying 1 of 3 loot cards or skipping to save War Points (WP): a **weapon** or a **stackable skill** (at least one of each guaranteed; third random; reroll 10 WP, then +5). **Each pick is allocated to a chosen hero** via the coloured hero tabs at the top of the loot/fusion screens (`L.hero`, `heroOf()`); verdicts, prices, sell value, combos, recipes and the build strip all recompute for the selected hero. The default target rotates (pick 1 cycles Hero 1→2→3 by wave, pick 2 is the next hero) so no hero starves, but the player can retarget before buying. Card price by rarity is `BAL.price` (pA 30, pB 16). There is no separate weapon upgrade.
+- **Loot:** at the end of each wave you get **2 picks** (30 Dec 2026), each buying 1 of 3 loot cards or skipping to save War Points (WP): a **weapon** or a **stackable skill** (at least one of each guaranteed; third random; reroll 10 WP, then +5). **The shop reads top to bottom:** 1 tap a card, 2 tap the hero who gets it, then buy (`showLoot`, `heroRow`). All three heroes are always listed with weapon and skill slots, and each row says what the open card would do for that hero (New skill, Skill up 1 to 3, Full: swap a skill, Move from X, X has it). The best fit is preselected (`bestHero`). Each card is rolled with one random hero in mind, not the selected one. The Fusions screen covers the whole team and names who holds each part. Card price by rarity is `BAL.price` (pA 30, pB 16). There is no separate weapon upgrade.
   - A weapon replaces your current weapon (the old one sells for 30% of its price). Buying the same weapon again raises it a tier, priced as the improved weapon. It, **extends your hitbox/reach**, and **carries its own unique skill**.
   - A skill stacks levels onto your build. Higher-rarity skill loot grants +2/+3 levels.
 - **Rarity:** Common → Uncommon → Rare → Epic → Legendary → Galactic → Dimensional → Celestial → Mythic → Eternal. Higher tiers unlock as waves climb (the bar was removed from the screen to save space) (max tier ≈ wave/2+1), but individual rolls can still come back Common. There is pity: at least one loot card is near your Best Drop tier.
@@ -107,9 +113,8 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 
 - **Weapon stances** (`STANCE`, `stepWeapon`): held (spins), aimed (tracks and fires: Elder Wand), hover (floats, darts out: Super Mushroom, Power Ring, Infinity Gauntlet), thrown (leaves and returns: Vibranium Shield, Poké Ball). Buster Sword swings in heavy arcs, Energy Sword stabs, Mjolnir is thrown when its lightning triggers.
 - **Weapon growth** (`GROW`): each hit improves one stat for the rest of the wave, 10 stacks max. Shown on the card.
-- **Set bonuses** (`SETS`): 2 or 4 different skills with the same tag. The weapon skill counts.
 - **Skill slots per hero** (30 Dec 2026): 1 open slot to start, +1 every 5 waves (2 from wave 6, 3 from wave 11), capped at 3 (`slotsAt`, BAL.slots0/slotEvery/slots = 1/5/3). The weapon's own skill does not use a slot. Enemies share the cap; elites/bosses keep 3 skills. When a hero's slots are full a new skill replaces one of that hero's skills, and more cards offer skills that hero owns or can fuse. Fusions are per hero: both parts must be on the same hero.
-- **Fusions** (`FUSIONS`, 17): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
+- **Fusions** (`FUSIONS`, 17): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`, team-wide).
 - **Fight choice:** normal or hard, enemies and arena shown first. Hard gives better loot and War Points. **Bosses** (`BOSSES`) every 5 waves, each with one timed attack shown by a bar.
 - **Arenas** (`ARENAS`): dojo, garden posts, ice bumpers, pit, volcano spikes.
 - **War Points** come from kills and wave clears, and pay for loot cards and rerolls. Fusing is free. A card can be locked.
@@ -134,6 +139,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - `tick(1/60)` is a fixed step at every speed. Anything that affects a fight must use `R()`, `rnd`, `irnd` or `choice` (seeded); `fx()` and `Math.random` are for visuals only, or daily runs stop matching.
 - The arena is 560×668 logical, drawn on a 336×401 canvas and scaled up with hard pixels. Draw with `line`, `circ`, `disc`, `text` and `blit`, never smooth arcs or gradients.
 - Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`, `?fusions`, `?archive`, and `?bot=SECONDS&seed=S&stop=loot|loot2|hero2|hero3|waveN` (dumb auto-player; result JSON in `window.__bot` and the document title, errors in `window.__errs`). `window.__game()` returns state.
+- **Continue:** `saveRun` stores each wave's start. A lost run is cleared, so Continue only resumes a run that is still alive.
 - Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW WEAPON or WEAPON UP (blue, round icon) and NEW SKILL, SKILL UP or SWAP SKILL (purple, square icon). Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
 - **Who fired what** (`pop`, `drawPops`, `drawFeed`): green is you, red is an enemy, everywhere. A trigger shows a named label (yours at the bottom of the arena, enemy ones at the top), a ring and framed icon on the orb, a flash on its slot or enemy card, and a different sound for each side.
 - **Boxes:** every explanation is split into labelled boxes (`box`, `skillBox`): what changes, the skill (header in its tag colour with trigger and cooldown, shown as "12s CD"), combos, set bonus, fusion. Do not go back to loose paragraphs.
