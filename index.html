@@ -152,7 +152,7 @@ details.more{margin-top:6px}details.more>summary{display:block;cursor:pointer;ba
 <div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
 <div id="mid"><div id="arenaWrap" class="fr"><canvas id="game" width="336" height="401"></canvas><div id="tut" class="fr" hidden><span id="tutTxt"></span><button class="b" id="tutSkip">Skip</button></div></div></div>
 <div class="zone" id="foes"><div class="lab"><span id="foeLab">ENEMIES</span><span id="foeTip"></span></div><div class="enemies" id="enemyBuild"></div></div>
-<div class="zone" id="mine"><div class="lab"><span>YOUR HEROES</span><span id="turnTxt"></span></div><div id="build"></div><div id="sets"></div></div>
+<div class="zone" id="mine"><div class="lab"><span>YOUR HEROES</span><span id="turnTxt"></span></div><div id="build"></div></div>
 <div class="overlay show" id="startOv"><div class="sheet fr"><h1>BATTLE BALLS</h1><p class="tagline">Three heroes. Take turns. Drag back, aim and let go.</p>
 <div class="how" id="howTo"></div>
 <p>Your three heroes (1 green, 2 gold, 3 blue) each have their own weapon and skill slots. Two loot picks per wave: choose which hero gets each. Tap a weapon, a skill, an enemy, or anything in the arena to see what it does and what made it.</p>
@@ -405,7 +405,7 @@ function newEntity(o){return Object.assign({id:uid++,x:W/2,y:H/2,vx:160,vy:120,r
 const ownsWeaponSkill=e=>e.team!=='enemy'||!G||G.wave>=3||e.elite;
 function addSkill(e,id,lv=1){e.skills[id]=(e.skills[id]||0)+lv;calcSets(e)}
 function calcSets(e){const n={Collide:0,Bounce:0,Active:0,Passive:0,Tag:0},ids=new Set(Object.keys(e.skills));if(e.weapon&&ownsWeaponSkill(e))ids.add(e.weapon.skill);for(const id of ids)n[SKILL[id].cat]++;e.sets=n}
-const setOn=(e,c,n)=>e.team==='player'&&(e.sets[c]||0)>=n;
+const setOn=()=>false;/* set bonuses removed 30 Dec 2026 */
 function skillLv(e,id){let l=(e.skills[id]||0)+((e.weapon&&e.weapon.skill===id&&ownsWeaponSkill(e))?e.weapon.skillLv:0);if(l&&e.zen&&id!=='zenkai'&&id!=='susanoo'&&id!=='secondwind')l+=e.zen;if(l&&SKILL[id].cat==='Passive')l+=setOn(e,'Passive',4)?2:setOn(e,'Passive',2)?1:0;return l}
 const barrierLv=e=>skillLv(e,'infinity')+skillLv(e,'void')+(e.tagShield?1:0),hakiLv=e=>skillLv(e,'haki')+skillLv(e,'bajrang'),eyeLv=e=>skillLv(e,'sharingan')+skillLv(e,'susanoo'),flashLv=e=>skillLv(e,'blackflash')+skillLv(e,'purple'),uiLv=e=>skillLv(e,'ultrainstinct')+skillLv(e,'bluekaio'),zenLv=e=>(e.skills.zenkai||0)+(e.skills.susanoo||0);
 const stopped=e=>e.stun>0||e.webT>0||(G.ice&&G.ice.team!==e.team);
@@ -905,7 +905,7 @@ function lootPanel(){
     if(i.type==='weapon')return weaponPanel(afterPick(i),p.weapon,1)+moreInfo(comboHtml(i.weapon.skill,p.weapon.skill));
     const cur=p.skills[i.skill]||0,s=SKILL[i.skill],n=!cur&&p.weapon.skill!==s.id?(p.sets[s.cat]||0)+1:0,hp=i.rarity?`, and +${rarHp(i.rarity)} max health`:'';
     const cl=(a,b)=>`<div class="cells"><span><em>Level</em>${dl(a,b)}</span>${i.rarity?`<span><em>Max health</em><b class="up">+${rarHp(i.rarity)}</b></span>`:''}<span><em>Rarity</em><b>${RARITIES[i.rarity][0]}</b></span></div>`;const why=cur?box('good','SKILL UP',cl(cur,cur+i.levels)):slotsFull(i)?box('bad','SWAP SKILL',L.rep?`You lose ${SKILL[L.rep].name}.`:'Your slots are full. Tap a skill below to give it up.'):box('good','NEW SKILL',cl(i.levels,i.levels));
-    return skillPanel(i.skill,0,why)+moreInfo(comboHtml(i.skill)+(n===2||n===4?box('se',`COMPLETES ${n} ${s.cat.toUpperCase()}`,SETS[s.cat][n/2-1]):'')+recipe(i.skill,i.levels))}
+    return skillPanel(i.skill,0,why)+moreInfo(comboHtml(i.skill)+recipe(i.skill,i.levels))}
   if(x==='weapon')return weaponPanel(p.weapon)+moreInfo(comboHtml(p.weapon.skill));
   return skillPanel(x,skillLv(p,x))+moreInfo(comboHtml(x)+recipe(x,0))}
 function stripHtml(){const p=heroOf(),ids=Object.keys(p.skills),it=typeof L.sel==='number'&&G.loot[L.sel],sw=it&&it.type==='weapon',lv=it&&it.type==='skill'&&it.skill,rep=it&&slotsFull(it);
@@ -1456,8 +1456,6 @@ function renderBuild(){
     row.querySelector('.hmeta b').textContent=h.dead?heroName(h)+' DOWN':h.weapon.name+' '+Math.ceil(Math.max(0,h.hp))+'/'+h.maxhp;
     row.querySelector('.hp i').style.width=clamp(h.hp/h.maxhp*100,0,100)+'%'});
   $('build').querySelectorAll('[data-s]').forEach(b=>{const h=G.heroes[+b.dataset.h],id=b.dataset.s==='weapon'?h.weapon.skill:b.dataset.s,t=h.dead?'down':counterTxt(h,id),c=b.querySelector('.ct');if(c.textContent!==t)c.textContent=t;b.querySelector('.cd').style.height=cdPct(h,id)+'%';b.classList.toggle('lit',G.time-(G.lit[h.id+':'+id]??-9)<.6);b.classList.toggle('arm',BM()&&h===G.active&&G.arm===id);b.classList.toggle('tap',BM()&&h===G.active&&G.phase==='aim'&&isTap(id)&&cdReady(h,id)&&G.arm!==id)});
-  const ap=G.active&&!G.active.dead?G.active:aliveHeroes()[0]||G.player,sk=[ap.hero,Object.entries(ap.sets).map(([c,n])=>c+n).join()].join();
-  if(sk!==renderBuild.sk){renderBuild.sk=sk;$('sets').innerHTML=`<span class="st" style="color:${heroCol(ap)}">${heroName(ap)} sets</span>`+Object.entries(ap.sets).map(([c,n])=>`<button class="setc ${n>=2?'on':''}" data-set="${c}">${tag(c)}<b>${n}/${n>=2?4:2}</b></button>`).join('')}
   const tt=turnText();if($('turnTxt').textContent!==tt)$('turnTxt').textContent=tt;$('mine').classList.toggle('now',BM()&&G.side==='player');$('foes').classList.toggle('now',BM()&&G.side==='enemy');
 }
 /* bounce mode: the turn order strip. One chip per coming turn, keyed by orb and turn number, so chips slide when the order changes */
@@ -1486,7 +1484,6 @@ $('build').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b||!G)return;i
   if(BM()&&h===G.active&&isTap(id)&&canAim()&&cdReady(h,id)){G.arm=G.arm===id?null:id;sfx('pick');renderBuild();renderEnemies();if(tutStep===1&&G.arm){tutStep=2;tutShow()}return}readSlot(k,h.hero)};
 function readSlot(k,hi){const p=G.heroes[hi||0];
   info(`<h3 style="color:${heroCol(p)}">${heroName(p)}</h3>`+(k==='weapon'?weaponPanel(p.weapon)+(p.hits?`<div class="st">This wave: ${p.hits} hit${p.hits===1?'':'s'} landed, ${Math.round(wDmg(p))} damage now.</div>`:'')+moreInfo(comboHtml(p.weapon.skill,null,p)):skillPanel(k,skillLv(p,k))+moreInfo(comboHtml(k,null,p)+recipe(k,0,p))))}
-$('sets').onclick=ev=>{const b=ev.target.closest('[data-set]');if(!b||!G)return;const c=b.dataset.set,ap=G.active||G.player,n=ap.sets[c];info(`<h3>${tag(c)} ${heroName(ap)} has ${n}</h3><p class="${n>=2?'up':''}">2 skills: ${SETS[c][0]}.</p><p class="${n>=4?'up':''}">4 skills: ${SETS[c][1]}.</p><p>Your weapon's skill counts.</p>`)};
 $('enemyBuild').onclick=ev=>{const b=ev.target.closest('[data-id]');if(!b||!G)return;const e=G.enemies.find(e=>e.id==b.dataset.id);if(e)return enemyInfo(e);const h=G.heroes.find(e=>e.id==b.dataset.id);if(h)readSlot('weapon',h.hero)};
 cv.onclick=ev=>{if(!G||G.state!=='fight'||performance.now()-dragged<250)return;const r=cv.getBoundingClientRect(),q={x:(ev.clientX-r.left)/r.width*W,y:(ev.clientY-r.top)/r.height*H},e=nearest(q,G.enemies.filter(x=>!x.dead));if(e&&dist(q,e)<e.r+30)enemyInfo(e)};
 /* ---------- loop: fixed 1/60 steps so speed never changes a result ---------- */

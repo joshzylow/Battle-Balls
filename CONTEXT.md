@@ -8,6 +8,10 @@ You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 
 
 > **Status 30 Dec 2026:** the three-hero rework and the [Tag] skill class are built and vetted locally but **not yet pushed** — live (a8b2e7c) is still the one-hero game. Push `index.html` + this file together when Josh gives the go.
 
+## Set bonuses removed (30 Dec 2026)
+
+Category set bonuses and their UI are gone at Joshua's request — do not re-add. `setOn` always returns false.
+
 ## Files
 
 - Repository: `joshzylow/Battle-Balls` (GitHub Pages target)
