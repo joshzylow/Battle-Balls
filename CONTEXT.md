@@ -1,10 +1,12 @@
-# Orb of Ages — context prompt for Claude
+# Battle Balls — context prompt for Claude
 
 Copy everything below the line into Claude to continue development.
 
 ---
 
-You are helping me develop **Orb of Ages**, a single-file HTML autobattler game inspired by the mobile game *Ball of Ages*, but with different mechanics that I specified. Work on the existing code; do not redesign it from scratch.
+You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 2026), a single-file HTML turn-based arena game inspired by the mobile game *Ball of Ages*, but with different mechanics that I specified. Work on the existing code; do not redesign it from scratch.
+
+> **Status 30 Dec 2026:** the three-hero rework and the [Tag] skill class are built and vetted locally but **not yet pushed** — live (a8b2e7c) is still the one-hero game. Push `index.html` + this file together when Josh gives the go.
 
 ## Files
 
@@ -16,8 +18,8 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 
 ## Core design (my spec — do not change without asking)
 
-- **No classes.** Your sphere bounces around a rectangular arena and uses its equipped weapon automatically. You do not steer it.
-- **Loot:** at the end of each wave you can **buy** 1 of 3 loot cards, **once per wave** (one pick since 30 Dec 2026), or skip the pick and save the War Points (WP): a **weapon** or a **stackable skill** (at least one of each is guaranteed; third is random; reroll costs 10 WP, then +5 each). Card price by rarity is `BAL.price`: 18, 33, 52, 74 WP and up. There is no separate weapon upgrade.
+- **No classes. Three heroes** (30 Dec 2026): Hero 1 green (Super Mushroom/Grow!), Hero 2 gold (Vibranium Shield/Cap's Ricochet), Hero 3 blue (Master Sword/Skyward Strike), each with its own weapon, HP, skill slots, sets and fusions. `G.heroes[3]`; `G.player` is only a lead-hero alias for legacy code, `G.active` is the hero whose turn it is. A hero who falls stays down for that wave; the run ends only when all three fall. Between waves everyone revives, heals fully, and resets to formation (x 140/280/420, y H-90) with buffs, counters, cooldowns and stuck visuals cleared — orbs must never start a wave where they ended the last one.
+- **Loot:** at the end of each wave you get **2 picks** (30 Dec 2026), each buying 1 of 3 loot cards or skipping to save War Points (WP): a **weapon** or a **stackable skill** (at least one of each guaranteed; third random; reroll 10 WP, then +5). **Each pick is allocated to a chosen hero** via the coloured hero tabs at the top of the loot/fusion screens (`L.hero`, `heroOf()`); verdicts, prices, sell value, combos, recipes and the build strip all recompute for the selected hero. The default target rotates (pick 1 cycles Hero 1→2→3 by wave, pick 2 is the next hero) so no hero starves, but the player can retarget before buying. Card price by rarity is `BAL.price` (pA 30, pB 16). There is no separate weapon upgrade.
   - A weapon replaces your current weapon (the old one sells for 30% of its price). Buying the same weapon again raises it a tier, priced as the improved weapon. It, **extends your hitbox/reach**, and **carries its own unique skill**.
   - A skill stacks levels onto your build. Higher-rarity skill loot grants +2/+3 levels.
 - **Rarity:** Common → Uncommon → Rare → Epic → Legendary → Galactic → Dimensional → Celestial → Mythic → Eternal. Higher tiers unlock as waves climb (the bar was removed from the screen to save space) (max tier ≈ wave/2+1), but individual rolls can still come back Common. There is pity: at least one loot card is near your Best Drop tier.
@@ -25,7 +27,8 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
   - `[Collide]` — triggered on collision with an opponent (usually after N collides)
   - `[Bounce]` — triggered on contact with a wall (usually after N bounces)
   - `[Active]` — triggered when an event occurs (death, kill, low HP, high velocity, enemy low HP, etc.) or on a timer (`every`)
-  - `[Passive]` — always in effect
+  - `[Passive]` — always in effect, or fires on its own when its moment comes (revives, low-health and reaction skills are Passive, not Active; Active is tap-to-arm/timer skills)
+  - `[Tag]` — charges when an ally crashes into you on your side's turn (added 30 Dec 2026: Baton Pass, Fusion Dance, Senzu Bean, Helping Hand, Dynamic Entry). Bounce/Collide/Tag only charge on the acting orb's own turn — being knocked into a wall/enemy, or your blade being rolled into, does not charge them.
   - Skills may have cooldowns and/or counters. Counters and cooldowns are shown live on the build panel.
 - **Skill effects are drawn from anime, games and movies.** Examples I specified: Gear V (One Piece), Force Choke (Star Wars), Second Wind (Sekiro).
 - **Enemies spawn with skills of their own**, progressively harder: none on wave 1, then more skills at higher levels; tanks/dashers appear waves 3–4; an elite every 5 waves with 3+ skills and a better weapon. Enemy weapon unique skills only switch on from wave 3 (or for elites). Enemies are listed under the arena (tap one to pause and read its skills) and each has a card with its health bar and skill icons. Only the skill that is firing shows above its orb. Later waves get stronger opponents, not more of them beyond the Bounce Mode counts below.
@@ -40,14 +43,15 @@ You are helping me develop **Orb of Ages**, a single-file HTML autobattler game 
 **Bounce Mode is the only mode.** Josh removed Auto Mode on 29 Dec 2026: no mode picker on the start screen, `MODE` is a constant `'bounce'`, stored/query mode values are ignored, and `BM()` remains only as a constant-true helper for the shared skill code. Do not re-add a mode choice. All Bounce Mode rules are in the `bounce mode: turns` block of the script.
 
 - **Your turn:** drag back anywhere in the arena, aim, let go. Orbs slow down by friction and stop. The aim is a Monster Strike style arrow (`drawArrow`): thin tail behind the orb, big head in front, longer and redder with power, and a faint beam on to the first thing the shot meets. Enemies use the same arrow in purple. Power follows the drag length.
-- **One turn order for everyone.** Each orb has `at`, the time until it acts; the lowest acts next (`nextUnit`, `advance`). Acting costs `delayOf(e)`: 100 for you, dashers and bosses, 200 for normal orbs, 300 for tanks and for normal orbs when more than 4 enemies are alive. Ultra Instinct lowers it. Stuns call `loseTurn` (+100, or +60 for you and bosses; the second push before acting counts half, a third nothing). `haste` (-60) is used by Kaio-ken, Flying Raijin and King Crimson.
-- **Turn order strip** (`turnOrder`, `renderOrder`) replaces the enemy box in Bounce Mode: the next 8 turns, NOW first, chips slide and say UP or DOWN. Letters match the badge on each enemy; a red badge acts before your next turn. An armed Kaio-ken is already shown. Tap an enemy chip to read it.
+- **One turn order for everyone.** Each orb has `at`, the time until it acts; the lowest acts next (`nextUnit`, `advance`). Acting costs `delayOf(e)`: 160 per hero, 110 dashers/bosses, 210 normal enemies, 300 tanks and normal enemies when more than 5 are alive. Heroes start staggered (at 0/70/140) interleaved with enemies (35, 100, 165…) so turns alternate hero/enemy. Ultra Instinct lowers delay. Stuns call `loseTurn` (+100, or +60 for heroes and bosses; second push counts half, third nothing). `haste` (-60) is used by Kaio-ken, Flying Raijin, King Crimson and Baton Pass.
+- **Cooldowns/buffs tick per unit, not per side** (`unitStart`/`unitEnd`): each orb's own cooldowns, buffs, burn, clones, floor objects and domains count down when *it* starts its turn. This replaced side-based ticking, which would have run three times too fast with three heroes interleaved. Clones act only on their master's turn (`clone.master`).
+- **Turn order strip** (`turnOrder`, `renderOrder`): next 8 turns, NOW first, chips slide and say UP or DOWN. Enemy chips carry their letter badge; hero chips carry their number in their hero colour (green/gold/blue, matching the badge on the orb and the hero row below). A red enemy badge acts before your next hero. Tap a chip to read that orb. The hero whose turn it is also gets a coloured ring in the arena, a highlighted row, and 'HERO n to shoot' in the green bar.
 - **Enemy turn:** the enemy pulls back, sweeps its aim and grows its arrow before it shoots (`planShot`, phase `foeAim`).
 - **Weapons spin all the time, also at rest and while you aim.** Any blade hurts whoever rolls into it, so when you let go matters. Hits only count while an orb is rolling, and only between the rolling orb and an opponent. Crash damage comes only from the orb whose turn it is.
 - **Turns instead of seconds:** durations are written once, in seconds. One turn is `TURN_S` (4) seconds. Text that differs is in `BTXT`. Lasting floor objects (`LASTING`) and buffs count down when their owner's side starts its turn.
 - **Tap skills** (`isTap`): everything on a timer, plus Kaio-ken, Lunge, Grow! and Atomic Breath. Tap one to arm it for the next shot, one per shot. Hold any skill to read it.
 - **Position:** posts, walls and blocks stop shots and blades (beams pass). Hitting several enemies with one shot adds 15% each (CHAIN). Beams pick the line with the most enemies. A launched enemy that hits another enemy slams both.
-- **More enemies:** 3 at wave 1, up to 6. Numbers are the `b...` entries in `BAL`, plus `v0`, `fric` and `chain`.
+- **More enemies:** 4 at wave 1, up to 7 (three heroes need more targets). Numbers are the `b...` entries in `BAL`, plus `v0`, `fric` and `chain`.
 - Collision damage in Bounce Mode grows with the wave (`bBodyW`), because crashes are the main attack.
 - There is no mode parameter any more; `?mode=auto` is ignored.
 
@@ -77,7 +81,7 @@ Pop culture batch: The One Ring, Shai-Hulud (Dune), Power Pellet (Pac-Man), Blue
 - **On-death engine** (`onFall`): a revive or a fallen clone sets off Zenkai Boost, Susanoo, and on a revive Phoenix Heart, Grow! and Holy Light.
 - **Slams** (`launch`): a launched enemy takes damage at the next wall, post or block, 60% more on rubber or blocks.
 - **Archive** (replaced the Skills and weapons codex, 30 Dec 2026): only skills/weapons the player has **chosen before** are revealed (`markSeen` on loot pick, fusion and the starting Super Mushroom/Grow!; stored `orb.seen`); everything else is a ??? card. Enemy skills do not count. Daily run button removed the same day.
-- **Tutorial:** basic skippable 3-step banner on the first run only (`tutStep`, stored `orb.tut`): drag/aim/let go, tap GROW! to arm an Active skill, shoot with it armed. Skip button always visible; Replay tutorial in the pause menu.
+- **Tutorial:** basic skippable 3-step banner on the first run only (`tutStep`, stored `orb.tut`): Hero 1 drag/aim/let go, then tap GROW! to arm it — step 2 only shows on a turn where the active hero actually has Grow! ready — then shoot with it armed. Skip always visible; Replay tutorial in the pause menu.
 - **Tap to inspect:** tapping any arena element or obstacle (`inspectAt`) opens a popup naming it, who spawned it (you / clone / enemy letter / arena) and the skill box of the skill that made it; stone blocks and posts say no skill made them. A tap is a short press with <12px movement, so it never fires a shot.
 - **Floor objects** (`G.props`, `stepProps`, `drawProp`): block, tnt, portal, hole, web, fire, stand, pellet, worm, wormup, storm, breath. Anything an enemy puts down has a dashed red ring.
 
@@ -92,7 +96,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - **Weapon stances** (`STANCE`, `stepWeapon`): held (spins), aimed (tracks and fires: Elder Wand), hover (floats, darts out: Super Mushroom, Power Ring, Infinity Gauntlet), thrown (leaves and returns: Vibranium Shield, Poké Ball). Buster Sword swings in heavy arcs, Energy Sword stabs, Mjolnir is thrown when its lightning triggers.
 - **Weapon growth** (`GROW`): each hit improves one stat for the rest of the wave, 10 stacks max. Shown on the card.
 - **Set bonuses** (`SETS`): 2 or 4 different skills with the same tag. The weapon skill counts.
-- **Skill slots.** 2 in waves 1 to 4, then +1 every 4 waves (3 from wave 5, 4 from wave 9) up to 6, for the player and enemies (`slotsAt`). The weapon's own skill does not use a slot. When slots are full a new skill replaces one, and more cards offer skills you own or can fuse.
+- **Skill slots per hero** (30 Dec 2026): 1 open slot to start, +1 every 5 waves (2 from wave 6, 3 from wave 11), capped at 3 (`slotsAt`, BAL.slots0/slotEvery/slots = 1/5/3). The weapon's own skill does not use a slot. Enemies share the cap; elites/bosses keep 3 skills. When a hero's slots are full a new skill replaces one of that hero's skills, and more cards offer skills that hero owns or can fuse. Fusions are per hero: both parts must be on the same hero.
 - **Fusions** (`FUSIONS`, 17): two specific skills at level 2 merge into one and free a slot. The two parts are never offered again (`spent()`).
 - **Fight choice:** normal or hard, enemies and arena shown first. Hard gives better loot and War Points. **Bosses** (`BOSSES`) every 5 waves, each with one timed attack shown by a bar.
 - **Arenas** (`ARENAS`): dojo, garden posts, ice bumpers, pit, volcano spikes.
@@ -103,10 +107,10 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 ## Current balance
 
 - All main numbers are in the `BAL` object at the top of the script.
-- Player: 220 HP, +45 max HP and a full heal between waves. **One loot pick per wave** (30 Dec 2026); balance compensates with cheaper cards/rerolls, enemy HP slope 19 and late growth 1.10 (was 22 / 1.15), Bounce enemy HP ×1.35 and damage ×0.8 (was 1.5 / 0.85), and skill slots every 4 waves.
+- Heroes: 150 HP each, +30 max HP each and a full heal between waves. **Two loot picks per wave** allocated per hero (30 Dec 2026). Rebalance for three heroes (reasoned, then bot-checked): 4 enemies wave 1 scaling to 7 (boss waves one fewer), enemy HP ×1.35 in Bounce Mode with crowd growth capped, enemy weapon damage ×0.55, enemy crash base ×1.25, hero weapon hits ×0.7, hero turn delay 160 vs normal enemy 210 / tank 300 / dasher+boss 110, elite HP ×1.25. Enemy HP slope 19, late growth 1.10.
 - Enemies: HP = (34 + 22×wave) × type (tank 1.8, dasher 0.6, boss 1.4), growing 15% more per wave after wave 6. Their skill and burn damage to you is halved. Weapon damage ×0.48 (boss ×0.6). The old extra opponents became strength: `crowd` in `genFight`, tuned with `BAL.foeHp` and `BAL.foeDmg`.
 - After 60s a fight enters overtime and all damage rises, so no fight stalls.
-- Simulated: wave 1 clears in ~14s at ~185 of 220 HP. A bot picking sensible loot has a median run of about wave 15; a random picker, about wave 5.
+- Simulated 30 Dec 2026 with the dumb test bot (`?auto&bot=1200&seed=X`, aims at nearest enemy, buys sensibly, never rerolls): 8 seeds died on waves 5–15, median about wave 9, no console errors. A human aiming, allocating and rerolling should go further; treat wave 5 boss as the first wall and retune from real runs, not from the bot alone.
 - Skill card rarity: +1 level (Common, Uncommon), +2 (Rare to Galactic), +3 (Dimensional and up), plus 6 max HP per rarity step. Second Wind is always +1.
 - DoT must be frame-rate independent: fractional damage accumulates (`dotCarry`) and only whole points land. Scheduled multi-hits run through the game tick (`G.scheduled`), never `setTimeout`.
 
@@ -117,7 +121,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - Triggers: `charge()` bumps counters, `triggerSkill` holds counter-skill effects, `activeSkills` holds event triggers, `damage(src,tgt,amount,kind,label)` enforces the damage model (`weapon|body|dot|hit`), and `label` feeds the results screen.
 - `tick(1/60)` is a fixed step at every speed. Anything that affects a fight must use `R()`, `rnd`, `irnd` or `choice` (seeded); `fx()` and `Math.random` are for visuals only, or daily runs stop matching.
 - The arena is 560×668 logical, drawn on a 336×401 canvas and scaled up with hard pixels. Draw with `line`, `circ`, `disc`, `text` and `blit`, never smooth arcs or gradients.
-- Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`. `window.__game()` returns state.
+- Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`, `?fusions`, `?archive`, and `?bot=SECONDS&seed=S&stop=loot|loot2|hero2|hero3|waveN` (dumb auto-player; result JSON in `window.__bot` and the document title, errors in `window.__errs`). `window.__game()` returns state.
 - Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW WEAPON or WEAPON UP (blue, round icon) and NEW SKILL, SKILL UP or SWAP SKILL (purple, square icon). Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
 - **Who fired what** (`pop`, `drawPops`, `drawFeed`): green is you, red is an enemy, everywhere. A trigger shows a named label (yours at the bottom of the arena, enemy ones at the top), a ring and framed icon on the orb, a flash on its slot or enemy card, and a different sound for each side.
 - **Boxes:** every explanation is split into labelled boxes (`box`, `skillBox`): what changes, the skill (header in its tag colour with trigger and cooldown, shown as "12s CD"), combos, set bonus, fusion. Do not go back to loose paragraphs.
