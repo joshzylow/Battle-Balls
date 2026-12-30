@@ -1339,7 +1339,7 @@ function drawSphere(e){
   const dw=Math.round(n*(1+sq)),dh=Math.round(n*(1-sq*.7)),x0=X-(dw>>1),y0=Y-(dh>>1),cut=Math.round(n*(1-clamp(e.hp/e.maxhp,0,1)));
   const src=art&&art.complete&&art.width?art:full,sw=src.width,sh=src.height;
   const cimg=isHero(e)?charImg(e.char):null;
-  if(cimg&&cimg.complete&&cimg.width){const cs=Math.round(dw*1.55);ctx.drawImage(cimg,X-(cs>>1),Y-(cs>>1),cs,cs)}
+  if(cimg&&cimg.complete&&cimg.width){const cs=dw;ctx.drawImage(cimg,X-(cs>>1),Y-(cs>>1),cs,cs)}
   else if(e.flash>0){ctx.drawImage(whiteOrb(r),x0,y0,dw,dh)}
   else{ctx.drawImage(orbSprite('empty',r),x0,y0,dw,dh);if(cut<n)ctx.drawImage(src,0,sh*cut/n,sw,sh*(1-cut/n),x0,y0+Math.round(dh*cut/n),dw,dh-Math.round(dh*cut/n))}
   if(e.rubber>0){ctx.fillStyle='#fff';ctx.fillRect(X-r*.6,Y-r-2,r*.6,4);ctx.fillRect(X-r*.2,Y-r-4,r*.7,6);ctx.fillRect(X+r*.3,Y-r-1,r*.4,3)}
