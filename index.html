@@ -1362,7 +1362,7 @@ function drawSphere(e){
   let up=Y-r-9;
   if(e.boss){const w=44,f=clamp(1-e.bossT/e.boss.every,0,1);ctx.fillStyle=INK;ctx.fillRect(X-w/2-1,up-3,w+2,6);ctx.fillStyle=f>.85&&Math.floor(t*10)%2?'#fff':'#ff6a55';ctx.fillRect(X-w/2,up-2,Math.round(w*f),4);up-=11}
   ctx.globalAlpha=1;if(hid)circ(X,Y,r+5+Math.sin(t*6)*2,'#f2b73a',2,2);
-  if(isHero(e)){const bx=X-r-2,by=Y-r-2;ctx.fillStyle=INK;ctx.fillRect(bx-1,by-1,13,13);ctx.fillStyle=heroCol(e);ctx.fillRect(bx,by,11,11);text(String(e.hero+1),bx+6,by+6,'#17120f');
+  if(isHero(e)){const bx=X-r-2,by=Y-r-2;ctx.fillStyle=heroCol(e);ctx.fillRect(bx-1,by-1,15,15);ctx.fillStyle='#3a2c20';ctx.fillRect(bx,by,13,13);text(String(e.hero+1),bx+7,by+7,'#ffffff');
     if(e===G.active&&G.phase==='aim')circ(X,Y,r+6+Math.sin(t*5)*2,heroCol(e),2,4)}
 }
 const whC={};function whiteOrb(r){if(whC[r])return whC[r];const n=r*2+3,[c,x]=mk(n,n);x.drawImage(orbSprite('empty',r),0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff6e6';x.fillRect(0,0,n,n);return whC[r]=c}
@@ -1545,7 +1545,7 @@ $('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>P
 $('speedBtn').onclick=()=>{speedMul=speedMul%3+1;$('speedBtn').textContent='x'+speedMul};
 let codexP=false;const openCodex=()=>{codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
 $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classList.remove('show');if(codexP)setPause(false)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&G&&G.state==='fight')setPause(true)});
+let autoPaused=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(started&&G&&G.state==='fight'&&!paused){autoPaused=true;setPause(true)}}else if(autoPaused){autoPaused=false;last=performance.now();acc=0;setPause(false)}});
 function setMode(){const m='bounce';$('foeLab').textContent=BM()?'TURN ORDER':'ENEMIES';$('foeTip').textContent=BM()?'Tap an enemy to read it':'';renderEnemies.k='';store.set('mode',m);$('app').classList.toggle('bm',BM());for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m);fillCodex();bestLine();
   $('howTo').innerHTML=(BM()?[['Collide','charges when a hero hits an enemy on that hero\'s turn.'],['Bounce','charges on walls, posts and blocks.'],['Active','tap it before a shot, or it fires on an event.'],['Passive','is always on, or fires on its own when its moment comes.'],['Tag','charges when an ally crashes into a hero on your turn. Aim one hero into another!']]:[['Collide','charges when orbs crash. Weapon hits count half.'],['Bounce','charges on walls, posts, blocks and portals.'],['Active','fires on a timer or an event, such as dying.'],['Passive','is always on.']]).map(([c,x])=>`<div><span>${tag(c)}</span><span>${x}</span></div>`).join('')}
 setPause(false);setMode();
