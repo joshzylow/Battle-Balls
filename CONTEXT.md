@@ -8,6 +8,12 @@ You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 
 
 > **Status 30 Dec 2026:** the three-hero game is live on main. Later the same day: one owner per skill and weapon, and a new shop (see below).
 
+## Multiplayer, hero select, settings (30 Dec 2026)
+
+- **Hero select:** New run (and restart) offers 3 characters at a time, three picks, no duplicates across offers; sprite, name, passive name + description on each card (`heroSelect`). Starting weapons stay slot-based (Super Mushroom/Vibranium Shield/Master Sword). Continue bypasses selection; `?auto`/bot hooks bypass too.
+- **Settings** (`SET`, stored `orb.settings`): game speed x1/x2/x3 and screen shake Off/Low/Normal/High, from start screen and pause menu. Shot velocity `BAL.v0` raised 1100 to 1320; collisions with impact over 520 shake scaled by impact (respecting the shake setting).
+- **Multiplayer** (`MP` block): Firebase RTDB host rooms at `battleRooms/{code}` in the shared debate-era-ball-online project (compat SDK, same config as Era Ball online). Host creates PvE co-op or PvP room, guests join by 5-letter code. Host is authoritative: runs the sim, broadcasts snapshots (`mpSnapshot`, ~8/s), guests render and send shoot intents for their assigned units only (`mpApplyIntent` validates owner + unit + phase). Units distributed evenly round-robin (2 players / 3 heroes = one player controls two); host can tap a unit in the lobby to reassign. PvP: players pick heroes or enemies side; human-controlled enemies wait for intents instead of AI (`foeTurn`); unowned enemies stay AI. Host picks heroes and loot in v1; guests see a between-waves notice. Needs `battleRooms` read/write rules in the Firebase console; without them the lobby shows a setup message instead of breaking. Not yet tested with two real devices.
+
 ## Enemies (30 Dec 2026)
 
 12 minion sprites (slime/goblin/skeleton/imp/mushroom/bat/spider/golem/ghost/orc/mimic/robot) for regular enemies, tank=golem/orc, dasher=imp/bat; bosses reskinned to iconic villains Frieza/Madara/Sukuna/Sephiroth (original Clock Tyrant/Gravity King/Domain Lord/Rubber Emperor removed at Joshua's instruction, mechanics kept). Sprites ICONS.enemies, sphere-bounds sizing like heroes.
