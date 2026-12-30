@@ -128,6 +128,8 @@ i.ar,i.pl{display:inline-block;flex:none;width:1rem;height:1rem;background:var(-
 .grp{background:var(--well);box-shadow:inset 0 0 0 0.2rem #5a4632;padding:0.9rem;display:grid;gap:0.7rem}
 .mpin{width:100%;background:var(--ink);color:var(--cream);border:0.2rem solid var(--line);font:400 var(--t3)/1 Pix,monospace;padding:0.9rem;border-radius:0;min-width:0}.join{display:grid;grid-template-columns:1fr auto;gap:0.6rem;align-items:center}#mpCodeIn{text-transform:uppercase;letter-spacing:0.3rem}
 .code{font:400 3.8rem/1 Sil;color:var(--gold);letter-spacing:0.6rem;text-align:center;padding:0}.mpp{display:grid;gap:0.5rem;background:var(--well);box-shadow:inset 0 0 0 0.2rem var(--edge);padding:0.5rem 0.9rem}.mpp.me{box-shadow:inset 0 0 0 0.2rem var(--gold)}.units{display:flex;flex-wrap:wrap;gap:0.3rem}.unit{border:0;background:#2a4a1c;padding:0.4rem 0.9rem 0.6rem;line-height:1;min-height:3.2rem}.unit.foe{background:#6a2a22}.unit:disabled{cursor:default}
+.mpclk{display:grid;grid-template-columns:auto 1fr;gap:0.8rem;align-items:center}.mpby{background:var(--gold);color:var(--ink);font-size:var(--t2);padding:0.1rem 0.7rem 0.3rem;white-space:nowrap}.ro .b:not(#reBtn):not(#pickCancel),.ro .tile,.ro .rpick{cursor:default}.ro .b.go{opacity:.6}
+.mpjoin{display:flex;gap:1.4rem;align-items:center;justify-content:center;text-align:center}.qr{width:11rem;height:11rem;flex:none;image-rendering:pixelated}.mplist{display:grid;gap:0.5rem}
 /* ---------- taller phones: more room for the arena rows and the shop ---------- */
 @media(max-aspect-ratio:39/76){#build .slot{grid-template-rows:1.6rem 1.7rem}#build .slot .im{width:3.2rem}.hrow{grid-template-columns:4.8rem minmax(0,1fr);gap:0.4rem 0.5rem;padding:0.5rem 0.5rem 0.5rem 0.4rem}.chr img{width:4.8rem;height:4.8rem}.hmeta{font-size:1.6rem}.tile img{width:5.8rem;height:5.8rem}.dp{gap:0.7rem}.lrow{grid-template-columns:minmax(0,1fr) repeat(4,4.2rem)}.ls .wide{min-height:4.8rem}.fr1 .pt,.fr1>img{width:3rem;height:3rem}.fr1{padding:0.6rem 0.2rem 0.5rem}}
 /* ---------- landscape windows: arena left, turn order and heroes right ---------- */
@@ -137,7 +139,8 @@ i.ar,i.pl{display:inline-block;flex:none;width:1rem;height:1rem;background:var(-
 #build{gap:0.7rem;padding:0.8rem}.hrow{grid-template-columns:7.6rem minmax(0,1fr);gap:0.7rem 0.9rem;padding:0.8rem}.chr img{width:7.4rem;height:7.4rem}.chr .hbadge{width:2.2rem;height:2.3rem;font-size:1.9rem}.hmeta{font-size:2rem;line-height:2rem}.hmeta .hp{height:1rem}.cellsrow{gap:0.6rem}
 #build .slot{grid-template-columns:4.2rem minmax(0,1fr);grid-template-rows:4.2rem 1.9rem;gap:0.4rem 0.2rem}#build .slot .im{grid-row:1;width:4.2rem}#build .slot .tag{grid-row:2;grid-column:1/-1;font-size:1.6rem;line-height:1.8rem}#build .slot .ct{grid-row:1!important;grid-column:2;font-size:1.4rem;white-space:normal;padding:0.2rem 0}.slot .lv{font-size:1.8rem;line-height:1.6rem}
 .fights{grid-template-columns:1fr 1fr;gap:1.6rem}.fights>:only-child{grid-column:1/-1}.sheet.wd{width:min(94rem,100%)}.pick3{grid-template-columns:repeat(3,1fr);gap:1rem}.pick3 .b{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;text-align:center;justify-items:center;padding:1.4rem 1.2rem}.pick3 img{width:12rem;height:12rem;grid-row:auto}.team>div{grid-template-columns:2.2rem 4.8rem 1fr;font-size:var(--t2);padding:0.5rem}.team img{width:4.8rem;height:4.8rem}.team .hbadge{height:4.8rem}.team .wn{display:block}
-.es{padding:0.4rem 0}.room{grid-template-columns:1fr 1fr;align-items:start}.room>.hd,.room>.foot{grid-column:1/-1}
+.es{padding:0.4rem 0}.mproom{width:min(80rem,100%)}.mplist{grid-template-columns:1fr 1fr}.qr{width:16rem;height:16rem}.mproom .code{font-size:6rem}
+.mproom.tv{width:min(100rem,100%);gap:1.4rem}.tv .qr{width:26rem;height:26rem}.tv .mpjoin p{font-size:2.6rem;line-height:1.1}.tv .code{font-size:9rem}.tv .mpp{font-size:2.2rem}.tv .mplist{grid-template-columns:repeat(4,1fr)}body.tv .lab{font-size:2rem;min-height:3.4rem}body.tv #turnTxt{font-size:2.6rem}body.tv #foeTip{font-size:2.4rem;color:var(--gold)}
 /* shop: cards and what they do on the left, heroes and buttons on the right */
 .ls{width:min(101rem,100%);height:min(100dvh - 1.2rem,62rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2rem;padding:1.4rem}.lc,.rcol{display:flex;flex-direction:column;gap:0.9rem;min-height:0;min-width:0}.rcol .dp{flex:1}
 .tiles{gap:1.2rem}.tile{gap:0.7rem}.tile img{width:7.6rem;height:7.6rem;margin-top:0.4rem}.vd{font-size:var(--t2)}.step,.lrow b{font-size:var(--t3)}.lrows{gap:0.8rem}.lrow{grid-template-columns:minmax(0,1fr) repeat(4,5rem);padding:0.8rem}.hw{grid-template-columns:2.4rem 6rem minmax(0,1fr);gap:0.8rem}.hw .hbadge{height:6.2rem;font-size:2rem}.hw>img{width:6rem;height:6rem}.hw .ef{font-size:var(--t2)}.rcol .wide{margin-top:auto;min-height:5.6rem;font-size:2.2rem}.acts .b{min-height:5.4rem}
@@ -745,7 +748,7 @@ function tutShow(){const el=$('tut');if(tutStep<0||tutStep>=TUT.length||tutStep=
   document.querySelectorAll('.tutGlow').forEach(b=>b.classList.remove('tutGlow'));
   if(tutStep===1){const b=document.querySelector('[data-h="'+G.active.hero+'"][data-s="weapon"]');if(b)b.classList.add('tutGlow')}}
 function tutEnd(){tutStep=-1;store.set('tut',1);tutShow()}
-function tutStart(force){tutStep=(force||!store.get('tut'))?0:-1;tutShow()}
+function tutStart(force){tutStep=(force||!store.get('tut')&&!MP.on)?0:-1;tutShow()}
 function saveRun(){if(MP.on||!G||G.state==='over')return;store.set('run',{relics:G.relics,oneUp:G.oneUp,seed:G.seed,wave:G.wave,points:G.points,kills:G.kills,bossesDown:G.bossesDown,heroes:G.heroes.map(h=>({char:h.char,revived:h.charRevived,maxhp:h.maxhp,weapon:h.weapon,skills:h.skills}))})}
 function restoreRun(){const sv=store.get('run');if(!sv||!sv.heroes)return false;newRun();G.relics=sv.relics||[];G.oneUp=sv.oneUp||0;G.seed=sv.seed;G.wave=sv.wave;G.points=sv.points;G.kills=sv.kills;G.bossesDown=sv.bossesDown;sv.heroes.forEach((sh,i)=>{const h=G.heroes[i];h.char=sh.char;h.charRevived=sh.revived;h.maxhp=sh.maxhp;h.hp=sh.maxhp;h.weapon=sh.weapon;h.skills=sh.skills});spawnWave();return true}
 function newRun(daily,chars){
@@ -961,7 +964,7 @@ function waveClear(){
   G.picksLeft=BAL.picks;G.pickNo=0;L={sel:0,rep:null,tab:'loot',hero:null};G.rerolls=0;G.locked=null;G.luck=G.fight.hard||G.fight.boss?1:0;
   if(G.fight.boss){seedR(G.seed+'/relic'+G.wave);const P=shuffle(relicPool()).slice(0,3).map(x=>x.id);G.relicPick=P.length?P:null}
   G.loot=makeLoot();updateTop();renderBuild();
-  if(!simming)setTimeout(()=>{if(G.state==='loot')showLoot()},450);
+  if(!simming)setTimeout(()=>{if(G&&G.state==='loot'){if(MP.on)mpScreen(true);else showLoot()}},450);
 }
 /* skills already spent on a fusion are never offered again */
 const spentBy=h=>new Set(Object.keys(h.skills).flatMap(id=>SKILL[id].from||[]));
@@ -1074,14 +1077,16 @@ function showLoot(){
   sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{L.sel=+b.dataset.t;L.rep=null;L.hero=null;showLoot()});
   sheet.querySelectorAll('[data-hero]').forEach(row=>row.onclick=ev=>{const h=+row.dataset.hero,b=ev.target.closest('[data-b]'),k=b&&b.dataset.b,sw=k&&k!=='weapon'&&slotsFull(it,G.heroes[h]);
     if(sw){L.rep=h===L.hero&&L.rep===k?null:k;L.hero=h}else if(h===L.hero||it.type==='relic'){if(k&&SKILL[k]&&SKILL[k].from){L.tab='fusions';L.fu=k;L.fuH=h;showLoot()}else if(b)readSlot(k,h);else if(ev.target.closest('.hw'))readSlot('char',h);return}else{L.hero=h;L.rep=null}showLoot()});
-  sheet.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{const i=G.loot[+b.dataset.lock];G.locked=G.locked===i?null:i;showLoot()});
+  sheet.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>lockCard(+b.dataset.lock));
   $('takeBtn').onclick=()=>{const n=L.sel,q=L.rep;if(chooseLoot(n,q)&&G.state==='loot'){fresh();showLoot()}};
-  $('rerollBtn').onclick=()=>{if(reroll()){fresh();showLoot()}};$('skipBtn').onclick=()=>{fresh();skipPick()};$('fuBtn').onclick=()=>{L.tab='fusions';L.fu=null;L.fuH=null;showLoot()};
+  $('rerollBtn').onclick=()=>{if(reroll()){fresh();showLoot()}};$('skipBtn').onclick=()=>{if(!mpGuest())fresh();skipPick()};$('fuBtn').onclick=()=>{L.tab='fusions';L.fu=null;L.fuH=null;showLoot()};
   $('lootOv').classList.add('show');updateTop();renderBuild();
 }
 /* a boss drops one relic of three, free */
+function takeRelic(id){gainRelic(id);G.relicPick=null;sfx('fuse');showLoot()}
+function lockCard(n){const i=G.loot[n];G.locked=G.locked===i?null:i;showLoot()}
 function showRelics(){const sheet=$('lootSheet');updateTop();sheet.className='sheet fr';sheet.innerHTML=`<h2>Boss relic</h2><p>Choose one. It is free, never levels, and helps the whole team all run.</p>${G.relicPick.map(id=>`<button class="rpick" data-r="${id}">${relicBox(RELIC[id])}</button>`).join('')}`;
-  sheet.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{gainRelic(b.dataset.r);G.relicPick=null;sfx('fuse');showLoot()});$('lootOv').classList.add('show');$('lootOv').scrollTop=0;renderBuild()}
+  sheet.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>takeRelic(b.dataset.r));$('lootOv').classList.add('show');$('lootOv').scrollTop=0;renderBuild()}
 /* every recipe, closest to ready first */
 function showFusions(){
   const lvOf=(id,h)=>h.skills[id]||0,have=(id,h)=>Math.min(BAL.fuseLv,lvOf(id,h)),sc=(f,h)=>lvOf(f.id,h)?9:have(f.from[0],h)+have(f.from[1],h)+(have(f.from[0],h)&&have(f.from[1],h)?.5:0);
@@ -1132,14 +1137,15 @@ function showNext(){
 function startFight(i){$('lootOv').classList.remove('show');G.state='fight';spawnWave(G.next[i])}
 function dmgRows(o,cls){const t=Object.entries(o).sort((a,b)=>b[1]-a[1]),m=t.length?t[0][1]:1;return t.slice(0,8).map(([k,v])=>`<span>${SKILL[k]?SKILL[k].name:k}</span><i style="width:${Math.max(3,v/m*100)}%"></i><span>${Math.round(v)}</span>`).join('')||'<span>None</span><span></span><span>0</span>'}
 function gameOver(){
-  if(G.state==='over')return;G.state='over';if(!G.daily&&!MP.on)store.set('run',null);G.scheduled=[];sfx('dead');if(simming)return;
+  if(G.state==='over')return;G.state='over';if(!G.daily&&!MP.on)store.set('run',null);G.scheduled=[];sfx('dead');if(simming)return;showOver()}
+function showOver(){
   const bk=BM()?'bestB':'best',dk=BM()?'dailyB':'daily',best=store.get(bk)||0,nb=G.wave>best;if(nb)store.set(bk,G.wave);if(G.daily){const d=store.get(dk),pb=d&&d.day===G.daily?d.wave:0;store.set(dk,{day:G.daily,wave:Math.max(pb,G.wave)})}
   const txt=`Battle Balls${G.daily?' daily '+G.daily:''}: wave ${G.wave}, ${G.kills} kills, ${G.heroes.map(h=>h.weapon.name).join(' + ')} build`;
-  $('overSheet').innerHTML=`<h1>WAVE ${G.wave}</h1><p>${nb?'New best. ':`Best: wave ${best}. `}${G.kills} kills, ${G.bossesDown} boss${G.bossesDown===1?'':'es'} beaten.</p><h3>Damage you dealt</h3><div class="dm">${dmgRows(G.dealt)}</div><h3>What hurt you</h3><div class="dm in">${dmgRows(G.taken)}</div><div class="row"><button class="b go" id="restartBtn">${G.daily?'Retry daily':'New run'}</button><button class="b" id="copyBtn">Copy result</button><button class="b" id="menuBtn">Menu</button></div>`;
-  $('restartBtn').onclick=()=>heroSelect(c=>newRun(false,c));$('menuBtn').onclick=menu;$('copyBtn').onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')};
-  setTimeout(()=>{if(G.state==='over')$('overOv').classList.add('show')},900);
+  $('overSheet').innerHTML=`<h1>WAVE ${G.wave}</h1><p>${nb?'New best. ':`Best: wave ${best}. `}${G.kills} kills, ${G.bossesDown} boss${G.bossesDown===1?'':'es'} beaten.</p><h3>Damage you dealt</h3><div class="dm">${dmgRows(G.dealt)}</div><h3>What hurt you</h3><div class="dm in">${dmgRows(G.taken)}</div><div class="row"><button class="b go" id="restartBtn">${G.daily?'Retry daily':'New run'}</button><button class="b" id="copyBtn">Copy result</button><button class="b" id="menuBtn">${MP.on?'Leave room':'Menu'}</button></div>`;
+  $('restartBtn').onclick=()=>MP.on?MP.host?mpBegin():mpSend({t:'again'}):heroSelect(c=>newRun(false,c));$('menuBtn').onclick=menu;$('copyBtn').onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')};
+  setTimeout(()=>{if(G&&G.state==='over')$('overOv').classList.add('show')},900);
 }
-function menu(){mpLeave();started=false;G=null;MP.screen='';for(const o of['overOv','lootOv','infoOv'])$(o).classList.remove('show');bestLine();$('startOv').classList.add('show')}
+function menu(){mpLeave();started=false;G=null;MP.screen='';$('foeTip').textContent='Tap an enemy to read it';for(const o of['overOv','lootOv','infoOv','pickOv'])$(o).classList.remove('show');bestLine();$('startOv').classList.add('show')}
 function bestLine(){const sv=store.get('run');$('contBtn').hidden=!(sv&&sv.wave);if(sv)$('contBtn').textContent='Continue wave '+sv.wave;const b=store.get('bestB');$('bestRun').textContent=b?`Best run: wave ${b}.`:''}
 /* ---------- second skill batch: triggers, floor objects and drawing ---------- */
 const drawnAt=e=>({x:e.x,y:e.y});
@@ -1451,11 +1457,11 @@ function drawArrow(e,a,p,tr,foe){const C=foe?ARROW.foe:ARROW.mine,X=px(e.x),Y=px
 /* under the orbs: the arrow */
 const foeAimNow=e=>{const k=clamp(G.phT/G.phMax,0,1),q=Math.min(1,k*1.35),ease=1-Math.pow(1-q,3);return{k,a:e.plan.ang+(1-ease)*(e.id%2?1.3:-1.3)+Math.sin(k*20)*(1-q)*.12,p:Math.max(.08,e.plan.p*Math.min(1,k*1.5))}};
 function drawAimUnder(){if(!BM()||G.state!=='fight')return;const p=G.active;if(!p)return;
-  if(G.phase==='aim'&&G.aimU)drawArrow(p,G.aimU.a,G.aimU.p,trace(p,G.aimU.a,1,{stop:1,bounces:0}));
+  const au=G.aimU||mpSeen();if(G.phase==='aim'&&au)drawArrow(p,au.a,au.p,trace(p,au.a,1,{stop:1,bounces:0}),!isHero(p));
   else if(G.phase==='foeAim'){const e=G.queue[0];if(e&&!e.dead&&e.plan){const f=foeAimNow(e);drawArrow(e,f.a,f.p,trace(e,f.a,1,{stop:1,bounces:0}),1)}}}
 function drawAim(){if(!BM()||!G||G.state!=='fight')return;const p=G.active,t=G.time,soon=beforeYou();if(!p)return;
   for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);ctx.fillStyle=INK;ctx.fillRect(x-7,y-7,15,15);ctx.fillStyle=go?'#e2483c':'#7a6a54';ctx.fillRect(x-6,y-6,13,13);text(e.letter,x+1,y+1,'#ffffff')}
-  if(G.phase==='aim'){if(MP.on&&!mpMine(p)){circ(px(p.x),px(p.y),px(p.r)+5+Math.sin(t*5)*2,isHero(p)?heroCol(p):FOE,2,4);return}
+  if(G.phase==='aim'){if(MP.on&&(!mpMine(p)||!G.aimU)){circ(px(p.x),px(p.y),px(p.r)+5+Math.sin(t*5)*2,isHero(p)?heroCol(p):FOE,2,4);return}
     const u=G.aimU;if(!u){const k=(t*1.1)%1.6,X=px(p.x),Y=px(p.y);circ(X,Y,px(p.r)+5+Math.sin(t*5)*2,heroCol(p),2,4);if(G.turn===1&&G.wave<3){const yy=Y+Math.min(1,k)*34;ctx.fillStyle=INK;ctx.fillRect(X-5,yy+18|0,11,11);ctx.fillStyle='#fff6e6';ctx.fillRect(X-3,yy+20|0,7,7);text('DRAG BACK, LET GO',PW/2,Y-px(p.r)-22,'#f6e7c4')}return}
     const tr=trace(p,u.a,1,{stop:1,bounces:0});if(tr.hit)circ(px(tr.hit.x),px(tr.hit.y),px(tr.hit.r)+4,'#ffd34d',2,4);
     if(wDef(p).stance==='held')circ(px(p.x),px(p.y),reachOf(p)*S,heroCol(p),1,4)}
@@ -1701,7 +1707,7 @@ function updateTop(){
   const st=Math.floor((G.wave-1)/5)*5+1;
   const h=[0,1,2,3,4].map(i=>`<i class="${st+i<G.wave?'done':st+i===G.wave?'now':''} ${i===4?'boss':''}">${i===4?`<img src="${IC.skull}" alt="Boss">`:''}</i>`).join('');if(h!==updateTop.h)$('path').innerHTML=updateTop.h=h;
 }
-function counterTxt(e,id){if(id==='char')return'on';const s=SKILL[id],cd=e.cds[id]||0;return id==='sharingan'&&cd>0?'on':cd>0?(BM()?'CD '+Math.ceil(cd):Math.ceil(cd)+'s'):BM()&&isTap(id)&&e===G.active&&G.phase==='aim'?(G.arm===id?'ARMED':'TAP'):s.need?`${Math.floor(e.counters[id]||0)}/${needOf(e,id)}`:s.cat==='Passive'?'On':id==='secondwind'||id==='undying'?(e.revives>0?'x'+e.revives:'used'):zenLv(e)&&(id==='zenkai'||id==='susanoo')?'+'+(e.zen||0):'Ready'}
+function counterTxt(e,id){if(id==='char')return'on';const s=SKILL[id],cd=e.cds[id]||0;return id==='sharingan'&&cd>0?'on':cd>0?(BM()?'CD '+Math.ceil(cd):Math.ceil(cd)+'s'):BM()&&isTap(id)&&e===G.active&&G.phase==='aim'&&mpMine(e)?(G.arm===id?'ARMED':'TAP'):s.need?`${Math.floor(e.counters[id]||0)}/${needOf(e,id)}`:s.cat==='Passive'?'On':id==='secondwind'||id==='undying'?(e.revives>0?'x'+e.revives:'used'):zenLv(e)&&(id==='zenkai'||id==='susanoo')?'+'+(e.zen||0):'Ready'}
 const cdPct=(e,id)=>{if(id==='char')return 0;const s=SKILL[id],cd=e.cds[id]||0;return s.cd&&cd>0?Math.min(100,cd/(BM()?cdTurns(e,id):s.cd)*100):0};
 /* the build row is built once per change and then only patched, so a tap is never lost to a redraw */
 function renderBuild(){
@@ -1714,7 +1720,7 @@ function renderBuild(){
   $('build').querySelectorAll('.hrow').forEach((row,i)=>{const h=G.heroes[i];row.classList.toggle('now',h===G.active&&G.phase==='aim');row.classList.toggle('dead',h.dead);
     row.querySelector('.hmeta>:last-child').textContent=h.dead?'Down':Math.ceil(Math.max(0,h.hp))+' / '+h.maxhp;
     row.querySelector('.hp i').style.width=clamp(h.hp/h.maxhp*100,0,100)+'%'});
-  $('build').querySelectorAll('[data-s]').forEach(b=>{const h=G.heroes[+b.dataset.h],id=b.dataset.s==='weapon'?h.weapon.skill:b.dataset.s,t=h.dead?'':counterTxt(h,id),c=b.querySelector('.ct');if(!c)return;if(c.textContent!==t)c.textContent=t;b.querySelector('.cd').style.height=cdPct(h,id)+'%';b.classList.toggle('lit',G.time-(G.lit[h.id+':'+id]??-9)<.6);b.classList.toggle('arm',BM()&&h===G.active&&G.arm===id);b.classList.toggle('tap',BM()&&h===G.active&&G.phase==='aim'&&isTap(id)&&cdReady(h,id)&&G.arm!==id)});
+  $('build').querySelectorAll('[data-s]').forEach(b=>{const h=G.heroes[+b.dataset.h],id=b.dataset.s==='weapon'?h.weapon.skill:b.dataset.s,t=h.dead?'':counterTxt(h,id),c=b.querySelector('.ct');if(!c)return;if(c.textContent!==t)c.textContent=t;b.querySelector('.cd').style.height=cdPct(h,id)+'%';b.classList.toggle('lit',G.time-(G.lit[h.id+':'+id]??-9)<.6);b.classList.toggle('arm',BM()&&h===G.active&&G.arm===id);b.classList.toggle('tap',BM()&&h===G.active&&G.phase==='aim'&&mpMine(h)&&isTap(id)&&cdReady(h,id)&&G.arm!==id)});
   const tt=turnText();if($('turnTxt').textContent!==tt)$('turnTxt').textContent=tt;$('mine').classList.toggle('now',BM()&&G.side==='player');$('foes').classList.toggle('now',BM()&&G.side==='enemy');
 }
 /* bounce mode: the turn order strip. One chip per coming turn, keyed by orb and turn number, so chips slide when the order changes */
@@ -1732,7 +1738,7 @@ function renderEnemies(){
   $('enemyBuild').querySelectorAll('.en').forEach((b,i)=>{const e=L[i];b.classList.toggle('dead',e.dead);b.querySelector('.hp i').style.width=clamp(e.hp/e.maxhp*100,0,100)+'%';b.querySelectorAll('[data-k]').forEach(q=>{q.querySelector('.cd').style.height=cdPct(e,q.dataset.k)+'%';q.classList.toggle('lit',G.time-(G.litE[e.id+q.dataset.k]??-9)<.8)})});
 }
 let infoPaused=false;
-function info(html){if(!$('infoOv').classList.contains('show')){infoPaused=!paused&&G&&G.state==='fight';if(infoPaused)setPause(true)}$('infoSheet').innerHTML='<div class="ibx">'+html+'</div>'+'<div class="row"><button class="b go wide" id="infoClose">Close</button></div>';$('infoClose').onclick=closeInfo;$('infoOv').classList.add('show')}
+function info(html){if(!$('infoOv').classList.contains('show')){infoPaused=!MP.on&&!paused&&G&&G.state==='fight';if(infoPaused)setPause(true)}$('infoSheet').innerHTML='<div class="ibx">'+html+'</div>'+'<div class="row"><button class="b go wide" id="infoClose">Close</button></div>';$('infoClose').onclick=closeInfo;$('infoOv').classList.add('show')}
 function closeInfo(){$('infoOv').classList.remove('show');if(infoPaused)setPause(false);infoPaused=false}
 let heldAt=0;$('infoOv').onclick=e=>{if(e.target===$('infoOv')&&performance.now()-heldAt>700)closeInfo()};
 const infoRow=(img,html)=>`<div class="ir"><img src="${img}" alt=""><div>${html}</div></div>`;
@@ -1748,12 +1754,13 @@ cv.onclick=ev=>{if(!G||G.state!=='fight'||performance.now()-dragged<250)return;c
 /* ---------- loop: fixed 1/60 steps so speed never changes a result ---------- */
 const STEP=1/60;let hud=0;
 function frame(ts){
-  requestAnimationFrame(frame);const raw=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(G&&started&&!paused&&!(MP.on&&!MP.host)){
+  requestAnimationFrame(frame);const raw=Math.min(.05,(ts-last)/1000||0);last=ts;stepFrame(raw);draw();
+}
+function stepFrame(raw){
+  if(G&&started&&!paused&&(!MP.on||MP.host&&MP.online&&!MP.pick)){
     if(G.state==='fight'){if(G.stop>0)G.stop-=raw;else{acc+=raw*speedMul;while(acc>=STEP&&G.state==='fight'){acc-=STEP;tick(STEP);if(G.stop>0&&speedMul>1)G.stop=0}}hud-=raw;if(hud<=0){hud=.2;renderBuild();renderEnemies();updateTop()}}
     else stepFx(raw)}
-  if(mpGuest()&&G&&started)mpGuestStep(raw);if(MP.on&&MP.host)mpBroadcast();
-  draw();
+  if(MP.on){mpPulse();if(mpGuest()&&MP.cur)mpGuestStep(raw);if(MP.started)mpAimShare();if(MP.host)mpBroadcast()}
 }
 function setPause(v){paused=v;$('pauseBtn').innerHTML=`<img class="ic" src="${v?IC.play:IC.pause}" alt="">`}
 
@@ -1773,11 +1780,11 @@ let cxTab=0,cxN=[];const CX=[['Skills','codexGrid','Learned from cards in the sh
 function cxShow(t,n=cxN){cxTab=t;cxN=n;$('cxTabs').innerHTML=CX.map((c,i)=>`<button class="b ${i===t?'on':''}" data-cx="${i}">${c[0]}<small>${n[i]}</small></button>`).join('');$('cxNote').textContent=CX[t][2];CX.forEach((c,i)=>$(c[1]).hidden=i!==t);$('cxTabs').querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>cxShow(+b.dataset.cx))}
 const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};document.addEventListener('pointerdown',audio);
 $('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>heroSelect(c=>{store.set('run',null);newRun(false,c)});$('contBtn').onclick=()=>restoreRun();
-$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>${mpGuest()?'Menu':'Paused'}</h3><div class="pm"><button class="b" id="pmSet">Settings</button><button class="b" id="pmCodex">Archive</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">${mpGuest()?'Leave room':'Quit run'}</button></div>`);$('infoClose').textContent='Resume';$('pmCodex').onclick=openCodex;$('pmSet').onclick=()=>showSettings();$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
-$('speedBtn').onclick=()=>{if(mpGuest())return info('<h3>Game speed</h3><p>The host sets the speed in a room.</p>');speedMul=speedMul%3+1;SET.speed=speedMul;saveSet();$('speedBtn').textContent='x'+speedMul};
-let codexP=false;const openCodex=()=>{fillCodex();codexP=!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
+$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>${MP.on?'Room '+MP.code:'Paused'}</h3><div class="pm">${MP.on&&MP.host?`<button class="b" id="pmHold">${paused?'Carry on':'Pause for everyone'}</button>`:''}<button class="b" id="pmSet">Settings</button><button class="b" id="pmCodex">Archive</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">${MP.on?'Leave room':'Quit run'}</button>${MP.on&&MP.host?'<button class="b" id="pmEnd">End this run</button>':''}</div>`);if(MP.on&&MP.host){$('pmHold').onclick=()=>{closeInfo();setPause(!paused)};$('pmEnd').onclick=()=>{closeInfo();setPause(false);gameOver()}}$('infoClose').textContent=MP.on?'Close':'Resume';$('pmCodex').onclick=openCodex;$('pmSet').onclick=()=>showSettings();$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
+$('speedBtn').onclick=()=>{if(mpGuest())return info('<h3>Game speed</h3><p>The host sets the speed in a room, so everyone sees the same fight.</p>');speedMul=speedMul%3+1;SET.speed=speedMul;saveSet();$('speedBtn').textContent='x'+speedMul};
+let codexP=false;const openCodex=()=>{fillCodex();codexP=!MP.on&&!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
 $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classList.remove('show');if(codexP)setPause(false)};
-let autoPaused=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(started&&G&&G.state==='fight'&&!paused){autoPaused=true;setPause(true)}}else if(autoPaused){autoPaused=false;last=performance.now();acc=0;setPause(false)}});
+let autoPaused=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!MP.on&&started&&G&&G.state==='fight'&&!paused){autoPaused=true;setPause(true)}}else if(autoPaused){autoPaused=false;last=performance.now();acc=0;setPause(false)}});
 function setMode(){const m='bounce';renderEnemies.k='';store.set('mode',m);$('app').classList.toggle('bm',BM());for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m);fillCodex();bestLine();
   $('faces').innerHTML=shuffle([...CHARS.keys()]).slice(0,4).map(i=>`<img src="${ICONS.chars[i]}" alt="">`).join('')}
 const HOW=[['Collide','charges when a hero hits an enemy on that hero\'s turn.'],['Bounce','charges on walls, posts and blocks.'],['Active','tap it before a shot to arm it.'],['Passive','is always on, or fires by itself when its moment comes.'],['Tag','charges when a hero crashes into another hero.']];
@@ -1799,137 +1806,306 @@ $('setBtn').onclick=()=>showSettings();
 /* ---------- hero select: choose 1 of 3, three times ---------- */
 function heroSelect(done){
   const pool=[...CHARS.keys()].sort(()=>Math.random()-.5),picked=[];
-  const weapons=['Super Mushroom','Vibranium Shield','Master Sword'];
   const show=()=>{
     if(picked.length===3){$('pickOv').classList.remove('show');done(picked);return}
-    const offers=pool.splice(0,3),n=picked.length,wi=weapons.map(w=>THEMED.findIndex(t=>t.name===w));
-    $('pickSheet').innerHTML=`<div class="hd"><h2>Choose hero ${n+1} of 3</h2><button class="b" id="pickCancel">Back</button></div>
+    const offers=pool.splice(0,3);
+    heroSheet(picked,offers,c=>{picked.push(c);sfx('pick');show()},()=>{$('pickOv').classList.remove('show');if(!started)$('startOv').classList.add('show')})};
+  $('startOv').classList.remove('show');show();}
+function heroSheet(picked,offers,choose,back){const n=picked.length,weapons=['Super Mushroom','Vibranium Shield','Master Sword'],wi=weapons.map(w=>THEMED.findIndex(t=>t.name===w));
+    $('pickSheet').innerHTML=`<div class="hd"><h2>Choose hero ${n+1} of 3</h2><button class="b" id="pickCancel">${MP.on?'Leave':'Back'}</button></div>
     <div class="team">${[0,1,2].map(k=>`<div class="${k===n?'now':''}" style="--hc:${HEROES[k].col}"><span class="hbadge">${k+1}</span><img src="${k<n?ICONS.chars[picked[k]]:ICONS.themed[wi[k]]}" alt=""><span class="${k<n?'':'wn'}">${k<n?CHARS[picked[k]].name:weapons[k]}</span></div>`).join('')}</div>
     <p>Hero ${n+1} starts with the ${weapons[n]}.</p>
     <div class="pick3">${offers.map(i=>`<button class="b" data-c="${i}"><img src="${ICONS.chars[i]}" alt=""><b>${CHARS[i].name}</b><span><strong>${CHARS[i].skill}.</strong> ${CHARS[i].desc}</span></button>`).join('')}</div>`;
     $('pickOv').classList.add('show');
-    $('pickSheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.c);sfx('pick');show()});
-    $('pickCancel').onclick=()=>{$('pickOv').classList.remove('show');if(MP.on&&!MP.started)mpRoom();else if(!started)$('startOv').classList.add('show')};};
-  $('startOv').classList.remove('show');show();}
+    $('pickSheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(+b.dataset.c));$('pickCancel').onclick=back}
 
 /* ---------- multiplayer: Firebase host rooms, PvE + PvP ----------
-   Host runs the simulation and broadcasts snapshots; guests render and send
-   shoot intents for their assigned units only. Rooms live at battleRooms/{code}
-   in Joshua's battle-balls-df190 RTDB. Friendly-room trust model. */
+   One device (the host) runs the game; the others play back what it sends and send
+   their shots and picks. If the host goes, another player's device takes over.
+   A TV can hold a room as a screen only. Rooms live at battleRooms/{code} in
+   Joshua's battle-balls-df190 RTDB. Friendly-room trust model. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyAiTHM-0xR_5i9X3jFZUNKvasEaGHylyZ0",authDomain:"battle-balls-df190.firebaseapp.com",databaseURL:"https://battle-balls-df190-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"battle-balls-df190",storageBucket:"battle-balls-df190.firebasestorage.app",messagingSenderId:"825471673448",appId:"1:825471673448:web:25f30ad7fac0eef4cd07dd",measurementId:"G-JC2HKV3H24"};
-const MP={on:false,host:false,code:null,me:null,mode:'pve',players:{},assign:{},ref:null,conn:null,lastPub:0,lastKey:'',started:false,online:true,fx:[],heard:0,hostGone:0,sent:null};
+const MP={on:false,host:false,tv:false,code:null,me:null,mode:'pve',clock:60,players:{},conns:{},assign:{},own:{},ref:null,refs:[],lead:null,epoch:0,seq:0,started:false,seated:false,custom:false,online:true,key:null,hold:null,q:[],cur:null,off:null,jit:0,fx:[],fxOld:[],fxSeen:0,beatAt:{},awayAt:{},lostAt:0,heard:0,sent:null,pick:null,by:null,screen:'',aim:null,view:null,lastPub:0,keySig:'',left:null,wait:null};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const mpName=()=>store.get('mpName')||'Player',mpGuest=()=>MP.on&&!MP.host;
-function mpDb(){if(!window.firebase)return null;if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);return firebase.database()}
+const mpNow=()=>performance.now(),mpJ=v=>JSON.parse(JSON.stringify(v));
+const mpName=()=>store.get('mpName')||'Player',mpGuest=()=>MP.on&&!MP.host,mpNameOf=id=>(MP.players[id]||{}).name||'Someone';
+function mpDb(){if(!window.firebase)return null;if(!firebase.apps.length){firebase.initializeApp(FIREBASE_CONFIG);const em=new URLSearchParams(location.search).get('emu');if(em&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))firebase.database().useEmulator('127.0.0.1',+em)}return firebase.database()}
 function mpErr(e){const m=String(e&&e.message||e);return /permission|denied/i.test(m)?'Firebase refused access. The battleRooms rules still need setting up in the Firebase console.':'Could not reach Firebase: '+esc(m)}
+/* a seat survives a refresh (sessionStorage) and a phone closing the tab (localStorage, offered as Rejoin) */
+const mpSess={get(){try{return JSON.parse(sessionStorage.getItem('orb.mp'))}catch(e){return null}},set(v){try{v?sessionStorage.setItem('orb.mp',JSON.stringify(v)):sessionStorage.removeItem('orb.mp')}catch(e){}store.set('mpLast',v&&{...v,at:Date.now()})}};
+const MP_SHOP=new Set(['loot','next']);
+/* ---- who is here. A player is live while a connection is open and their device keeps ticking */
+const MP_BEAT=5000,MP_DEAD=14000,MP_GRACE=15000,MP_DROP=300000,MP_TAKE=9000;
+const mpLive=id=>id===MP.me?MP.online:!!(MP.players[id]&&MP.conns[id]&&mpNow()-(MP.beatAt[id]||0)<MP_DEAD);
+const mpHostId=()=>MP.host?MP.me:MP.lead&&MP.lead.id||null;
+function mpPlayers(){return Object.entries(MP.players).filter(([,p])=>p&&p.name).map(([id,p])=>({id,...p})).sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1))}
+const mpSeats=()=>mpPlayers().filter(p=>!p.tv),mpSide=s=>mpSeats().filter(p=>MP.mode!=='pvp'||p.side===s);
 const mpKey=e=>isHero(e)?'h'+e.hero:'e'+G.enemies.indexOf(e);
-/* who plays this orb. A hero nobody holds falls to the host, an enemy nobody holds is played by the computer */
-function mpOwner(e){if(!MP.on||!e||!G)return null;const o=MP.assign[mpKey(e)];return o&&MP.players[o]?o:isHero(e)?mpHostId():null}
-const mpHostId=()=>MP.host?MP.me:(Object.entries(MP.players).find(([,p])=>p.host)||[])[0]||null;
-const mpTurnKey=()=>G&&G.active?G.turn+':'+G.active.id+':'+(G.active.acts||0):'';
-function mpMine(e){return !MP.on||mpOwner(e)===MP.me&&!(MP.sent&&MP.sent.k===mpTurnKey()&&performance.now()-MP.sent.t<3000)}
-const mpWho=e=>{const o=mpOwner(e);return o?o===MP.me?'You':(MP.players[o]||{}).name||'the host':''};
-function mpPlayers(){return Object.entries(MP.players).map(([id,p])=>({id,...p})).sort((a,b)=>(b.host?1:0)-(a.host?1:0)||a.ts-b.ts)}
-/* keep every choice that still stands, fill the gaps, then even out so nobody sits idle */
-function mpAutoAssign(){const ps=mpPlayers(),out={};
-  for(const[side,pre,n]of MP.mode==='pvp'?[['heroes','h',3],['enemies','e',7]]:[[null,'h',3]]){
-    const T=ps.filter(p=>!side||p.side===side).map(p=>p.id);if(!T.length)continue;const load=Object.fromEntries(T.map(i=>[i,0])),low=()=>T.reduce((a,b)=>load[b]<load[a]?b:a),high=()=>T.reduce((a,b)=>load[b]>load[a]?b:a);
-    const K=Array.from({length:n},(_,i)=>pre+i);
-    /* before the start they are dealt in turn, so everyone has an orb in early waves with few enemies */
-    if(!MP.started&&!MP.custom){K.forEach((k,i)=>out[k]=T[i%T.length]);continue}
-    for(const k of K)if(load[MP.assign[k]]!=null){out[k]=MP.assign[k];load[out[k]]++}
-    for(const k of K)if(!out[k]){out[k]=low();load[out[k]]++}
-    while(load[high()]-load[low()]>1){const h=high(),l=low(),k=K.filter(k=>out[k]===h).pop();out[k]=l;load[h]--;load[l]++}}
-  MP.assign=out}
-function mpLobby(html){$('mpSheet').innerHTML=html;$('mpOv').classList.add('show')}
-function mpHome(msg){
+/* who plays this orb right now. The host decides and sends it with every update, so all screens agree.
+   Heroes shared by several players change hands every turn. When a player drops, their orb waits MP_GRACE,
+   then a team-mate plays it, or the computer if there is none, until they are back */
+function mpPlays(k,e){const side=k[0]==='h'?'heroes':'enemies',L=[].concat(MP.assign[k]||[]).filter(id=>MP.players[id]),turn=((e&&e.acts||0)+(G?G.wave:0))%Math.max(1,L.length);
+  for(let i=0;i<L.length;i++){const id=L[(turn+i)%L.length];if(mpLive(id)||mpNow()-(MP.awayAt[id]||mpNow())<MP_GRACE)return id}
+  const T=mpSide(side).filter(p=>mpLive(p.id));if(side==='enemies'&&!L.length)return null;return T.length?T[(+k.slice(1)+(G?G.wave:0))%T.length].id:null}
+function mpOwner(e){if(!MP.on||!e||!G)return null;const k=mpKey(e);return MP.host?mpPlays(k,e):MP.own[k]||null}
+const mpTurnKey=()=>G&&G.active?MP.epoch+'/'+G.wave+':'+G.turn+':'+G.active.id+':'+(G.active.acts||0):'';
+const mpSentNow=()=>MP.sent&&MP.sent.k===mpTurnKey()&&mpNow()-MP.sent.t<4000;
+function mpMine(e){return !MP.on||MP.online&&mpOwner(e)===MP.me&&!mpSentNow()}
+const mpWho=e=>{const o=mpOwner(e);return o?o===MP.me?'You':mpNameOf(o):'Computer'};
+/* deal the orbs. Fewer players than orbs: some play several. More players than orbs: they share and take turns */
+function mpDeal(){const out={},old=MP.assign;
+  for(const[side,pre,n]of MP.mode==='pvp'?[['heroes','h',3],['enemies','e',7]]:[['heroes','h',3]]){
+    const T=mpSide(side).map(p=>p.id),K=Array.from({length:n},(_,i)=>pre+i);if(!T.length)continue;
+    if(T.length>=n){const has=k=>[].concat(old[k]||[]);for(const k of K)out[k]=[];
+      for(const id of T){const k=K.find(k=>has(k).includes(id));if(k)out[k].push(id);else out[K.reduce((a,b)=>out[b].length<out[a].length?b:a)].push(id)}
+      for(;;){const hi=K.reduce((a,b)=>out[b].length>out[a].length?b:a),lo=K.reduce((a,b)=>out[b].length<out[a].length?b:a);if(out[hi].length-out[lo].length<2)break;out[lo].push(out[hi].pop())}
+      continue}
+    /* dealt in turn, so everyone has an orb in early waves with few enemies */
+    if(!MP.started&&!MP.custom){K.forEach((k,i)=>out[k]=[T[i%T.length]]);continue}
+    const load=Object.fromEntries(T.map(i=>[i,0])),low=()=>T.reduce((a,b)=>load[b]<load[a]?b:a),high=()=>T.reduce((a,b)=>load[b]>load[a]?b:a);
+    for(const k of K){const id=[].concat(old[k]||[]).find(i=>load[i]!=null);if(id){out[k]=[id];load[id]++}}
+    for(const k of K)if(!out[k]){const l=low();out[k]=[l];load[l]++}
+    while(load[high()]-load[low()]>1){const h=high(),l=low(),k=K.filter(k=>out[k][0]===h).pop();out[k]=[l];load[h]--;load[l]++}}
+  if(JSON.stringify(out)!==JSON.stringify(old)){MP.assign=out;if(MP.ref)MP.ref.child('assign').set(out).catch(()=>{})}}
+/* ---- menu and lobby */
+const mpUrl=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,'')+'?room='+MP.code:'';
+/* a small QR code maker: byte mode, versions 1 to 5, low correction, mask 0 */
+function mpQr(txt){const by=[...new TextEncoder().encode(txt)],V=[[19,7],[34,10],[55,15],[80,20],[108,26]],v=V.findIndex(([d])=>by.length<=d-2);if(v<0)return'';const[D,E]=V[v],n=21+v*4;
+  let bits='0100'+by.length.toString(2).padStart(8,'0')+by.map(b=>b.toString(2).padStart(8,'0')).join('')+'0000';bits=bits.slice(0,D*8);while(bits.length%8)bits+='0';const d=bits.match(/.{8}/g).map(b=>parseInt(b,2));for(let i=0;d.length<D;i++)d.push(i%2?17:236);
+  const ex=[],lg=[];let x=1;for(let i=0;i<255;i++){ex[i]=x;lg[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?ex[(lg[a]+lg[b])%255]:0;let g=[1];for(let i=0;i<E;i++){const q=[...g,0];g.forEach((c,j)=>q[j+1]^=mul(c,ex[i]));g=q}
+  const r=[...d,...Array(E).fill(0)];for(let i=0;i<D;i++){const c=r[i];if(c)g.forEach((q,j)=>r[i+j]^=mul(q,c))}const all=[...d,...r.slice(D)].map(b=>b.toString(2).padStart(8,'0')).join('');
+  const m=Array.from({length:n},()=>Array(n).fill(null)),set=(r,c,b)=>{if(r>=0&&c>=0&&r<n&&c<n)m[r][c]=b?1:0};
+  for(const[a,b]of[[0,0],[0,n-7],[n-7,0]])for(let i=-1;i<8;i++)for(let j=-1;j<8;j++){const k=Math.max(Math.abs(i-3),Math.abs(j-3));set(a+i,b+j,k!==2&&k<4)}
+  if(v){const c=n-7;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)set(c+i,c+j,Math.max(Math.abs(i),Math.abs(j))!==1)}
+  for(let i=8;i<n-8;i++){m[6][i]=m[i][6]=i%2?0:1}
+  const F='111011111000100';for(let i=0;i<15;i++){const b=+F[i];if(i<6)m[8][i]=b;else if(i===6)m[8][7]=b;else if(i===7)m[8][8]=b;else if(i===8)m[7][8]=b;else m[14-i][8]=b;if(i<7)m[n-1-i][8]=b;else m[8][n-15+i]=b}m[n-8][8]=1;
+  let p=0,up=true;for(let c=n-1;c>0;c-=2){if(c===6)c--;for(let i=0;i<n;i++){const r=up?n-1-i:i;for(const q of[c,c-1])if(m[r][q]===null)m[r][q]=+(all[p++]||0)^((r+q)%2===0?1:0)}up=!up}
+  let path='';m.forEach((row,r)=>row.forEach((b,c)=>{if(b)path+=`M${c+4} ${r+4}h1v1h-1z`}));return`<svg class="qr" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="Scan to join"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path d="${path}"/></svg>`}
+function mpLobby(html,cls=''){$('mpSheet').className='sheet fr '+cls;$('mpSheet').innerHTML=html;$('mpOv').classList.add('show')}
+function mpHome(msg,code){
+  const last=store.get('mpLast'),re=last&&last.code&&Date.now()-last.at<36e5*3?last:null,seg=(id,L)=>`<div class="seg" id="${id}">${L.map(([v,t])=>`<button class="b" data-v="${v}">${t}</button>`).join('')}</div>`;
   mpLobby(`<div class="hd"><h2>Multiplayer</h2><button class="b" id="mpBack">Back</button></div>${msg?`<div class="chg no"><b>${msg}</b></div>`:''}
+  ${re&&!code?`<button class="b go" id="mpRe">Rejoin room ${esc(re.code)}</button>`:''}
   <label class="setrow">Your name<input class="mpin" id="mpNameIn" maxlength="14" value="${esc(mpName())}"></label>
-  <div class="grp"><h3>Start a room</h3><div class="seg"><button class="b" id="mpPve">Co-op</button><button class="b" id="mpPvp">Versus</button></div><div class="st" id="mpModeTxt"></div><button class="b go" id="mpCreate">Create room</button></div>
-  <div class="grp"><h3>Join a room</h3><div class="join"><input class="mpin" id="mpCodeIn" maxlength="5" placeholder="CODE" aria-label="Room code" autocapitalize="characters" autocomplete="off"><button class="b go" id="mpJoin">Join</button></div></div>`);
-  const modeBtns=()=>{$('mpPve').classList.toggle('on',MP.mode==='pve');$('mpPvp').classList.toggle('on',MP.mode==='pvp');$('mpModeTxt').textContent=MP.mode==='pve'?'Share the three heroes against each wave.':'One side plays the heroes, the other plays the enemies.'};modeBtns();
-  $('mpPve').onclick=()=>{MP.mode='pve';modeBtns()};$('mpPvp').onclick=()=>{MP.mode='pvp';modeBtns()};
+  <div class="grp"><h3>Join a room</h3><div class="join"><input class="mpin" id="mpCodeIn" maxlength="5" placeholder="CODE" aria-label="Room code" autocapitalize="characters" autocomplete="off" value="${esc(code||'')}"><button class="b go" id="mpJoin">Join</button></div></div>
+  <div class="grp"><h3>Start a room</h3>${seg('mpMode',[['pve','Co-op'],['pvp','Versus']])}${seg('mpTv',[[0,'I play here'],[1,'TV screen']])}<div class="st" id="mpModeTxt"></div><div class="mpclk"><span>Turn limit</span>${seg('mpClock',[[30,'30s'],[60,'60s'],[0,'Off']])}</div><button class="b go" id="mpCreate">Create room</button></div>`);
+  let tv=0;const paint=()=>{for(const[id,v]of[['mpMode',MP.mode],['mpTv',tv],['mpClock',MP.clock]])$(id).querySelectorAll('.b').forEach(b=>b.classList.toggle('on',b.dataset.v==v));$('mpModeTxt').textContent=(MP.mode==='pve'?'Share the three heroes against each wave.':'One side plays the heroes, the other plays the enemies.')+(tv?' This screen only shows the game. Everyone plays on their own phone.':' You play too, on this device.')};
+  for(const[id,f]of[['mpMode',v=>MP.mode=v],['mpTv',v=>tv=+v],['mpClock',v=>MP.clock=+v]])$(id).querySelectorAll('.b').forEach(b=>b.onclick=()=>{f(b.dataset.v);paint()});paint();
   $('mpBack').onclick=()=>{$('mpOv').classList.remove('show');$('startOv').classList.add('show')};
   const name=()=>{const n=$('mpNameIn').value.trim()||'Player';store.set('mpName',n);return n};
-  $('mpCreate').onclick=()=>mpCreate(name());$('mpJoin').onclick=()=>mpJoin(name(),$('mpCodeIn').value.trim().toUpperCase())}
-function mpFail(e){mpLeave();mpHome(typeof e==='string'?e:mpErr(e))}
-function mpOpen(code,host){const db=mpDb();if(!db){mpHome('Firebase did not load. Check your connection and refresh.');return null}
-  Object.assign(MP,{code,host,on:true,started:false,me:'p'+Math.random().toString(36).slice(2,9),players:{},assign:{},fx:[],lastKey:'',hostGone:0,sent:null,online:true,seated:false,custom:false});MP.ref=db.ref('battleRooms/'+code);return db}
-/* runs on every connect, so a phone that drops off for a moment takes its seat again */
-function mpSeat(db,name,side){const meta=()=>({mode:MP.mode,host:MP.me,started:MP.started,ts:Date.now()}),me={name,side,host:MP.host,ts:Date.now()},mine=MP.ref.child('players/'+MP.me);
-  MP.seat=()=>{if(!MP.on)return;(MP.host?MP.ref:mine).onDisconnect().remove();const p=MP.players[MP.me];if(p)me.side=p.side;return MP.host?MP.ref.update(meta()).then(()=>mine.set(me)):mine.set(me)};
-  MP.conn=db.ref('.info/connected');let first=true;MP.conn.on('value',s=>{MP.online=!!s.val();if(!MP.online||!MP.on)return;const p=MP.seat();if(first){first=false;p.then(()=>{mpWatch();mpRoom()}).catch(mpFail)}else p.catch(()=>{});mpHud()})}
-function mpCreate(name){const code=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join(''),db=mpOpen(code,true);if(db){mpLobby('<h2>Making your room</h2>');mpSeat(db,name,'heroes');mpSlow()}}
-function mpJoin(name,code){if(code.length!==5)return mpHome('Enter the 5-letter room code.');const db=mpOpen(code,false);if(!db)return;mpLobby('<h2>Joining '+esc(code)+'</h2>');mpSlow();
-  MP.ref.once('value').then(s=>{const room=s.val();if(!MP.on||MP.code!==code)return;if(!room||!room.host)return mpFail('No room with code '+esc(code)+'.');MP.mode=room.mode||'pve';mpSeat(db,name,MP.mode==='pvp'?'enemies':'heroes')}).catch(mpFail)}
-/* say so when nothing answers, instead of a screen that never changes */
-function mpSlow(){const c=MP.code;setTimeout(()=>{if(MP.on&&MP.code===c&&!MP.seated)mpFail('Firebase is not answering. Check your connection and try again.')},12000)}
-function mpWatch(){const on=(k,f)=>MP.ref.child(k).on('value',s=>f(s.val()),e=>mpFail(e));
-  on('players',v=>{MP.players=v||{};if(MP.players[MP.me])MP.seated=true;if(MP.host){mpAutoAssign();mpPublishAssign();mpOrphan()}else if(!MP.players[MP.me]&&!MP.hostGone)MP.seat();mpRoom();mpHud()});
-  if(MP.host)MP.ref.child('intents').on('child_added',s=>{const it=s.val();s.ref.remove();mpApplyIntent(it)});
-  else{on('assign',v=>{MP.assign=v||{};mpRoom();mpHud()});on('started',v=>{if(v&&!MP.started){MP.started=true;for(const o of['mpOv','startOv'])$(o).classList.remove('show');started=true;setPause(false)}});on('snap',v=>{if(v)mpApplySnap(JSON.parse(v))});
-    on('host',v=>{if(v){MP.hostGone=0;return}if(MP.hostGone)return;const c=MP.hostGone=Date.now();mpHud();setTimeout(()=>{if(MP.on&&MP.hostGone===c){menu();$('startOv').classList.remove('show');mpHome('The host left, so the room closed.')}},8000)})}}
-function mpPublishAssign(){if(MP.host&&MP.ref)MP.ref.child('assign').set(MP.assign).catch(()=>{})}
-/* an enemy whose player left mid-turn is finished by the computer */
-function mpOrphan(){if(!G||!MP.started||G.state!=='fight'||G.phase!=='aim'||isHero(G.active)||mpOwner(G.active))return;const e=G.active;e.plan=planShot(e);G.queue=[e];setPhase('foeAim',.85)}
-function mpHud(){if(G&&MP.started){renderBuild.k='';renderBuild();renderEnemies()}}
-function mpRoom(){if(!MP.on||MP.started||!MP.players[MP.me])return;
-  const ps=mpPlayers(),pvp=MP.mode==='pvp',uName=k=>k[0]==='h'?'Hero '+(+k[1]+1):'Enemy '+'ABCDEFGH'[k[1]],me=MP.players[MP.me],empty=pvp&&['heroes','enemies'].find(s=>!ps.some(p=>p.side===s)),wait=ps.length<2?'Waiting for someone to join.':empty?`Nobody is playing the ${empty} yet.`:'';
+  if(re&&!code)$('mpRe').onclick=()=>mpEnter({...re});
+  $('mpCreate').onclick=()=>mpCreate(name(),!!tv);$('mpJoin').onclick=()=>mpJoin(name(),$('mpCodeIn').value)}
+function mpFail(e){mpLeave(true);mpHome(typeof e==='string'?e:mpErr(e))}
+const mpRand=(n,A)=>Array.from({length:n},()=>A[Math.floor(Math.random()*A.length)]).join('');
+function mpCreate(name,tv){const last=store.get('mpLast'),db=mpDb();if(!db)return mpHome('Firebase did not load. Check your connection and refresh.');
+  if(last&&last.made)db.ref('battleRooms/'+last.code).once('value').then(s=>{const r=s.val();if(r&&!r.conns)s.ref.remove()}).catch(()=>{});
+  const code=mpRand(5,'ABCDEFGHJKMNPQRSTUVWXYZ23456789'),me='p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789');mpLobby('<h2>Making your room</h2>');
+  db.ref('battleRooms/'+code).set({v:2,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
+function mpJoin(name,code){code=String(code).trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return mpHome('Enter the 5-letter room code.');const last=store.get('mpLast');
+  mpEnter(last&&last.code===code&&!last.tv?{...last,name}:{code,me:'p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789'),name,tv:false})}
+/* the one way in, for a new guest, the host, a refresh and a rejoin */
+function mpEnter(S){const db=mpDb();if(!db)return mpHome('Firebase did not load. Check your connection and refresh.');$('startOv').classList.remove('show');mpLobby('<h2>Joining '+esc(S.code)+'</h2>');
+  Object.assign(MP,{on:true,host:false,tv:!!S.tv,code:S.code,me:S.me,players:{},conns:{},assign:{},own:{},lead:null,epoch:0,seq:0,started:false,seated:false,custom:false,online:true,key:null,hold:null,q:[],cur:null,off:null,jit:0,fx:[],fxOld:[],fxSeen:-1,beatAt:{},awayAt:{},lostAt:0,heard:mpNow(),sent:null,pick:null,by:null,screen:'',aim:null,view:null,keySig:'',left:null,wait:null,fresh:true});
+  MP.ref=db.ref('battleRooms/'+S.code);const code=S.code,ok=()=>MP.on&&MP.code===code;
+  setTimeout(()=>{if(ok()&&!MP.seated)mpFail('Firebase is not answering. Check your connection and try again.')},15000);
+  MP.ref.once('value').then(s=>{const r=s.val();if(!ok())return;if(!r||!r.lead||!r.conns&&Date.now()-r.ts>36e5*6){if(r)s.ref.remove();mpSess.set(null);return mpFail('No room with code '+esc(code)+'.')}
+    if(r.v!==2)return mpFail('That room runs another version of the game. Refresh both devices.');
+    const mine=(r.players||{})[S.me];if(!mine&&!S.tv&&Object.values(r.players||{}).filter(p=>!p.tv).length>=8)return mpFail('That room is full.');
+    MP.mode=r.mode||'pve';MP.clock=r.clock==null?60:r.clock;mpSess.set({code,me:S.me,name:S.name,tv:!!S.tv,made:!!S.made});
+    const n=t=>Object.values(r.players||{}).filter(p=>p.side===t&&!p.tv).length;
+    MP.seat={name:S.name,tv:!!S.tv,side:mine&&mine.side||(MP.mode==='pvp'&&n('heroes')>n('enemies')?'enemies':'heroes'),ts:mine&&mine.ts||Date.now()};
+    mpSit(db)}).catch(mpFail)}
+/* runs on every connect, so a phone that drops off takes its own seat again */
+function mpSit(db){const conn=db.ref('.info/connected');let first=true;MP.refs.push(conn);
+  conn.on('value',s=>{MP.online=!!s.val();mpHud();if(!MP.online||!MP.on)return;const c=MP.ref.child('conns/'+MP.me).push();c.onDisconnect().remove();const p=MP.players[MP.me];if(p)MP.seat.side=p.side;
+    const w=Promise.all([c.set(true),MP.ref.child('players/'+MP.me).set(MP.seat),MP.ref.child('beats/'+MP.me).set(Date.now()%1e7)]);if(first){first=false;w.then(()=>{if(MP.on)mpWatch()}).catch(mpFail)}else w.catch(()=>{})})}
+function mpWatch(){const on=(k,f,ev='value')=>{const r=MP.ref.child(k);MP.refs.push(r);r.on(ev,s=>{if(MP.on)f(s.val(),s)},e=>mpFail(e))},code=MP.code;
+  on('conns',v=>{MP.conns=v||{};mpRoom()});
+  on('beats',v=>{const t=mpNow();for(const k in v||{})if(MP.beats&&MP.beats[k]===v[k])continue;else MP.beatAt[k]=t;MP.beats=v||{}});
+  on('players',v=>{if(!v){/* the room is gone */mpSess.set(null);menu();$('startOv').classList.remove('show');return mpHome('The room was closed.')}MP.players=v;MP.seated=true;if(!v[MP.me]&&MP.online)MP.ref.child('players/'+MP.me).set(MP.seat);if(MP.host)mpDeal();mpRoom();mpHud()});
+  on('assign',v=>{if(!MP.host||MP.fresh)MP.assign=v||{};mpRoom();mpHud()});
+  on('key',v=>{if(MP.host)return;if(!v)return;const k=JSON.parse(v);if(k.e<MP.epoch)return;MP.key=k;MP.started=true;const h=MP.hold;MP.hold=null;if(h&&h.b===k.id)mpTake(h)});
+  on('snap',v=>{if(MP.host||!v)return;const p=JSON.parse(v);if(p.e<MP.epoch)return;MP.heard=mpNow();if(!MP.key||MP.key.id!==p.b){MP.hold=p;return}mpTake(p)});
+  on('aim',v=>{MP.aim=v&&v.by!==MP.me?v:null});on('ui',v=>{MP.ui=v;mpMirror()});
+  on('lead',v=>mpLead(v));
+  on('intents',(it,s)=>{if(!MP.host)return;s.ref.remove().catch(()=>{});try{mpIntent(it)}catch(e){console.error(e)}},'child_added')}
+/* the leader runs the game. Epochs go up with each change, so nothing from an old leader is ever used */
+function mpLead(v){if(!v)return;const was=MP.host;
+  /* a host that comes back after a refresh starts a new epoch, because its clock and count start again */
+  if(v.id===MP.me&&MP.fresh){MP.fresh=false;MP.ref.child('lead').transaction(q=>q&&q.id!==MP.me?undefined:{id:MP.me,e:(q?q.e:v.e)+1}).catch(()=>{});return}
+  MP.lead=v;if(v.e!==MP.epoch){MP.epoch=v.e;MP.off=null;MP.q=[]}MP.lostAt=0;
+  if(v.id===MP.me){if(!was)mpBecomeHost()}else if(was){/* someone took over while this device was away */MP.host=false;MP.key=MP.hold=null;MP.pick=null;MP.screen='';MP.fxSeen=-1;setPause(false);
+    MP.ref.child('key').once('value').then(s=>{const k=s.val()&&JSON.parse(s.val());if(k&&!MP.host&&k.e>=MP.epoch){MP.key=k;mpTake({b:k.id,e:k.e,n:k.n,at:k.at,fx:[]},true)}})}
+  MP.fresh=false;mpRoom();mpHud()}
+function mpBecomeHost(){MP.host=true;MP.keySig='';MP.q=[];MP.own={};MP.awayAt={};mpTicker();
+  /* carry on from the start of the current turn, which every device already has */
+  const go=k=>{if(!MP.host)return;if(k&&k.s&&(k.s.g||k.s.pick)){MP.started=true;if(k.s.pick){MP.pick=k.s.pick}else mpResume(k.s)}mpDeal();mpRoom();mpScreen(true);mpHud()};
+  if(MP.key)go(MP.key);else MP.ref.child('key').once('value').then(s=>go(s.val()&&JSON.parse(s.val()))).catch(()=>go(null))}
+/* the host is gone: the longest-seated player still here takes over, the next one steps in if that fails */
+function mpWatchHost(){const id=mpHostId();if(!MP.lead||MP.host||!MP.online||!MP.seated)return;if(id&&mpLive(id)){MP.lostAt=0;return}
+  const t=mpNow();if(!MP.lostAt){MP.lostAt=t;return}const L=mpPlayers().filter(p=>p.id!==id&&mpLive(p.id)).sort((a,b)=>(a.tv?1:0)-(b.tv?1:0)),i=L.findIndex(p=>p.id===MP.me);if(i<0)return;
+  MP.next=L[0].id;const wait=(id?MP_TAKE:0)+i*3000;if(t-MP.lostAt<wait||MP.taking)return;MP.taking=true;const e=MP.lead.e;
+  MP.ref.child('lead').transaction(v=>v&&v.e!==e?undefined:{id:MP.me,e:e+1}).catch(()=>{}).then(()=>{MP.taking=false})}
+/* once a quarter second on every device; the timer in a worker keeps a hidden host running */
+let mpWork=null,mpT0=0,mpBeatT=0;
+function mpTicker(){if(mpWork)return;try{mpWork=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'])));mpWork.onmessage=()=>{if(document.hidden&&MP.on)mpFrame()}}catch(e){}}
+let mpFrameT=0;function mpFrame(){const t=mpNow(),raw=Math.min(.05,(t-mpFrameT)/1000);mpFrameT=t;stepFrame(raw)}
+function mpPulse(){const t=mpNow();if(!MP.on||t-mpT0<250)return;mpT0=t;
+  if(MP.online&&MP.seated&&t-mpBeatT>MP_BEAT){mpBeatT=t;MP.ref.child('beats/'+MP.me).set(Date.now()%1e7).catch(()=>{})}
+  if(MP.host)mpHostPulse();else mpWatchHost();mpBuzz();if(MP.on)mpSign()}
+function mpHostPulse(){const t=mpNow();if(!MP.online)return;
+  for(const p of mpPlayers()){if(mpLive(p.id))delete MP.awayAt[p.id];else{MP.awayAt[p.id]=MP.awayAt[p.id]||t;if(t-MP.awayAt[p.id]>MP_DROP)MP.ref.child('players/'+p.id).remove()}}
+  if(!MP.started)return;const any=mpSeats().some(p=>mpLive(p.id));
+  /* who picks: the shop goes round the heroes' players, one pick each */
+  const st=mpStep();if(st!==MP.stepK){MP.stepK=st;MP.stepT=t;MP.skipN=0}
+  const lim=MP.clock*1000,fight=G&&!MP.pick&&G.state==='fight',shop=MP.pick||G&&MP_SHOP.has(G.state);if(paused)MP.stepT=t;
+  if(shop){if(MP.clock&&any&&t-MP.stepT>lim*1.5){MP.stepT=t;MP.skipN++}const by=mpChooser();if(by!==MP.by){MP.by=by;mpScreen(true)}}
+  MP.left=MP.wait=null;
+  if(fight&&G.phase==='aim'&&G.active&&!paused){const o=mpOwner(G.active),k=mpTurnKey();if(MP.aimK!==k){MP.aimK=k;MP.aimT=t}
+    if(!o){if(any&&t-MP.aimT>900)mpAuto()}
+    else if(!mpLive(o)){MP.aimT=t;MP.wait=Math.ceil((MP_GRACE-(t-(MP.awayAt[o]||t)))/1000)}
+    else if(MP.clock){const l=Math.ceil((lim-(t-MP.aimT))/1000);MP.left=l;if(l<=0)mpAuto()}}
+  else if(shop&&MP.clock)MP.left=Math.ceil((lim*1.5-(t-MP.stepT))/1000)}
+function mpAuto(){const a=planShot(G.active);mpFire(G.active,a.ang,a.p,a.arm)}
+const mpStep=()=>MP.pick?'p'+MP.pick.picked.length+MP.pick.id:G?[MP.epoch,G.seed,G.wave,G.state,G.pickNo,G.rerolls,!!G.relicPick].join():'';
+function mpChooser(){const T=mpSide('heroes').filter(p=>mpLive(p.id));if(MP.pick){const L=[].concat(MP.assign['h'+MP.pick.picked.length]||[]).filter(mpLive);if(L.length)return L[(MP.skipN||0)%L.length]}
+  if(!T.length)return MP.me;const n=MP.pick?MP.pick.picked.length:G.wave*3+(G.state==='next'?2:G.pickNo||0);return T[(n+(MP.skipN||0))%T.length].id}
+const mpCan=()=>!MP.on||MP.by===MP.me||MP.host&&MP.tv;
+/* ---- the room before the start */
+function mpRoom(){if(!MP.on||MP.started||!MP.seated||!MP.players[MP.me]||!MP.lead)return;
+  const ps=mpPlayers(),seats=mpSeats(),pvp=MP.mode==='pvp',uName=k=>k[0]==='h'?'Hero '+(+k[1]+1):'Enemy '+'ABCDEFGH'[k[1]],me=MP.players[MP.me],empty=pvp&&['heroes','enemies'].find(s=>!seats.some(p=>p.side===s)),tvRoom=ps.some(p=>p.tv),wait=seats.length<(tvRoom&&!pvp?1:2)?'Waiting for players to join':empty?`Nobody plays the ${empty} yet`:'',units=id=>Object.keys(MP.assign).sort().filter(k=>[].concat(MP.assign[k]).includes(id)),can=MP.host||tvRoom,url=mpUrl();
   mpLobby(`<div class="hd"><h2>${pvp?'Versus':'Co-op'} room</h2><button class="b" id="mpLeave">Leave</button></div>
-  <div><p style="text-align:center">Friends join with this code</p><div class="code">${esc(MP.code)}</div></div>
-  ${pvp?`<div class="setrow"><span>Your side</span><div class="seg"><button class="b ${me.side==='heroes'?'on':''}" data-side="heroes">Heroes</button><button class="b ${me.side==='enemies'?'on':''}" data-side="enemies">Enemies</button></div></div>`:''}
-  ${ps.map(p=>`<div class="mpp ${p.id===MP.me?'me':''}"><span><b>${esc(p.name)}</b> <span class="st">${[p.id===MP.me?'you':'',p.host?'host':'',pvp?'plays '+p.side:''].filter(Boolean).join(', ')}</span></span><div class="units">${Object.keys(MP.assign).sort().filter(k=>MP.assign[k]===p.id).map(k=>`<button class="unit ${k[0]==='e'?'foe':''}" data-unit="${k}" ${MP.host?'':'disabled'}>${uName(k)}</button>`).join('')}</div></div>`).join('')}
-  ${MP.host?`${ps.length>1?'<p>Tap an orb to hand it to the next player on that side.</p>':''}<button class="b go" id="mpStart" ${wait?'disabled':''}>${wait||'Pick heroes and start'}</button><p>Keep this screen open: your device runs the game, and you choose the heroes and the loot.</p>`:'<p>Waiting for the host to start.</p>'}`);
-  $('mpSheet').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>MP.ref.child('players/'+MP.me+'/side').set(b.dataset.side));
-  $('mpLeave').onclick=()=>{mpLeave();mpHome()};if(!MP.host)return;
-  $('mpSheet').querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{const k=b.dataset.unit,T=mpPlayers().filter(p=>!pvp||p.side===(k[0]==='h'?'heroes':'enemies'));if(T.length<2)return;MP.assign[k]=T[(T.findIndex(p=>p.id===MP.assign[k])+1)%T.length].id;MP.custom=true;mpPublishAssign();mpRoom()});
-  $('mpStart').onclick=()=>{$('mpOv').classList.remove('show');heroSelect(c=>{MP.started=true;MP.ref.child('started').set(true);newRun(false,c);mpBroadcast()})}}
-function mpLeave(){if(MP.conn)MP.conn.off();if(MP.ref){const r=MP.ref,mine=r.child('players/'+MP.me);for(const k of['players','assign','started','snap','host','intents'])r.child(k).off();const q=MP.host?r:mine;q.onDisconnect().cancel();q.remove().catch(()=>{})}
-  Object.assign(MP,{on:false,host:false,started:false,ref:null,conn:null,players:{},assign:{},fx:[],hostGone:0});$('mpOv').classList.remove('show')}
+  <div class="mpjoin">${MP.tv||MP.host?mpQr(url):''}<div><p>${MP.tv?'Scan with your phone, or open the game, tap Multiplayer and enter':'Friends join with this code'}</p><div class="code">${esc(MP.code)}</div></div></div>
+  ${pvp&&!me.tv?`<div class="setrow"><span>Your side</span><div class="seg"><button class="b ${me.side==='heroes'?'on':''}" data-side="heroes">Heroes</button><button class="b ${me.side==='enemies'?'on':''}" data-side="enemies">Enemies</button></div></div>`:''}
+  <div class="mplist">${seats.map(p=>`<div class="mpp ${p.id===MP.me?'me':''}"><span><b>${esc(p.name)}</b> <span class="st">${[p.id===MP.me?'you':'',MP.lead.id===p.id?'host':'',pvp?'plays '+p.side:'',mpLive(p.id)?'':'offline'].filter(Boolean).join(', ')}</span></span><div class="units">${units(p.id).map(k=>`<button class="unit ${k[0]==='e'?'foe':''}" data-unit="${k}" ${MP.host?'':'disabled'}>${uName(k)}${[].concat(MP.assign[k]).length>1?' (shared)':''}</button>`).join('')}</div></div>`).join('')}</div>
+  ${can?`<button class="b go" id="mpStart" ${wait?'disabled':''}>${wait||'Pick heroes and start'}</button>`:'<p>Waiting for the host to start.</p>'}
+  <p>${MP.host&&!MP.tv&&seats.length>1&&seats.length<(pvp?99:3)?'Tap an orb to hand it to the next player. ':''}${seats.length>3&&!pvp?'Players who share a hero take turns. ':''}If someone drops out, they get their seat back when they return.</p>
+  ${MP.tv?'<button class="b" id="mpFull">Full screen</button>':''}`,'mproom'+(MP.tv?' tv':''));
+  $('mpSheet').querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{MP.seat.side=b.dataset.side;MP.ref.child('players/'+MP.me+'/side').set(b.dataset.side)});
+  if(MP.tv)$('mpFull').onclick=()=>{const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen().catch(()=>{})};
+  $('mpLeave').onclick=()=>{mpLeave();mpHome()};if(can)$('mpStart').onclick=()=>MP.host?mpBegin():mpSend({t:'begin'});if(!MP.host)return;
+  $('mpSheet').querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{const k=b.dataset.unit,T=mpSide(k[0]==='h'?'heroes':'enemies'),cur=[].concat(MP.assign[k]);if(T.length<2||T.length>=(k[0]==='h'?3:7))return;MP.assign[k]=[T[(T.findIndex(p=>p.id===cur[0])+1)%T.length].id];MP.custom=true;MP.ref.child('assign').set(MP.assign);mpRoom()})}
+/* leaving on purpose gives the seat up. A leaving host hands the game to the next player */
+function mpLeave(keep){const r=MP.ref,others=mpPlayers().filter(p=>p.id!==MP.me&&mpLive(p.id));for(const q of MP.refs)q.off();MP.refs=[];
+  if(r){if(!keep)mpSess.set(null);if(MP.seated&&!others.length&&!keep)r.remove().catch(()=>{});else if(MP.seated){r.child('conns/'+MP.me).remove().catch(()=>{});if(!keep)r.child('players/'+MP.me).remove().catch(()=>{});if(MP.host&&!keep)r.child('lead').set({id:'',e:MP.epoch}).catch(()=>{})}}
+  Object.assign(MP,{on:false,host:false,tv:false,started:false,seated:false,ref:null,players:{},conns:{},assign:{},fx:[],q:[],key:null,hold:null,pick:null,by:null,lead:null,aim:null,view:null});$('mpOv').classList.remove('show');$('pickOv').classList.remove('show');document.body.classList.remove('tv')}
 $('mpBtn').onclick=()=>{$('startOv').classList.remove('show');mpHome()};
-/* ---- host to guests. Any field an orb, block or shot carries is sent, so new skills need no work here.
+/* ---- picking heroes: each hero is picked by the player who holds it */
+function mpBegin(){if(!MP.host)return;const pool=[...CHARS.keys()].sort(()=>Math.random()-.5);MP.started=true;MP.pick={id:Math.random().toString(36).slice(2,6),pool,picked:[],offers:pool.splice(0,3)};MP.by=mpChooser();MP.ref.update({started:true,aim:null,ui:null});mpScreen(true);mpBroadcast()}
+function mpPicked(c){const P=MP.pick;if(!P||!P.offers.includes(c))return;P.picked.push(c);sfx('pick');if(P.picked.length<3){P.offers=P.pool.splice(0,3);MP.by=mpChooser();mpScreen(true);return}
+  MP.pick=null;$('pickOv').classList.remove('show');$('mpOv').classList.remove('show');newRun(false,P.picked);mpScreen(true);mpBroadcast()}
+/* ---- host to everyone. A full picture (key) at the start of each turn and shop step, then only what changed since it.
+   Every field an orb, block, shot or the game itself carries is sent, so new skills need no work here.
    Orbs inside other things travel as {$:id}, the arena's stone as {$:-1}. Sent as text because Firebase drops empty lists */
-const isOrb=v=>v&&v.team&&v.skills,MP_SKIP=new Set(['sets','hitCd','hit','tx','ty','ta','av']);
+const isOrb=v=>v&&v.team&&v.skills,MP_SKIP=new Set(['sets','hitCd','hit','px_','boss']);
+/* parts of G that are drawn or rebuilt on each device, or sent in a form of their own */
+const MP_LOCAL=new Set('mode heroes enemies clones props domains shots next fight arena player active actor mover queue chain pairs scheduled dents pops fxs lit litE feed parts texts beams rings banner arm aimU shake stop time0 locked'.split(' '));
 /* these start at 0 on a guest, so a 0 is not worth sending */
 const MP_ZERO=new Set('stun choke rubber bankai kaioken phoenix shieldCd revives clone flash squash hits dart grow burn vx vy'.split(' '));
 function enc(v,d=0){if(typeof v==='number')return isFinite(v)?Math.round(v*100)/100:v>0?1e9:0;if(v==null||typeof v!=='object')return typeof v==='function'?undefined:v;if(v===STONE)return{$:-1};if(isOrb(v)&&d)return{$:v.id};if(v instanceof Set||v instanceof Map||d>5)return undefined;if(Array.isArray(v))return v.map(q=>enc(q,d+1));
-  const o={};for(const k in v){if(MP_SKIP.has(k))continue;const q=enc(v[k],d+1);if(q!==undefined&&(d||q!==false&&q!==null&&!(q===0&&MP_ZERO.has(k))))o[k]=q}return o}
+  const o={};for(const k in v){if(MP_SKIP.has(k))continue;const q=enc(v[k],d+1);if(q!==undefined&&(d||q!==false&&q!==null&&!(q===0&&MP_ZERO.has(k))))o[k]=q}if(!d&&v.boss)o.bossId=v.boss.id;return o}
 function dec(v,by){if(v==null||typeof v!=='object')return v;if('$'in v)return v.$===-1?STONE:by[v.$]||null;if(Array.isArray(v))return v.map(q=>dec(q,by));const o={};for(const k in v)o[k]=dec(v[k],by);return o}
-const MP_G=['wave','points','state','phase','side','turn','turns','arenaId','time','rubberAll','phT','phMax','relics','kills','bossesDown','ice','frozen','slow'];
-function mpSnapshot(){const s={paused};for(const k of MP_G)s[k]=enc(G[k],1);for(const k of['heroes','enemies','clones'])s[k]=G[k].map(e=>enc(e));for(const k of['props','domains','shots'])s[k]=G[k].map(p=>enc(p,1));
-  s.active=G.active?G.active.id:null;s.actor=G.actor?G.actor.id:null;s.foe=G.queue&&G.queue[0]?G.queue[0].id:null;s.fx=MP.fx.splice(0).slice(-50);return s}
-function mpBroadcast(){if(!MP.on||!MP.host||!MP.started||!MP.online||!G||!started)return;
-  const now=performance.now(),k=[G.state,G.phase,mpTurnKey(),paused].join(),gap=paused||G.state!=='fight'?2000:G.phase==='aim'?450:110;if(k===MP.lastKey&&now-MP.lastPub<gap)return;MP.lastKey=k;MP.lastPub=now;
-  MP.ref.child('snap').set(JSON.stringify(mpSnapshot())).catch(()=>{})}
-/* the effects the host sees are replayed for the guests */
+/* what changed: {field:change}, a new value as [value], and dropped fields under '-' */
+const isObj=v=>v&&typeof v==='object';
+function dif(a,b){if(a===b)return;if(!isObj(a)||!isObj(b)||Array.isArray(a)!==Array.isArray(b)||Array.isArray(a)&&a.length!==b.length)return[b];const o={};let n=0;for(const k in b){const q=k in a?dif(a[k],b[k]):[b[k]];if(q!==undefined){o[k]=q;n++}}const g=Object.keys(a).filter(k=>!(k in b));if(g.length){o['-']=g;n++}return n?o:undefined}
+function und(a,d){if(d===undefined)return a;if(Array.isArray(d))return d[0];const c=Array.isArray(a)?a.slice():{...a};for(const k of d['-']||[])delete c[k];for(const k in d)if(k!=='-')c[k]=und(a[k],d[k]);return c}
+function mpState(){const s={paused,own:{},by:MP.by,left:MP.left,wait:MP.wait};if(MP.pick)return{...s,pick:MP.pick};
+  s.g={};for(const k in G)if(!MP_LOCAL.has(k)){const v=enc(G[k],1);if(v!==undefined)s.g[k]=v}
+  for(const k of['heroes','enemies','clones'])s[k]=G[k].map(e=>enc(e));for(const k of['props','domains','shots'])s[k]=G[k].map(p=>enc(p,1));
+  if(G.fight)s.fight={hard:!!G.fight.hard,pay:G.fight.pay,boss:G.fight.boss?G.fight.boss.id:null,arena:G.fight.arena};
+  if(G.state==='next')s.next=G.next.map(f=>({wave:f.wave,hard:!!f.hard,boss:f.boss?f.boss.id:null,arena:f.arena,pay:f.pay,enemies:f.enemies.map(e=>enc(e))}));
+  s.lock=G.locked?G.loot.indexOf(G.locked):-1;for(const e of[...G.heroes,...G.enemies])if(!e.dead){const o=mpOwner(e);if(o)s.own[mpKey(e)]=o}
+  s.active=G.active?G.active.id:null;s.actor=G.actor?G.actor.id:null;s.foe=G.queue&&G.queue[0]?G.queue[0].id:null;return s}
+const mpRest=()=>MP.pick||G.state!=='fight'||G.phase==='aim'||G.phase==='foeAim';
+function mpBroadcast(){if(!MP.on||!MP.host||!MP.started||!MP.online||!MP.lead||!MP.pick&&!G)return;
+  const now=mpNow(),sig=[MP.epoch,MP.pick?'':G.phase+mpTurnKey(),mpStep()].join('|'),rest=mpRest(),key=sig!==MP.keySig&&rest||!MP.key,still=MP.pick||paused||G.state!=='fight',gap=still?1000:G.phase==='aim'?220:100,flash=[MP.by,paused,MP.pick?0:G.phase].join();
+  if(!key&&flash===MP.flash&&now-MP.lastPub<gap)return;MP.flash=flash;MP.lastPub=now;const s=mpJ(mpState()),n=++MP.seq;
+  if(key){MP.keySig=sig;MP.key={id:MP.epoch+'-'+n,e:MP.epoch,n,at:Math.round(now),s};MP.ref.child('key').set(JSON.stringify(MP.key)).catch(()=>{})}
+  const f=MP.fx.splice(0).slice(-50);if(f.length)MP.fxOld.push([n,f]);MP.fxOld=MP.fxOld.filter(([i])=>i>n-3);
+  const p=JSON.stringify({b:MP.key.id,e:MP.epoch,n,at:Math.round(now),d:dif(MP.key.s,s),fx:MP.fxOld});MP.sentBytes=(MP.sentBytes||0)+p.length;MP.ref.child('snap').set(p).catch(()=>{})}
+/* the effects the host sees are replayed for everyone. Each one is sent three times and played once */
 let fxDeep=0;const mpFx=(n,f)=>(...a)=>{if(MP.on&&MP.host&&!simming&&!fxDeep)MP.fx.push([n,...a.map(v=>enc(v,1))]);fxDeep++;try{return f(...a)}finally{fxDeep--}};
 floatText=mpFx('floatText',floatText);burst=mpFx('burst',burst);boom=mpFx('boom',boom);beam=mpFx('beam',beam);aurafx=mpFx('aurafx',aurafx);fxAt=mpFx('fxAt',fxAt);pop=mpFx('pop',pop);announce=mpFx('announce',announce);shake=mpFx('shake',shake);sfx=mpFx('sfx',sfx);
 const MP_PLAY={floatText,burst,boom,beam,aurafx,fxAt,pop,announce,shake,sfx};
-function mpApplySnap(s){if(!mpGuest())return;MP.heard=performance.now();
-  if(!G)G={mode:MODE,seed:'mp',dents:[],beams:[],rings:[],scheduled:[],parts:[],texts:[],fxs:[],pops:[],feed:[],lit:{},litE:{},pairs:{},chain:null,arm:null,aimU:null,banner:null,heroes:[],enemies:[],clones:[],queue:[],dealt:{},taken:{},shake:0};
-  const old={},by={},wasKey=mpTurnKey()+G.phase,newWave=G.wave!==s.wave;for(const e of[...G.heroes,...G.enemies,...G.clones])old[e.id]=e;
-  for(const k of['heroes','enemies','clones'])G[k]=s[k].map(o=>{const p=newWave?null:old[o.id],e=p||newEntity({});const x=e.x,y=e.y,a=e.angle,seen=!!p,ta=e.ta;for(const q in e)delete e[q];Object.assign(e,newEntity({x:0,y:0,vx:0,vy:0,r:30,angle:0,maxhp:1,hp:0,fireT:0}),o);
-    e.tx=e.x;e.ty=e.y;e.ta=e.angle;if(seen&&Math.hypot(x-e.x,y-e.y)<150){e.x=x;e.y=y;e.angle=a;const dt=Math.max(.05,(s.time||0)-(MP.lastT||0));e.av=ta==null||(s.time||0)<=(MP.lastT||0)?0:clamp(angDiff(ta,e.ta)/dt,-9,9)}else e.av=0;by[e.id]=e;return e});
-  for(const e of Object.values(by))for(const k in e)if(e[k]&&typeof e[k]==='object')e[k]=dec(e[k],by);
-  for(const k of MP_G)G[k]=dec(s[k],by);for(const k of['props','domains','shots'])G[k]=s[k].map(p=>dec(p,by)).filter(p=>p.owner||p.src);
-  MP.lastT=s.time||0;MP.hostPaused=s.paused;G.arena=ARENAS[G.arenaId]||ARENAS.open;G.active=by[s.active]||G.heroes[0];G.actor=by[s.actor]||null;G.queue=[by[s.foe]].filter(Boolean);G.player=G.heroes[0];
-  if(mpTurnKey()+G.phase!==wasKey){G.arm=null;G.aimU=null;renderBuild.k=newWave?'':renderBuild.k}
-  if(!document.hidden)for(const[n,...a]of s.fx||[]){const v=a.map(q=>dec(q,by));if(MP_PLAY[n]&&!v.some((q,i)=>q===null&&a[i]))MP_PLAY[n](...v)}
-  updateTop();renderBuild();renderEnemies();mpGuestScreen()}
-/* what a guest sees while the host is choosing, and at the end */
-function mpGuestScreen(){const st=G.state,k=st==='fight'?'':st+G.wave;if(k===MP.screen)return;MP.screen=k;$('overOv').classList.remove('show');$('mpOv').classList.remove('show');if(!k)return;if($('infoOv').classList.contains('show'))closeInfo();
-  const h=esc((MP.players[mpHostId()]||{}).name||'The host');mpLobby(`<h2>${st==='over'?'Run over at wave '+G.wave:'Wave '+G.wave+' cleared'}</h2><p>${st==='over'?h+' can start a new run. You will join it from here.':h+' is choosing loot and the next fight.'}</p>${st==='over'?'':`<div class="team">${G.heroes.map(q=>`<div style="--hc:${heroCol(q)}"><span class="hbadge">${q.hero+1}</span><img src="${ICONS.chars[q.char]}" alt=""><span>${esc(mpWho(q))}</span></div>`).join('')}</div>`}<button class="b" id="mpQuit">Leave</button>`);$('mpQuit').onclick=menu}
-/* guests draw between updates: orbs glide on and weapons keep turning */
-function mpGuestStep(dt){G.time+=dt;G.phT+=dt;stepFx(dt);const k=1-Math.exp(-dt*15);
-  for(const e of[...G.heroes,...G.enemies,...G.clones]){if(e.tx==null)continue;if(G.phase==='roll'){e.tx=clamp(e.tx+(e.vx||0)*dt,e.r,W-e.r);e.ty=clamp(e.ty+(e.vy||0)*dt,e.r,H-e.r)}e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k;e.ta+=e.av*dt;e.angle+=angDiff(e.angle,e.ta)*k}
-  for(const s of G.shots){s.x+=(s.vx||0)*dt;s.y+=(s.vy||0)*dt}
+/* ---- guests. Updates wait in a short queue and play back on the host's clock, so uneven delivery does not show */
+function mpTake(p,now){const t=mpNow(),o=t-p.at;MP.off=MP.off==null?o:Math.min(o,MP.off+2);MP.jit=Math.max(o-MP.off,MP.jit*.96);if(MP.key&&p.b===MP.key.id&&!p.s)p.s=und(MP.key.s,p.d);if(!p.s||MP.cur&&p.e===MP.cur.e&&p.n<=MP.cur.n)return;
+  MP.q.push(p);if(now||!MP.cur||document.hidden||MP.q.length>12){const l=MP.q.pop();MP.q=[];mpApply(l,!document.hidden&&MP.cur?0:1)}}
+function mpBuild(s){if(!G)G={mode:MODE,dents:[],beams:[],rings:[],scheduled:[],parts:[],texts:[],fxs:[],pops:[],feed:[],lit:{},litE:{},pairs:{},chain:null,arm:null,aimU:null,banner:null,heroes:[],enemies:[],clones:[],queue:[],shake:0};
+  const old={},by={},same=G.wave===s.g.wave&&G.seed===s.g.seed;if(!same){G.lit={};G.litE={}}if(same)for(const e of[...G.heroes,...G.enemies,...G.clones])old[e.id]=e;
+  const orb=(o,p)=>{const e=p||{};for(const q in e)delete e[q];Object.assign(e,newEntity({x:0,y:0,vx:0,vy:0,r:30,angle:0,maxhp:1,hp:0,fireT:0}),o);if(o.bossId)e.boss=BOSSES.find(b=>b.id===o.bossId)||null;return e},links=e=>{for(const k in e)if(k!=='boss'&&isObj(e[k]))e[k]=dec(e[k],by)};
+  for(const k of['heroes','enemies','clones'])G[k]=s[k].map(o=>by[o.id]=orb(o,old[o.id]));Object.values(by).forEach(links);
+  for(const k in G)if(!MP_LOCAL.has(k)&&!(k in s.g))delete G[k];for(const k in s.g)G[k]=dec(s.g[k],by);
+  for(const k of['props','domains','shots'])G[k]=s[k].map(p=>dec(p,by)).filter(p=>p.owner||p.src);
+  const boss=id=>BOSSES.find(b=>b.id===id)||null;G.fight={...s.fight,boss:s.fight&&boss(s.fight.boss),enemies:G.enemies};
+  G.next=(s.next||[]).map(f=>({...f,boss:boss(f.boss),enemies:f.enemies.map(o=>{const e=orb(o);links(e);return e})}));
+  G.locked=s.lock>=0?G.loot[s.lock]:null;G.arena=ARENAS[G.arenaId]||ARENAS.open;G.active=by[s.active]||G.heroes[0];G.actor=by[s.actor]||null;G.queue=[by[s.foe]].filter(Boolean);G.player=G.heroes[0];started=true;return by}
+function mpApply(p,quiet){if(!mpGuest())return;const s=p.s,c=MP.cur,wasKey=mpTurnKey()+(G?G.phase:'');MP.own=s.own||{};MP.by=s.by;MP.left=s.left;MP.wait=s.wait;MP.hostPaused=s.paused;MP.pick=s.pick||null;MP.started=true;
+  if(s.pick){MP.cur={e:p.e,n:p.n,at:p.at,pos:{}};mpScreen();return}
+  const by=mpBuild(s),pos={};for(const id in by){const e=by[id],b=c&&c.pos[id],dt=c?(p.at-c.at)/1000:0;pos[id]={x:e.x,y:e.y,a:e.angle,av:b&&dt>.02&&dt<1?clamp(angDiff(b.a,e.angle)/dt,-12,12):b?b.av:0}}
+  MP.cur={e:p.e,n:p.n,at:p.at,time:G.time,phT:G.phT,pos,rate:c&&p.at>c.at?clamp((G.time-c.time)/((p.at-c.at)/1000),0,3):1};
+  if(mpTurnKey()+G.phase!==wasKey){G.arm=null;G.aimU=null;MP.view=null;renderBuild.k=''}
+  for(const[n,L]of p.fx||[]){if(n<=MP.fxSeen)continue;MP.fxSeen=n;if(quiet)continue;for(const[f,...a]of L){const v=a.map(q=>dec(q,by));if(f==='sfx'&&!MP.tv&&mpPlayers().some(p=>p.tv))continue;if(MP_PLAY[f]&&!v.some((q,i)=>q===null&&a[i]))MP_PLAY[f](...v)}}
+  updateTop();renderBuild();renderEnemies();mpScreen()}
+/* between two updates orbs move in a straight line from one to the next. With none waiting they roll on for a moment */
+function mpGuestStep(dt){const rc=mpNow()-(MP.off||0)-clamp(110+MP.jit*1.2,120,450);while(MP.q.length&&MP.q[0].at<=rc)mpApply(MP.q.shift());if(!G||!started||MP.pick)return;stepFx(dt);
+  const A=MP.cur,B=MP.q[0]&&MP.q[0].s.g?MP.q[0]:null,el=clamp((rc-A.at)/1000,0,1.5);if(!A.pos)return;if(B&&!B.pos){B.pos={};for(const k of['heroes','enemies','clones'])for(const o of B.s[k])B.pos[o.id]=o}
+  const f=B?clamp((rc-A.at)/Math.max(1,B.at-A.at),0,1):0;G.time=B?A.time+(B.s.g.time-A.time)*f:A.time+el*A.rate;G.phT=A.phT+(G.time-A.time);
+  for(const e of[...G.heroes,...G.enemies,...G.clones]){const a=A.pos[e.id],b=B&&B.pos[e.id];if(!a)continue;
+    if(b&&Math.hypot(b.x-a.x,b.y-a.y)<240){e.x=a.x+(b.x-a.x)*f;e.y=a.y+(b.y-a.y)*f}else if(!B&&G.phase==='roll'){const t=Math.min(.2,el)*A.rate;e.x=clamp(a.x+(e.vx||0)*t,e.r,W-e.r);e.y=clamp(a.y+(e.vy||0)*t,e.r,H-e.r)}
+    e.angle=b?a.a+angDiff(a.a,b.angle||0)*f:a.a+a.av*el}
+  for(const s of G.shots){if(s.x0==null){s.x0=s.x;s.y0=s.y}s.x=s.x0+(s.vx||0)*Math.min(.2,el);s.y=s.y0+(s.vy||0)*Math.min(.2,el)}
   hud-=dt;if(hud<=0){hud=.2;renderBuild();renderEnemies()}}
-/* guest to host */
-function mpSendShoot(h,ang,p){MP.sent={k:mpTurnKey(),t:performance.now()};MP.ref.child('intents').push({by:MP.me,unit:mpKey(h),k:mpTurnKey(),ang,p,arm:G.arm||null}).catch(e=>info('<h3>Multiplayer</h3><p>'+mpErr(e)+'</p>'));G.arm=null;G.aimU=null;renderBuild()}
-function mpApplyIntent(it){if(!it||!G||!MP.started||G.state!=='fight'||G.phase!=='aim'||!G.active||mpOwner(G.active)!==it.by||mpKey(G.active)!==it.unit||it.k!==mpTurnKey()||!isFinite(it.ang)||!isFinite(it.p))return;mpFire(G.active,it.ang,it.p,it.arm)}
+/* turn a received picture back into a running game */
+function mpResume(s){G=null;mpBuild(s);uid=Math.max(uid,...[...G.heroes,...G.enemies,...G.clones,...G.next.flatMap(f=>f.enemies)].map(e=>e.id+1));seedR(G.seed+'/resume'+G.wave+'-'+(G.turns||0));
+  Object.assign(G,{scheduled:[],pairs:{},chain:null,mover:null,phaseDone:0,time0:G.time,arm:null,aimU:null,stop:0});for(const e of[...G.heroes,...G.enemies,...G.clones]){calcSets(e);e.hitCd={}}
+  if(G.locked===undefined)G.locked=null;acc=0;setPause(false);renderBuild.k='';updateTop();renderBuild();renderEnemies()}
+/* ---- one screen for everyone: the same shop and fight choice, open to the player whose pick it is */
+function mpScreen(force){if(!MP.on||!MP.started)return;const over=G&&!MP.pick&&G.state==='over',k=MP.pick?'pick'+mpStep()+MP.by:!G?'':G.state==='fight'?'fight':[mpStep(),MP.by,G.points,G.loot.indexOf(G.locked)].join();if(k===MP.screen&&!force)return;const step=mpStep();MP.screen=k;
+  $('startOv').classList.remove('show');$('mpOv').classList.remove('show');document.body.classList.toggle('tv',MP.tv);if(!over)$('overOv').classList.remove('show');
+  if(MP.pick){$('lootOv').classList.remove('show');const P=MP.pick;heroSheet(P.picked,P.offers,c=>MP.host?mpPicked(c):mpSend({t:'hero',k:step,c}),()=>menu());mpDress();return}
+  $('pickOv').classList.remove('show');if(!G)return;if(!MP_SHOP.has(G.state))$('lootOv').classList.remove('show');if(over){if(!MP.host||force)showOver();return}
+  if(!MP_SHOP.has(G.state))return;if(MP.uiStep!==step){MP.uiStep=step;L={sel:0,rep:null,tab:'loot',hero:null}}if($('infoOv').classList.contains('show')&&!MP.tv)closeInfo();G.state==='loot'?showLoot():showNext();mpMirror()}
+/* the picker's open card shows on every screen */
+function mpMirror(){const u=MP.ui;if(!MP.on||!u||!G||MP.pick||G.state!=='loot'||MP.by===MP.me||u.by!==MP.by||u.k!==mpStep())return;const v=JSON.parse(u.L);if(JSON.stringify(L)===u.L)return;L=v;showLoot()}
+function mpDress(){if(!MP.on)return;const me=MP.by===MP.me,who=me?'Your pick':esc(mpNameOf(MP.by))+' is choosing',h=$(MP.pick?'pickSheet':'lootSheet');h.classList.toggle('ro',!mpCan());
+  if(MP.pick||G.state==='next'||G.relicPick){const t=h.querySelector('h2');if(t)t.innerHTML+=` <span class="mpby">${who}</span>`}else if(!me){const t=$('takeBtn');if(t&&!MP.tv){t.disabled=true;t.textContent=who}else if(t){const s=h.querySelector('.step');if(s)s.innerHTML=`<span class="mpby">${who}</span>`}}
+  if(me&&!MP.pick&&G.state==='loot'){const s=JSON.stringify(L),k=mpStep();if(s+k!==MP.uiSent){MP.uiSent=s+k;MP.ref.child('ui').set({by:MP.me,k,L:s}).catch(()=>{})}}}
+for(const id of['lootSheet','pickSheet'])$(id).addEventListener('click',e=>{if(MP.on&&!mpCan()&&!e.target.closest('#reBtn,#pickCancel,.es')){e.stopPropagation();e.preventDefault()}},true);
+showLoot=(f=>()=>{f();mpDress()})(showLoot);showNext=(f=>()=>{f();mpDress()})(showNext);
+/* a guest's pick goes to the host, who checks it and does it */
+const mpAsk=(f,m)=>(...a)=>{if(!mpGuest())return f(...a);if(mpCan())mpSend({...m(...a),k:mpStep()});return false};
+chooseLoot=mpAsk(chooseLoot,(n,rep)=>({t:'buy',n,rep:rep||null,hero:L.hero||0}));skipPick=mpAsk(skipPick,()=>({t:'skip'}));reroll=mpAsk(reroll,()=>({t:'reroll'}));takeRelic=mpAsk(takeRelic,id=>({t:'relic',id}));lockCard=mpAsk(lockCard,n=>({t:'lock',n}));startFight=mpAsk(startFight,n=>({t:'fight',n}));
+function mpSend(m){if(MP.ref)MP.ref.child('intents').push({by:MP.me,...m}).catch(e=>info('<h3>Multiplayer</h3><p>'+mpErr(e)+'</p>'))}
+function mpSendShoot(h,ang,p){const w={};for(const e of[...G.heroes,...G.enemies,...G.clones])if(!e.dead)w['i'+e.id]=Math.round(e.angle*100)/100;MP.sent={k:mpTurnKey(),t:mpNow()};mpSend({t:'shot',unit:mpKey(h),k:mpTurnKey(),ang,p,arm:G.arm||null,w});G.arm=null;G.aimU=null;sfx('bounce');renderBuild()}
+function mpIntent(it){if(!it||!MP.players[it.by])return;const seat=!MP.players[it.by].tv;
+  if(it.t==='begin'){if(!MP.started&&seat)mpBegin();return}if(it.t==='again'){if(G&&G.state==='over'&&!MP.pick)mpBegin();return}if(!MP.started)return;
+  if(it.t==='shot'){if(!G||MP.pick||paused||G.state!=='fight'||G.phase!=='aim'||!G.active||mpOwner(G.active)!==it.by||mpKey(G.active)!==it.unit||it.k!==mpTurnKey()||!isFinite(it.ang)||!isFinite(it.p))return;
+    /* blades turn while you aim. The shot starts from the blades the player saw, so the delay costs nobody a hit */
+    for(const e of[...G.heroes,...G.enemies,...G.clones]){const a=(it.w||{})['i'+e.id];if(isFinite(a)&&!e.dead)e.angle=a}mpFire(G.active,it.ang,it.p,it.arm);return}
+  if(it.by!==MP.by||it.k!==mpStep())return;if(it.t==='hero')return mpPicked(it.c);if(MP.pick)return;const fresh=()=>{L={sel:0,rep:null,tab:'loot',hero:null}};
+  if(G.state==='next'){if(it.t==='fight'&&G.next[it.n]){startFight(it.n);mpScreen(true)}return}if(G.state!=='loot')return;
+  if(it.t==='relic'){if(G.relicPick&&G.relicPick.includes(it.id))takeRelic(it.id)}else if(G.relicPick)return;
+  else if(it.t==='buy'){if(!G.loot[it.n]||!G.heroes[it.hero])return;L={sel:it.n,rep:null,tab:'loot',hero:it.hero};if(it.rep&&!G.heroes[it.hero].skills[it.rep]||!chooseLoot(it.n,it.rep))return;fresh()}
+  else if(it.t==='skip'){fresh();skipPick()}else if(it.t==='reroll'){if(reroll())fresh()}else if(it.t==='lock'){if(G.loot[it.n])lockCard(it.n)}
+  mpHostPulse();mpScreen(true)}
 /* a player's enemy picks its own skill, the same way the computer does */
 function mpFire(e,ang,p,arm){e.armed=isHero(e)?arm&&SKILL[arm]&&cdReady(e,arm)?arm:null:planShot(e).arm;G.arm=null;G.aimU=null;shootOrb(e,ang,p);mpBroadcast()}
-const mpTurnText=()=>{if(MP.hostGone||performance.now()-MP.heard>6000&&mpGuest())return'Lost the host. Waiting for them';if(mpGuest()&&MP.hostPaused)return'The host paused the game';if(G.phase!=='aim'||!G.active)return'';const n=isHero(G.active)?heroName(G.active):'Enemy '+G.active.letter;return mpOwner(G.active)===MP.me?n+': your shot, drag back':n+': waiting for '+mpWho(G.active)};
+/* ---- everyone sees the aim of whoever is shooting */
+function mpAimShare(){if(!G||MP.pick||!MP.online||!MP.ref||G.state!=='fight')return;const t=mpNow(),mine=G.phase==='aim'&&G.active&&mpOwner(G.active)===MP.me,u=mine?G.aimU:null,s=u?mpTurnKey()+u.a.toFixed(2)+u.p.toFixed(2)+G.arm:'';
+  if(s!==MP.aimS&&(!s||t-(MP.aimAt||0)>90)){if(!s&&!MP.aimS){MP.aimS=s;return}MP.aimS=s;MP.aimAt=t;MP.ref.child('aim').set(s?{by:MP.me,k:mpTurnKey(),a:+u.a.toFixed(3),p:+u.p.toFixed(3)}:null).catch(()=>{})}
+  const v=MP.aim;if(!v||mine||G.phase!=='aim'||v.k!==mpTurnKey()){MP.view=null;return}if(!MP.view)MP.view={a:v.a,p:v.p};MP.view.a+=angDiff(MP.view.a,v.a)*.25;MP.view.p+=(v.p-MP.view.p)*.25}
+const mpSeen=()=>MP.on&&MP.view||null;
+/* ---- words */
+const mpTurnText=()=>{if(!MP.online)return'Connection lost. Reconnecting';if(!MP.host&&MP.lostAt)return'Lost the host. '+(MP.next?(MP.next===MP.me?'You take':mpNameOf(MP.next)+' takes')+' over soon':'Waiting');if(mpGuest()?MP.hostPaused:paused)return'Paused for everyone';if(G.phase!=='aim'||!G.active)return'';
+  const n=isHero(G.active)?heroName(G.active):'Enemy '+G.active.letter,o=mpOwner(G.active),me=o===MP.me,s=MP.left!=null&&MP.left<=15?' '+Math.max(0,MP.left)+'s':'';if(!o)return n+': the computer shoots';if(MP.wait!=null)return mpNameOf(o)+' dropped out. Waiting '+Math.max(0,MP.wait)+'s';if(me&&mpSentNow())return'Shot sent';return me?n+': your shot, drag back'+s:mpNameOf(o)+' to shoot '+n+s};
+function mpHud(){if(G&&MP.started&&!MP.pick){renderBuild.k='';renderBuild();renderEnemies()}}
+function mpSign(){const t='Room '+MP.code;if(MP.started&&$('foeTip').textContent!==t)$('foeTip').textContent=t}
+function mpBuzz(){const k=MP.started?MP.pick||G&&MP_SHOP.has(G.state)?MP.by===MP.me?mpStep():'':G&&G.phase==='aim'&&G.active&&mpOwner(G.active)===MP.me?mpTurnKey():'':'';if(k&&k!==MP.buzz&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}MP.buzz=k;
+  if(MP.started&&navigator.wakeLock&&!document.hidden&&!MP.lock){MP.lock=true;navigator.wakeLock.request('screen').then(l=>l.addEventListener('release',()=>MP.lock=false)).catch(()=>{})}}
+/* on load: a refresh goes straight back in, a scanned code opens the join screen */
+function mpBoot(){const p=new URLSearchParams(location.search),room=(p.get('room')||'').toUpperCase(),s=mpSess.get();if(room){p.delete('room');try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
+  if(s&&s.code&&(!room||room===s.code))mpEnter(s);else if(room){$('startOv').classList.remove('show');mpHome('',room)}}
+window.__mp=()=>MP;
 window.__game=()=>G;
 /* test hooks: ?auto &wave=N &loot &next &sim=SECONDS &demo &bot=SECONDS&seed=S&stop=loot|waveN */
 window.__errs=[];window.addEventListener('error',e=>window.__errs.push(String(e.message||e.error)));
@@ -1969,5 +2145,5 @@ if(q.has('auto')){newRun();if(q.has('wave')){G.wave=+q.get('wave');spawnWave()}
   if(q.has('fusions')){waveClear();L.tab='fusions';showLoot()}
   if(q.has('archive')){fillCodex();$('codexOv').classList.add('show')}
   if(q.has('loot')){waveClear()}if(q.has('next')){waveClear();G.picksLeft=0;makeNext();showNext()}}
-requestAnimationFrame(frame);
+mpBoot();requestAnimationFrame(frame);
 </script></body></html>
