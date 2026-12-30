@@ -1691,8 +1691,8 @@ function heroSelect(done){
 /* ---------- multiplayer: Firebase host rooms, PvE + PvP ----------
    Host runs the simulation and broadcasts snapshots; guests render and send
    shoot intents for their assigned units only. Rooms live at battleRooms/{code}
-   in the shared debate-era-ball-online RTDB. Friendly-room trust model. */
-const FIREBASE_CONFIG={apiKey:"AIzaSyDgKS3_Wha1-qGNQBrs3I-hpYYRVgPpBBk",authDomain:"debate-era-ball-online.firebaseapp.com",databaseURL:"https://debate-era-ball-online-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"debate-era-ball-online",storageBucket:"debate-era-ball-online.firebasestorage.app",messagingSenderId:"628106620495",appId:"1:628106620495:web:e1f697d6d946b783ee843a"};
+   in Joshua's battle-balls-df190 RTDB. Friendly-room trust model. */
+const FIREBASE_CONFIG={apiKey:"AIzaSyAiTHM-0xR_5i9X3jFZUNKvasEaGHylyZ0",authDomain:"battle-balls-df190.firebaseapp.com",databaseURL:"https://battle-balls-df190-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"battle-balls-df190",storageBucket:"battle-balls-df190.firebasestorage.app",messagingSenderId:"825471673448",appId:"1:825471673448:web:25f30ad7fac0eef4cd07dd",measurementId:"G-JC2HKV3H24"};
 const MP={on:false,host:false,code:null,me:null,mode:'pve',players:{},assign:{},ref:null,lastPub:0,started:false};
 const mpName=()=>store.get('mpName')||'Player';
 function mpDb(){if(!window.firebase)return null;if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);return firebase.database()}
