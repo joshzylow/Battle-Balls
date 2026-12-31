@@ -486,12 +486,9 @@ railyard:{name:'Rail Yard',tip:'Crossing rails over the middle wall',
   pads:[[280,520,-1.5708],[280,148,1.5708]],
   rails:[[[95,525],[170,430],[280,334],[390,238],[465,150]],[[465,143],[390,238],[280,334],[170,430],[95,525]],
          [[465,525],[390,430],[280,334],[170,238],[95,150]],[[95,143],[170,238],[280,334],[390,430],[465,525]]]},
-/* Afterlife + Cellblock (31 Dec 2026, Joshua): end-position zones and a locking jail.
-   Both rotationally symmetric. Zones bite/heal the unit whose turn ends inside.
-   Jail gates: open 3 overall turns, locked 3, derived from G.turns so MP stays in sync. */
-afterlife:{name:'Afterlife',tip:'Heaven heals, Hell burns: mind where you stop',
-  zones:[{kind:'heaven',x:150,y:198,r:80},{kind:'heaven',x:410,y:470,r:80},
-         {kind:'hell',x:410,y:198,r:80},{kind:'hell',x:150,y:470,r:80}]},
+/* Cellblock (31 Dec 2026, Joshua): locking jail, rotationally symmetric.
+   Jail gates: open 3 overall turns, locked 3, derived from G.turns so MP stays in sync.
+   Heaven/Hell zones + Afterlife arena deleted 31 Dec 2026 at Joshua's instruction — do not re-add. */
 cellblock:{name:'Cellblock',tip:'The jail gates lock and unlock every 3 turns',
   jail:{x1:190,y1:270,x2:370,y2:450,gx1:255,gx2:305}}};
 /* combos: every skill that gives a theme works with every skill that wants it. The text is what the loot screen tells the player */
@@ -847,7 +844,7 @@ const perkHtml=(id,lv)=>{const P=perksOf(id);return P?box('lvb','LEVEL BONUSES',
 function getUp(h,f){h.dead=false;h.hp=h.maxhp*f;h.burn=h.choke=h.stun=0;h.drill=null;h.at=Math.max(40,h.at||0);floatText(h.x,h.y-50,'BACK UP','#ffd34d',2);boom(h.x,h.y,130,'#ffd34d');renderBuild.k=''}
 /* ---------- effects ---------- */
 /* words in the arena are cream, green for a gain or red for harm. The same word is shown once, however often it happens */
-const GAIN=/^(MOVES UP|BACK UP|1-UP|HEAVEN|POWER UP|ESTUS)/,HARM=/^(HELL|HEART ATTACK|NAME WRITTEN|SLAM|CRUSH|PUSHED BACK)/;
+const GAIN=/^(MOVES UP|BACK UP|1-UP|POWER UP|ESTUS)/,HARM=/^(HEART ATTACK|NAME WRITTEN|SLAM|CRUSH|PUSHED BACK)/;
 /* hits on one target add up into one number that sits over it */
 function hitText(e,n,crit){if(simming)return;const o=G.texts.find(t=>t.e===e&&t.t<.6);if(o){o.n+=n;o.txt=String(o.n);o.t=Math.min(o.t,.15);o.size=Math.max(o.size,crit||o.n>=e.maxhp*.35?2:1);return}
   G.texts.push({e,n,x:e.x,y:e.y-e.r-10,txt:String(n),color:e.team==='player'?'#ff8a78':'#fff6e6',size:crit||n>=e.maxhp*.35?2:1,t:0})}
@@ -1058,7 +1055,7 @@ function genFight(wave,hard){
   const bm=BM(),boss=wave%5===0?BOSSES[(wave/5-1)%BOSSES.length]:null,count=bm?clamp(4+Math.floor((wave-1)/2)-(boss?1:0),4,7):!boss&&wave>=4&&R()<BAL.third?BAL.maxFoes:2,enemies=[];
   /* two opponents, sometimes three. Waves get harder through strength: each one carries the health and damage a bigger crowd used to share */
   const crowd=clamp(3+(wave-1)/2,3,5)/(bm?Math.min(count,BAL.bCrowd):count),sHp=Math.pow(Math.max(1,crowd),BAL.foeHp),sDmg=Math.pow(Math.max(1,crowd),BAL.foeDmg);
-  const arena=boss?boss.arena:wave<3?'open':choice(['open','posts','bumpers','ring','spikes','pinball','circuit','railyard',...(wave>=6?['afterlife','cellblock']:[])]);
+  const arena=boss?boss.arena:wave<3?'open':choice(['open','posts','bumpers','ring','spikes','pinball','circuit','railyard',...(wave>=6?['cellblock']:[])]);
   for(let i=0;i<count;i++){
     const elite=!!boss&&i===0,kind=bm&&!elite&&wave>=6&&i===count-1&&count>4?'dasher':elite?'elite':wave>=4&&i===0?'tank':wave>=3&&i===count-1&&(count>2||R()<.5)?'dasher':'normal';
     const hpBase=BAL.enemyHp(wave)*(kind==='tank'?1.8:kind==='dasher'?.6:elite?BAL.eliteHp*(1+BAL.bossGrow*clamp(wave-5,0,20)):1)*(hard?BAL.hardHp:1)*sHp;
@@ -1516,7 +1513,7 @@ function makeNext(){
 }
 const FOES=['Slime','Goblin','Skeleton','Imp','Mushroom','Bat','Spider','Golem','Ghost','Orc','Mimic','Robot'];/* in the order of ICONS.enemies */
 const kindName=e=>e.boss?e.boss.name:e.clone?'Clone':(e.kind==='tank'?'Tank ':e.kind==='dasher'?'Quick ':'')+(FOES[e.sprite]||'Fighter');
-const DMG_NAME={Weapon:'Weapon hits',Collision:'Crashes',chartag:'Tag skills',crimson:'King Crimson',Boss:'Boss attack',Hell:'Hell zone'};
+const DMG_NAME={Weapon:'Weapon hits',Collision:'Crashes',chartag:'Tag skills',crimson:'King Crimson',Boss:'Boss attack'};
 const enemyIds=e=>[...new Set([...Object.keys(e.skills),...((G.wave>=3||e.elite)&&!e.clone?[e.weapon.skill]:[])])];
 function showNext(){if((G.forkQ||[]).length)return showFork();
   const sheet=$('lootSheet');saveRun();updateTop();sheet.className='sheet fs wd';
@@ -1663,8 +1660,8 @@ function turnOrder(n=8){const L=units().map(e=>({e,at:e.at,k:e.acts||0})),out=[]
 /* enemies that act before your next turn */
 function beforeYou(){const L=turnOrder(12),out=new Set();let i=(G.phase==='aim'||G.phase==='foeAim')?1:0;for(;i<L.length&&!isHero(L[i].e);i++)out.add(L[i].e);return out}
 /* stone cover that is part of the arena in bounce mode. [x, y, cells wide, cells high] */
-const COVER={open:[[150,330,3,1],[410,330,3,1]],posts:[[280,334,2,1]],bumpers:[[90,300,1,2],[470,300,1,2]],ring:[],spikes:[[190,250,1,3],[370,420,1,3]],pinball:[],circuit:[[280,334,3,1]],railyard:[[280,334,2,1]],afterlife:[],cellblock:[]};
-const BARENA={open:'two walls to hide behind',posts:'posts, a wall, and launch pads',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt',pinball:'rails flank behind the enemy line',circuit:'four boost pads in a loop',railyard:'crossing rails over the middle wall',afterlife:'heaven heals, hell burns where you stop',cellblock:'a jail whose gates lock every 3 turns'};
+const COVER={open:[[150,330,3,1],[410,330,3,1]],posts:[[280,334,2,1]],bumpers:[[90,300,1,2],[470,300,1,2]],ring:[],spikes:[[190,250,1,3],[370,420,1,3]],pinball:[],circuit:[[280,334,3,1]],railyard:[[280,334,2,1]],cellblock:[]};
+const BARENA={open:'two walls to hide behind',posts:'posts, a wall, and launch pads',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt',pinball:'rails flank behind the enemy line',circuit:'four boost pads in a loop',railyard:'crossing rails over the middle wall',cellblock:'a jail whose gates lock every 3 turns'};
 const STONE={team:'none',dead:false,id:0};
 /* ---------- designed arena elements: boost pads + pinball rails (31 Dec 2026) ----------
    Layouts live in ARENAS (pads/rails), deterministic from arenaId, so multiplayer guests
@@ -1782,10 +1779,7 @@ function unitStart(e){G.turns=(G.turns||0)+1;
   G.clones=G.clones.filter(c=>!c.dead)}
 /* auras and domains bite once, when their owner has finished moving */
 function unitEnd(e){if(!e||e.dead)return;
-  for(const z of G.arena.zones||[])if(Math.hypot(e.x-z.x,e.y-z.y)<z.r){
-    if(z.kind==='hell'){floatText(e.x,e.y-e.r-24,'HELL','#ff6a55',1);burst(e.x,e.y,'#ff6a55',16,200);damage(null,e,Math.max(4,e.maxhp*.06),'hit','Hell');if(e.dead)return}
-    else{floatText(e.x,e.y-e.r-24,'HEAVEN','#ffe9a3',1);burst(e.x,e.y,'#ffe9a3',16,180);heal(e,.08)}
-    break}if(e.phoenix>0){const lv=skillLv(e,'phoenix')+2*skillLv(e,'undying');let n=0;for(const o of opponents(e))if(dist(e,o)<150){damage(e,o,pow(16,12,lv),'hit','phoenix');n++}if(n)boom(e.x,e.y,150,'#ff9e3a')}
+if(e.phoenix>0){const lv=skillLv(e,'phoenix')+2*skillLv(e,'undying');let n=0;for(const o of opponents(e))if(dist(e,o)<150){damage(e,o,pow(16,12,lv),'hit','phoenix');n++}if(n)boom(e.x,e.y,150,'#ff9e3a')}
   for(const d of G.domains)if(d.owner===e)for(const o of opponents(e))if(Math.hypot(o.x-d.x,o.y-d.y)<d.r+o.r*.3)damage(e,o,d.dps*2,'hit',d.label)}
 function setPhase(ph,t=0){if(ph!=='roll')for(const h of[...G.heroes,...G.enemies])h.tagGo=0;G.phase=ph;G.phT=0;G.phMax=t}
 function playerTurn(h){G.side='player';G.active=h;G.turn++;G.mover=null;G.chain=null;unitStart(h);if(G.state!=='fight'||h.dead||allHeroesDead()){if(!allHeroesDead()&&G.state==='fight')advance();return}
@@ -1859,9 +1853,6 @@ function inspectAt(x,y){
   const A=G.arena;
   for(const e of G.enemies)if(e.boss&&!e.dead&&e.wpA!=null&&Math.hypot(x-(e.x+Math.cos(e.wpA)*e.r),y-(e.y+Math.sin(e.wpA)*e.r))<34){
     info(`<h3>Weak point</h3><div class="st">${e.boss.name}'s glowing spot jumps to another side every turn. Hits landing from that side deal double damage.</div>`);return true}
-  for(const z of A.zones||[])if(Math.hypot(x-z.x,y-z.y)<z.r){
-    info(z.kind==='hell'?`<h3>Hell zone</h3><div class="st">Part of the ${A.name} arena. A unit whose turn ends in Hell takes 6% of its max health in damage. Mind where you stop.</div>`
-      :`<h3>Heaven zone</h3><div class="st">Part of the ${A.name} arena. A unit whose turn ends in Heaven heals 8% of its max health.</div>`);return true}
   if(A.jail&&x>A.jail.x1-20&&x<A.jail.x2+20&&y>A.jail.y1-20&&y<A.jail.y2+20){
     info(`<h3>Jail</h3><div class="st">Part of the ${A.name} arena. The top and bottom gates are ${jailLocked()?'locked':'open'} and switch in ${jailLeft()} turn${jailLeft()>1?'s':''}. While locked, whoever is inside stays inside, and shots and blades stop on the bars.</div>`);return true}
   for(const[qx,qy]of A.pads||[])if(Math.hypot(x-qx,y-qy)<52){
@@ -1948,7 +1939,7 @@ function line(x1,y1,x2,y2,w,color){const n=Math.max(1,Math.ceil(Math.hypot(x2-x1
 function circ(x,y,r,color,w=1,dash=0){const n=Math.ceil(r*6.3/Math.max(1,w));ctx.fillStyle=color;for(let i=0;i<n;i++){if(dash&&Math.floor(i/dash)%2)continue;const a=i/n*6.283;ctx.fillRect(Math.round(x+Math.cos(a)*r-w/2),Math.round(y+Math.sin(a)*r-w/2),w,w)}}
 const ditherC={};function disc(x,y,r,color){r=Math.round(r);const k=r+color;let c=ditherC[k];if(!c){const[a,q]=mk(r*2,r*2);q.fillStyle=color;for(let j=0;j<r*2;j++)for(let i=j%2;i<r*2;i+=2)if(Math.hypot(i-r,j-r)<r)q.fillRect(i,j,1,1);c=ditherC[k]=a}ctx.drawImage(c,Math.round(x-r),Math.round(y-r))}
 /* floors */
-const TH={open:['#8a5a3a','#7b4e32','#6a412a','#a8744a'],posts:['#5d8a48','#527c41','#476d3a','#7fa85a'],bumpers:['#7fb4cc','#72a6c0','#6596b2','#b4dce8'],ring:['#6d6070','#62566a','#54495c','#8c7d8e'],spikes:['#5c3a3a','#503233','#42292c','#e2742a'],pinball:['#3a2a4a','#332544','#2a1e3a','#7a5fc4'],circuit:['#2e3a42','#28333b','#1f282e','#5ac8ff'],railyard:['#4a3a2c','#423426','#382c20','#c48a4a'],afterlife:['#3a3040','#332a38','#2a2230','#c9b8e8'],cellblock:['#33383e','#2c3138','#22262c','#9ab0c4']},floorC={};
+const TH={open:['#8a5a3a','#7b4e32','#6a412a','#a8744a'],posts:['#5d8a48','#527c41','#476d3a','#7fa85a'],bumpers:['#7fb4cc','#72a6c0','#6596b2','#b4dce8'],ring:['#6d6070','#62566a','#54495c','#8c7d8e'],spikes:['#5c3a3a','#503233','#42292c','#e2742a'],pinball:['#3a2a4a','#332544','#2a1e3a','#7a5fc4'],circuit:['#2e3a42','#28333b','#1f282e','#5ac8ff'],railyard:['#4a3a2c','#423426','#382c20','#c48a4a'],cellblock:['#33383e','#2c3138','#22262c','#9ab0c4']},floorC={};
 function floor(id){if(floorC[id])return floorC[id];const[c,x]=mk(PW,PH),t=TH[id],A=ARENAS[id];let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,f=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)};
   f(0,0,PW,PH,t[0]);
   if(id==='open'){for(let j=0,k=0;j<PH;j+=18,k++){f(0,j,PW,18,k%2?t[1]:t[0]);f(0,j+17,PW,1,t[2]);for(let i=(k%3)*38+8;i<PW;i+=112){f(i,j,1,17,t[2]);f(i+2,j+3,1,1,t[2])}for(let q=0;q<7;q++)f(r()*PW|0,j+3+(r()*11|0),8+(r()*22|0),1,t[2])}}
@@ -2103,11 +2094,6 @@ const solC={};function solid(r,c){const k=r+c;if(solC[k])return solC[k];const[a,
 /* the arena itself changes: rubber, ice, stopped time */
 /* designed arena elements, drawn on the floor under the orbs */
 function drawArenaFx(){const A=G.arena,t=G.time;
-  for(const z of A.zones||[]){const X=z.x*S,Y=z.y*S,R=z.r*S,hell=z.kind==='hell';
-    disc(X,Y,R,hell?'#7a1f14':'#8a7a3a');circ(X,Y,R,INK,4);circ(X,Y,R-3,hell?'#ff6a55':'#ffe9a3',2,5);
-    for(let i=0;i<14;i++){const a=i/14*6.283+t*(hell?1.4:.7),rr=R*(.55+.3*Math.sin(t*3+i*2));
-      ctx.fillStyle=hell?'#ff9e3a':'#fff6e6';ctx.fillRect(Math.round(X+Math.cos(a)*rr),Math.round(Y+Math.sin(a)*rr),3,3)}
-    text(hell?'HELL':'HEAVEN',X,Y,hell?'#ffb09a':'#fff6e6',2)}
   if(A.jail){const j=A.jail,L=jailLocked();
     for(const[a,b,c,d]of jailWalls()){ctx.fillStyle=INK;ctx.fillRect(px(a)-1,px(b)-1,px(c-a)+2,px(d-b)+2);
       ctx.fillStyle='#5a6a7a';ctx.fillRect(px(a),px(b),px(c-a),px(d-b));
@@ -2541,7 +2527,7 @@ function mpBuild(s){if(!G)G={mode:MODE,dents:[],beams:[],rings:[],scheduled:[],p
   for(const k of['props','domains','shots'])G[k]=s[k].map(p=>dec(p,by)).filter(p=>p.owner||p.src);
   const boss=id=>BOSSES.find(b=>b.id===id)||null;G.fight={...s.fight,boss:s.fight&&boss(s.fight.boss),enemies:G.enemies};
   G.next=(s.next||[]).map(f=>({...f,boss:boss(f.boss),enemies:f.enemies.map(o=>{const e=orb(o);links(e);return e})}));
-  G.locked=s.lock>=0?G.loot[s.lock]:null;G.arena=ARENAS[G.arenaId]||ARENAS.open;G.active=by[s.active]||G.heroes[0];G.actor=by[s.actor]||null;G.queue=[by[s.foe]].filter(Boolean);G.player=G.heroes[0];started=true;return by}
+  G.locked=s.lock>=0?G.loot[s.lock]:null;if(!ARENAS[G.arenaId])G.arenaId='open';G.arena=ARENAS[G.arenaId];G.active=by[s.active]||G.heroes[0];G.actor=by[s.actor]||null;G.queue=[by[s.foe]].filter(Boolean);G.player=G.heroes[0];started=true;return by}
 function mpApply(p,quiet){if(!mpGuest())return;const s=p.s,c=MP.cur,wasKey=mpTurnKey()+(G?G.phase:'');MP.own=s.own||{};MP.by=s.by;MP.left=s.left;MP.wait=s.wait;MP.hostPaused=s.paused;MP.pick=s.pick||null;MP.started=true;
   if(s.pick){MP.cur={e:p.e,n:p.n,at:p.at,pos:{}};mpScreen();return}
   const by=mpBuild(s),pos={};for(const id in by){const e=by[id],b=c&&c.pos[id],dt=c?(p.at-c.at)/1000:0;pos[id]={x:e.x,y:e.y,a:e.angle,av:b&&dt>.02&&dt<1?clamp(angDiff(b.a,e.angle)/dt,-12,12):b?b.av:0}}
