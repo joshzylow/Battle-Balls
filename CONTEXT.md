@@ -191,3 +191,19 @@ Josh asked for this overnight ("do the relevant fixes autonomously"). Numbers, m
 - Suggest/mock up first when I ask for ideas; implement when I say implement. Always push finished, tested changes to main without asking first, and state exactly what changed. The game file is large because art is embedded — push it as one file.
 - Balance calls are mine: present numbers and options, do not silently retune beyond a fix I asked for.
 - New skills/weapons should follow the same pattern: one category, counter or event trigger, cooldown, stack scaling, a visual layer that fits the priority stack, and they must work when an enemy rolls them.
+
+## Deepening update (31 Dec 2026, Joshua's picks from Claude's report)
+
+Built on Claude's 3d31bf4. Decisions: no half-level swaps; win at wave 30; forks are a choice of two improvements, not new skills.
+
+- **Character Tag skills** (`CHAR_TAG`, `fireCharTag`): every hero has a Tag skill as well as their passive, unlocking at wave 5 (portrait badge TAG W5 → TAG; tap portrait to read). Fires when an ally bumps them, once per shot, own cooldown in overall turns (6–14). Goku Spirit Tag, Naruto Shadow Tag (clone), Luffy Gum-Gum Tag (launch, crash x1.4), Gojo Limitless Tag (barrier + push), Tanjiro Hinokami Tag (fire ring), Mario Fire Flower Tag, Link Bomb Tag, Pikachu Thunder Tag (shock 2 + stun), Sonic Ring Tag (both haste), Kirby Snack Tag (both heal 8%), Master Chief Armor Lock Tag (both barrier), Kratos Leviathan Tag (axe + weak), Ichigo Moonfang Tag, Josuke Restore Tag (tagger CDs -6, burns fixed), Denji Chainsaw Tag (launch + heal), Geralt Aard Tag (knockback wave). Loot Tag skills unchanged.
+- **Shop base levels scale with wave** (`waveBase`): skill cards grant rarity levels +1 per 4 waves (cap +7); weapon skill level also rises. Tiles show +N levels. No half-level swaps (rejected).
+- **Damage smoothing** (`BAL.dmgWpn/dmgBody .85, dmgSkill 1.1`, heroes only, in `damage()`): weapon/crash down, skill damage up. Bot-measured skill share of damage ~42% → ~58% (shop levels, forks and character tags stack on top); runs go deeper.
+- **Win at wave 30, then Endless** (`BAL.winWave`, `G.won`): beating wave 30 wins the run; play continues, header reads ENDLESS. **Past runs** menu on start + results screens (`orb.runs`, last 20: date, heroes, wave, won/endless, kills, bosses, WP). Solo only.
+- **Skill forks** (`forkOpts`, `queueFork`, `showFork`, `h.forks`): at level 5 choose Power (+35% damage from that skill) or Tempo (needs 1 fewer / cooldown 3 turns shorter) / Vitality (+50 max health, passives). Covers all 57 loot skills + 17 fusions; weapon skills excluded. Choice screen interrupts the shop after the pick; MP choice via `fork` intent. Fork cleared if the skill is swapped out or fused away. Existing level 5/10 perks unchanged.
+- **Boss weak points** (`e.wpA`): glowing spot on the boss jumps sides every overall turn; hits landing from that side deal double (weapon, crash and skill hits). Tap it or the boss to read.
+- **Weapon parry**: a hero's weapon segment destroys enemy projectiles it touches (PARRY float, 2s per-hero cooldown; thrown enemy weapons return to their owner). Hero projectiles are not parried.
+- **Afterlife arena** (wave 6+ rotation): Heaven zones heal 8% and Hell zones burn 6% max health for the unit whose turn ends inside; rotationally symmetric pairs.
+- **Cellblock arena** (wave 6+): central jail, top/bottom gates open 3 overall turns then locked 3 (`jailLocked` derived from `G.turns`, countdown drawn, announced on switch). Bars stop orbs, shots and blades via `coverHit`; whoever is inside when it locks stays inside.
+- **Infinity Gauntlet nerfed**: Snap 22%+5%/level max health → 10%+2.5%/level (cap level 6, elites still x0.4), cooldown 26s → 30s.
+- MP: new state is plain data on G/entities (forks, forkQ, won, wpA) so snapshots carry it; jail state derives from turns. Not real-phone or two-device tested.
