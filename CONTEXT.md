@@ -40,6 +40,7 @@ Character passives: Gojo is Six Eyes (skills need 1 fewer), Kirby fires a skill 
 ## Relics and level bonuses (30 Dec 2026)
 
 - **Relics** (`RELICS`): see "Relic row". Team-wide, six slots, three levels.
+- In the shop a relic card reads like a weapon or skill card: name, kind, tag, effect, Level row. The hero rows give way to the relic row, with the slot it lands in outlined (`relicRowBox`).
 - **Fused upgrades:** the Fusions screen sells levels for an owned fusion (`upgradeFused`, `upPrice` = 30 + 20 per level). It does not use up a pick. Two heroes may own the same fusion.
 - **Level bonuses** (`PERKS`, `perksOf`, `firePerks`): at level 5 and 10 a skill gains a new effect. Each fusion has its own pair, every other loot skill gets the pair for its kind (1 fewer to charge or 1 turn less CD, then goes off twice; passives block the first hit, then act earlier). Fusions also get a shorter CD from level 15. Heroes only, and weapon skills have none. A new fusion needs a `PERKS` entry.
 
