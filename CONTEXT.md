@@ -39,7 +39,7 @@ Character passives: Gojo is Six Eyes (skills need 1 fewer), Kirby fires a skill 
 
 ## Relics and level bonuses (30 Dec 2026)
 
-- **Relics** (`RELICS`, 51 since 31 Dec 2026, see "Relic row"): team-wide, one of each per run, never level. Stat boosts, regen and conditional buffs. Beating a boss gives a free choice of 1 of 3 (`G.relicPick`, `showRelics`); otherwise a relic can be the third shop card (`BAL.relicChance`, price `BAL.relic`). All damage relics live in `relicMul`; other hooks test `has(id)`. Icons are in `RELIC_IMG`.
+- **Relics** (`RELICS`): see "Relic row". Team-wide, six slots, three levels.
 - **Fused upgrades:** the Fusions screen sells levels for an owned fusion (`upgradeFused`, `upPrice` = 30 + 20 per level). It does not use up a pick. Two heroes may own the same fusion.
 - **Level bonuses** (`PERKS`, `perksOf`, `firePerks`): at level 5 and 10 a skill gains a new effect. Each fusion has its own pair, every other loot skill gets the pair for its kind (1 fewer to charge or 1 turn less CD, then goes off twice; passives block the first hit, then act earlier). Fusions also get a shorter CD from level 15. Heroes only, and weapon skills have none. A new fusion needs a `PERKS` entry.
 
@@ -222,19 +222,23 @@ Built on Claude's 3d31bf4. Decisions: no half-level swaps; win at wave 30; forks
 - Per-wave hero timers in `G.turns` (such as `ctReady`) must be reset in `spawnWave`, because turns restart at 0. MP: new state is plain data on G/entities (forks, forkQ, won, wpA) so snapshots carry it; jail state derives from turns. Rooms with forks tested with two browsers on the emulator; not on real phones.
 - **Pinball rail look:** chrome wire ramp version REJECTED by Joshua (31 Dec 2026) — see 'Shop, rails, Dracarys' below for the restored old look.
 
-## Relic row: 51 relics that work in order (31 Dec 2026)
+## Relic row: six slots, like jokers (31 Dec 2026)
 
-Josh asked for a relic menu where the order can be swapped, and 30 new relics with Balatro and Batomon style synergies.
+Josh asked for relics that work like Balatro jokers: "max equip 6, and positioning matters. Relics can be upgraded by buying the same relic twice".
+40 relics: 33 kept, 7 new, 18 plain stat relics retired.
 
-- **Order is the rule** (`relicMul`, `relicPower`, `RM`): relics work left to right. A `+` relic adds to the running total, an `x` relic multiplies what is there so far, so `+` before `x` is stronger. The 21 older relics keep their numbers and count as `x`. Past x3 the total counts half, and x5 is the ceiling (`relicCap`). Everything that grows has its own cap too: no relic may grow without limit.
-- **This shot** (`G.sh`, reset in `unitStart`): b wall bounces, c crashes, n tags, t heroes tagged, s skills fired. Hooks are wrappers next to `relicHit`, so the fight code stays as it was.
-- **Run counters** (`G.rg`, saved with the run): candy, stuff, suit, star, pack. Give a new growing relic a key here and a cap in `RM`.
-- **Copies** (`relicAt`, `relicRow`, `rn`): Mirror Shield copies the relic on its right, Ditto the first one. `NOCOPY` lists relics that change a rule once. Count a relic with `rn(id)`, not `has(id)`, when a copy should double it.
-- **Attack relics** (`relicHit`) hit through `G.scheduled`; Double Cherry and Wildfire Jar only affect attacks on their left.
-- **Offers:** relics that need company (`NEEDS`) only appear once you hold it. `RW` lists which relics work together, for the "Works with your" line.
-- **Menu** (`relicInfo`): opens from the fight panel and the shop. Drag, or First, Left, Right, Last. The label under each relic is its best value in this order. Only `orderRelics` changes the order: between shots, in the shop or on the fight choice. In a room any player on the heroes' side may do it (`order` intent).
-- The gold number beside Relics in the fight panel is what the row is worth on this shot, before bonuses that depend on the target or kind of hit.
-- Icons: 12x12 pixel maps at 3x, same style and background as the first 21.
+- **Slots** (`ROW`, `rowUsed`, `canTake`): six. A relic with the `ghost` finish (Weightless) takes none. A full row must sell before it can buy. `sellRelic` pays back half, between shots, in the shop or on the fight choice.
+- **Levels** (`G.rl`, `lvOf`, `RMAX` 3): a copy raises the level in the same slot. Every relic has `d(l)` for its text and a row in `RV` for its numbers; most change a rule at level 3. A fourth number is only reached beside a Tuning Fork (`lvAt`).
+- **Order** (`relicPower`, `RM`): left to right, `+` adds, `x` multiplies what is there. The first relic works twice on a shot's first crash, the last one twice on its closing hit (`relicShotEnd`, dealt as extra damage). Past `BAL.rowSoft` (x6) the total counts half, `BAL.rowMax` (x12) is the ceiling.
+- **Copies** (`relicAt`, `rows`, `rmax`): Mirror Shield and Ditto copy at their own level. Count relics with `rows(id)`, never `has(id)`, so copies, levels and switched-off relics count right. `NOCOPY` lists those a copy does nothing with.
+- **Shop** (`makeLoot`, `relicCard`): three gear cards plus two relic cards in every shop. Relics you hold come up more (`BAL.relicOwn`, `relicOwnFull`). Finishes (`FIN`, `G.rf`): Foil and Weightless, `BAL.foil` and `BAL.ghost`, 50 WP more. Boss: one of three free (`bossRelics`), or 50 WP.
+- **Bosses:** Frieza switches one relic off each of your turns (`G.rowOff`). Madara shuffles the row when his bar fills and locks it for two shots (`rowShuffle`, `rowLock`); `rowBack` restores the order after the fight. A Smoke Bomb sold in a boss fight sets `G.rg.off` to the wave, which stops both and the boss's skill.
+- **Losing relics:** Hungry Maw eats its right neighbour at each boss, once per wave (`G.rg.ate`). Snow Cone melts and Glass Hammer may break in `waveClear`. All go through `dropRelic`.
+- **Saves:** a fight is saved at its start, so changes made during it are written in with `rowSave`. Older saves lose retired relics and any past the sixth, paid back at 50 WP each.
+- **This shot** (`G.sh`) and **run counters** (`G.rg`): as before. Hooks are wrappers next to `relicHit`.
+- **On screen** (`rowPlay`, `#rowFx`): when a shot lands, the row lights left to right over the lower wall while the total climbs. Goes to rooms through `mpFx`.
+- **Rooms:** `order` and `sell` intents, open to any player on the heroes' side. `mpStep` includes the relics and levels.
+- Cap, chances and prices are Claude's numbers, not confirmed by Josh.
 
 ## Magenta fringe fix (31 Dec 2026)
 Joshua reported magenta borders on sprites. Root cause: sprites chopped from magenta sheets were resized (Lanczos) with magenta RGB in transparent pixels, blending a 1px magenta/purple outline into every edge; the old strict fringe check (r>180,b>180,g<90) missed it because the blended outline is dark purple-black, not bright magenta. Affected all 32 heroes and 16 enemies (magenta-tinted edge pixels: heroes 16,528, enemies 16,083 by r,b>g+28 within 2px of transparency). Fix: unblend magenta from semi-transparent edge pixels, despill dark magenta-tinted outline band (cap r/b near g, luminance<165 so legit pink/purple art like Kirby, Raiden, mushroom survives), kill low-alpha pink halo. Fx strips got unblend+halo only (their purple is mostly legit). Skill/fusion/weapon icons are binary-alpha true pixel and were already clean; relic icons are coded. After: heroes 98, enemies 189 magenta edge pixels (residual legit pink/purple edges). Sprites re-quantized 256 colours; file 4.34MB -> 1.93MB. Lesson: when chopping from magenta, set transparent RGB to nearest foreground colour (or premultiply) BEFORE resizing, and fringe-check with a loose magenta-hue metric on dark background, not strict bright-magenta.
