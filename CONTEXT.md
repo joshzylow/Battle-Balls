@@ -222,6 +222,10 @@ Built on Claude's 3d31bf4. Decisions: no half-level swaps; win at wave 30; forks
 - Per-wave hero timers in `G.turns` (such as `ctReady`) must be reset in `spawnWave`, because turns restart at 0. MP: new state is plain data on G/entities (forks, forkQ, won, wpA) so snapshots carry it; jail state derives from turns. Rooms with forks tested with two browsers on the emulator; not on real phones.
 - **Pinball rail look:** chrome wire ramp version REJECTED by Joshua (31 Dec 2026) — see 'Shop, rails, Dracarys' below for the restored old look.
 
+## End of a wave (31 Dec 2026)
+
+Josh: the game froze and opened the shop abruptly. `waveEnd` now holds the fight open after the last enemy falls (`G.ending`): the shot rolls to a stop (5s at most), then a 0.45s beat, then `waveClear` and the shop. Heroes cannot be hurt or aimed meanwhile. `formUp` puts heroes back in place only as the shop covers the arena. Win and broken-relic banners show during the roll.
+
 ## Relic row: six slots, like jokers (31 Dec 2026)
 
 Josh asked for relics that work like Balatro jokers: "max equip 6, and positioning matters. Relics can be upgraded by buying the same relic twice".

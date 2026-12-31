@@ -791,9 +791,11 @@ onCollide=(f=>(a,b)=>{f(a,b);if(!G.relics.length)return;if(isHero(a)){shotHook('
 fireCharTag=(f=>(b,a)=>{f(b,a);if(!G.relics.length||!isHero(b)||!isHero(a))return;shotHook('t',b.id);
   if(has('morpher'))for(const h of G.heroes)relicHit('morpher',h,nearFoe(h),r=>h===a||h===b||r.lv>2)})(fireCharTag);
 kill=(f=>(src,tgt)=>{const was=tgt.dead;f(src,tgt);if(!was&&tgt.dead&&tgt.team==='enemy'&&!tgt.clone&&isHero(src)&&has('batarang')){const n=nearFoe(tgt.x==null?src:{...src,x:tgt.x,y:tgt.y},tgt);relicHit('batarang',src,n);for(const o of opponents(src))if(o!==n&&o!==tgt&&!(o.hid>0))relicHit('batarang',src,o,r=>r.lv>2)}})(kill);
-waveClear=(f=>()=>{relicShotEnd();rowBack();if(has('symbiote'))rgSet('suit',G.heroes.some(h=>h.dead)?rmax('symbiote')>2?rg('suit')>>1:0:Math.min(8,rg('suit')+1));
+/* melting and breaking happen as the wave ends, while you can still see it */
+function rowWear(){if(G.worn===G.wave)return;G.worn=G.wave;
   if(has('melt')){rgSet('melt',rg('melt')+1);const l=lvOf('melt');if(rv('melt',l)-MELT(l)*rg('melt')<1.05){dropRelic('melt');announce('SNOW CONE MELTED','#ff6a55')}}
-  if(has('glass')){seedR(G.seed+'/glass'+G.wave);if(R()<1/(lvOf('glass')>2?10:6)){dropRelic('glass');announce('GLASS HAMMER BROKE','#ff6a55')}}
+  if(has('glass')){seedR(G.seed+'/glass'+G.wave);if(R()<1/(lvOf('glass')>2?10:6)){dropRelic('glass');announce('GLASS HAMMER BROKE','#ff6a55')}}}
+waveClear=(f=>()=>{relicShotEnd();rowWear();rowBack();if(has('symbiote'))rgSet('suit',G.heroes.some(h=>h.dead)?rmax('symbiote')>2?rg('suit')>>1:0:Math.min(8,rg('suit')+1));
   return f()})(waveClear);
 spawnWave=(f=>x=>{if(G.relics)rowBack();const r=f(x);
   if(has('maw')&&G.fight.boss&&rg('ate')!==G.wave){const v=G.relics[G.relics.indexOf('maw')+1];rgSet('ate',G.wave);if(v){rgSet('maw',rg('maw')+lvOf(v));const n=RELIC[v].name;dropRelic(v);announce('MAW ATE '+n.toUpperCase(),'#ffd34d')}rowSave(sv=>{sv.rg=G.rg});renderBuild()}
@@ -948,7 +950,7 @@ const ownedIds=e=>{const s=new Set(Object.keys(e.skills));if(ownsWeaponSkill(e))
 function charge(e,cat,target,by){for(const id of ownedIds(e))if(SKILL[id].cat===cat)bumpCounter(e,id,target,by)}
 /* kind: weapon | body | dot | hit. label is what the results screen files it under */
 function damage(src,tgt,amount,kind='hit',label){
-  if(!tgt||tgt.dead||!(amount>0))return 0;
+  if(!tgt||tgt.dead||!(amount>0)||G.ending&&tgt.team==='player')return 0;
   if(tgt.hid>0&&kind!=='dot'&&kind!=='stash')return 0;if(tgt.pac>0&&kind==='body')return 0;
   if(kind!=='dot'){const inf=barrierLv(tgt);
     if(inf&&tgt.shieldCd<=0){const infLv=skillLv(tgt,'infinity')+skillLv(tgt,'void');
@@ -1153,7 +1155,7 @@ function genFight(wave,hard){
 function reviveCount(e){return(skillLv(e,'secondwind')?e.team==='player'?1+clamp(Math.floor((e.skills.secondwind||1)/5),0,2):1:0)+(skillLv(e,'undying')?1:0)}
 function spawnWave(f){
   seedR(G.seed+'/fight'+G.wave+(f&&f.hard?'h':''));f=f||genFight(G.wave,false);
-  Object.assign(G,{fight:f,enemies:f.enemies,arena:ARENAS[f.arena],arenaId:f.arena,clones:[],domains:[],beams:[],shots:[],rings:[],scheduled:[],props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},turn:0,turns:0,phase:'',side:'player',mover:null,queue:[],chain:null,arm:null,aimU:null,rubberAll:0,rubberBy:null,time0:G.time,rage:1,waveTotal:f.enemies.length,state:'fight',pairs:{}});
+  Object.assign(G,{fight:f,enemies:f.enemies,arena:ARENAS[f.arena],arenaId:f.arena,clones:[],domains:[],beams:[],shots:[],rings:[],scheduled:[],props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},turn:0,turns:0,phase:'',side:'player',mover:null,queue:[],chain:null,arm:null,aimU:null,rubberAll:0,rubberBy:null,time0:G.time,rage:1,ending:0,endStop:0,waveTotal:f.enemies.length,state:'fight',pairs:{}});
   /* every wave starts clean: heroes back in formation, dead heroes back up, stuck positions, buffs and visuals cleared */
   G.heroes.forEach((p,i)=>{Object.assign(p,{dead:false,hp:p.maxhp,phoenixUsed:false,x:W*(.25+.25*i),y:H-110,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,stun:0,choke:0,burn:0,grow:0,kaioken:0,bankai:0,phoenix:0,rubber:0,souls:0,hits:0,cds:{},counters:{},hitCd:{},away:false,dart:0,dartTo:null,fireT:.4,stashT:0,stash:0,ctReady:0,ctShot:null,zen:0,zenHalf:0,susT:0,drill:null,slam:null,webT:0,zone:0,zip:0,portCd:0,hid:0,pac:0,hurt:0,ynp:0,note:null,gum:null,weak:0,flash:0,squash:0,ghost:0,free:0,shieldCd:0,tagShield:0,armed:null,force:null,eaten:0,skip:0,pushN:0,shift:null,cut:0,acts:0,tagT:0,biteT:0,slapT:0,stunMark:0,stab:0,recoil:0,rail:null,railCd:0,padCd:0,luffyN:0,shotV:0,ssj:0,gutsUp:0,musou:-1})});
   G.active=G.heroes[0];G.player=G.heroes[0];
@@ -1381,14 +1383,14 @@ function collisions(dt){
   }
 }
 function tick(dt){G.time+=dt;
-  if(BM()){stepTurn(dt);if(G.state!=='fight'||G.phase==='aim'||G.phase==='foeAim'){for(const e of[...G.heroes,...G.clones,...G.enemies])if(!e.dead&&!e.skip)stepWeapon(e,wSeen(e),dt);if(!simming)stepFx(dt);if(G.state==='fight'&&!allHeroesDead()&&G.enemies.every(e=>e.dead))waveClear();return}}
+  if(BM()){stepTurn(dt);if(G.state!=='fight'||G.phase==='aim'||G.phase==='foeAim'){for(const e of[...G.heroes,...G.clones,...G.enemies])if(!e.dead&&!e.skip)stepWeapon(e,wSeen(e),dt);if(!simming)stepFx(dt);if(G.state==='fight'&&!allHeroesDead()&&G.enemies.every(e=>e.dead))waveEnd();return}}
   const ot=BM()?0:G.time-G.time0-BAL.overtime;if(ot>0){if(G.rage===1)announce('OVERTIME','#ff6a55');G.rage=1.01+ot*.06+(ot/30)**3}
   if(G.scheduled.length){const due=[];G.scheduled=G.scheduled.filter(h=>{h.t-=dt;if(h.t<=0){due.push(h);return false}return true});for(const h of due)if(!h.tgt.dead&&!h.src.dead){if(h.perk){if(G.state==='fight')h.perk();continue}if(h.cast){if(opponents(h.src).length){pop(h.src,h.cast);copying=true;triggerSkill(h.src,h.cast,nearest(h.src,opponents(h.src)));copying=false}continue}damage(h.src,h.tgt,h.amount,'hit',h.label);if(h.last&&h.label==='standrush'&&!h.tgt.dead){const o=h.tgt,a=Math.atan2(o.y-h.src.y,o.x-h.src.x);o.stun=0;o.free=.6;o.vx=Math.cos(a)*560;o.vy=Math.sin(a)*560;launch(h.src,o,h.amount*3,'standrush',1)}}}
   if(!BM()){G.rubberAll=Math.max(0,G.rubberAll-dt);if(G.ice&&(G.ice.t-=dt)<=0)G.ice=null;if(G.frozen&&(G.frozen.t-=dt)<=0)G.frozen=null;for(const d of G.domains)d.t-=dt;if(G.slow&&(G.slow.t-=dt)<=0)G.slow=null}
   G.domains=G.domains.filter(d=>d.t>0&&!d.owner.dead);stepProps(dt);
   for(const e of[...G.heroes,...G.clones,...G.enemies])stepEntity(e,dt*(!BM()&&G.slow&&G.slow.team!==e.team?.35:1));
   stepShots(dt);collisions(dt);G.clones=G.clones.filter(c=>!c.dead);
-  if(G.state==='fight'&&!allHeroesDead()&&G.enemies.every(e=>e.dead))waveClear();
+  if(G.state==='fight'&&!allHeroesDead()&&G.enemies.every(e=>e.dead))waveEnd();
   if(!simming)stepFx(dt);
 }
 function stepFx(dt){
@@ -1399,14 +1401,22 @@ function stepFx(dt){
   if(G.banner&&(G.banner.t+=dt)>1.1)G.banner=null;G.shake=Math.max(0,(G.shake||0)-dt*22);
 }
 /* ---------- between waves ---------- */
+/* the last enemy is down (31 Dec 2026, Joshua): the shot rolls to a stop, then a short beat, then the shop. Nothing can hurt a hero meanwhile */
+function waveEnd(){
+  if(!G.ending){G.ending=G.time;G.shots=G.shots.filter(p=>p.src&&p.src.team==='player');G.domains=G.domains.filter(d=>d.owner.team==='player');winNote();rowWear()}
+  if(G.phase==='roll'&&G.time-G.ending<5){G.endStop=0;return}
+  if(!G.endStop)G.endStop=G.time;if(G.time-G.endStop>=.45&&G.time-G.ending>=.9)waveClear()}
+function winNote(){if(G.wave===BAL.winWave&&!G.won){G.won=1;announce('YOU WIN! ENDLESS','#ffd34d');sfx('fuse')}}
+/* heroes go back to their places once the shop covers the arena */
+const formUp=()=>{G.enemies=[];G.clones=[];G.heroes.forEach((p,i)=>Object.assign(p,{x:W*(.25+.25*i),y:H-90,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,hp:p.maxhp,dead:false,rail:null}))};
 function waveClear(){
-  if(G.wave===BAL.winWave&&!G.won){G.won=1;announce('YOU WIN! ENDLESS','#ffd34d');sfx('fuse')}
+  winNote();
   G.state='loot';G.shots=[];G.props=[];G.domains=[];G.rubberAll=0;G.ice=G.frozen=G.slow=null;G.scheduled=[];G.points+=20+G.wave*4+(G.fight.hard?BAL.hardWP:0);
-  for(const p of G.heroes){p.maxhp+=Math.round(BAL.hpPerWave*(isLegend(p)?BAL.legHp:1));p.hp=p.maxhp;p.dead=false;p.away=false;p.vx=p.vy=0}
+  for(const p of G.heroes){p.maxhp+=Math.round(BAL.hpPerWave*(isLegend(p)?BAL.legHp:1));if(simming){p.hp=p.maxhp;p.dead=false}p.away=false;p.vx=p.vy=0}
   G.picksLeft=BAL.picks;G.pickNo=0;L={sel:0,rep:null,tab:'loot',hero:null};G.rerolls=0;G.locked=null;G.luck=G.fight.hard||G.fight.boss?1:0;
   if(G.fight.boss){seedR(G.seed+'/relic'+G.wave);G.relicPick=bossRelics()}
   G.loot=makeLoot();updateTop();renderBuild();
-  if(!simming)setTimeout(()=>{if(G&&G.state==='loot'){if(MP.on)mpScreen(true);else showLoot()}},450);
+  if(!simming)setTimeout(()=>{if(G&&G.state==='loot'){formUp();if(MP.on)mpScreen(true);else showLoot()}},0);
 }
 /* skills already spent on a fusion are never offered again */
 const spentBy=h=>new Set(Object.keys(h.skills).flatMap(id=>SKILL[id].from||[]));
@@ -1873,7 +1883,7 @@ function playerShoot(ang,p){const h=G.active;if(G.phase!=='aim'||!h||h.dead)retu
 function still(){for(const e of[...team('player'),...team('enemy')])if(Math.hypot(e.vx,e.vy)>0||e.choke>0||e.drill||e.eaten>0||e.stun>0&&e===G.mover||e.dart>0)return false;
   if(G.scheduled.length||G.shots.length)return false;return!G.props.some(p=>!LASTING.has(p.kind)||p.kind==='block'&&p.fall>0||p.fuse!=null)}
 function stopAll(){for(const e of[...team('player'),...team('enemy')]){e.vx=e.vy=0;e.drill=null;e.slam=null;e.rail=null}G.shots=[]}
-function stepTurn(dt){if(G.state!=='fight')return;G.phT+=dt;const ph=G.phase;
+function stepTurn(dt){if(G.state!=='fight'||G.ending&&G.phase!=='roll')return;G.phT+=dt;const ph=G.phase;
   if(allHeroesDead())return;
   if(ph==='roll'){if(G.phT>.25&&still()||G.phT>11){if(G.phT>11)stopAll();G.mover=null;setPhase('settle')}}
   else if(ph==='settle'){
@@ -1907,7 +1917,7 @@ function planShot(e){const tgt=nearest(e,opponents(e).filter(o=>!(o.hid>0)));con
   const err=(e.boss?.05:e.kind==='dasher'?.08:.13)*clamp(1.6-G.wave*.07,.5,1.6);return{ang:best.a+rnd(-1,1)*err*2,p:clamp(rnd(.55,.8)+Math.min(.2,G.wave*.012)+(e.kind==='dasher'?.1:0),.4,1),arm}}
 /* ---------- your drag ---------- */
 const PULL=105;
-const canAim=()=>BM()&&G&&started&&!paused&&G.state==='fight'&&G.phase==='aim'&&G.active&&!G.active.dead&&mpMine(G.active);
+const canAim=()=>BM()&&G&&started&&!paused&&G.state==='fight'&&G.phase==='aim'&&!G.ending&&G.active&&!G.active.dead&&mpMine(G.active);
 let dragP=null;
 /* tap anything in the arena to see what spawned it */
 const PROP_SKILL={block:'tetris',portal:'portal',hole:'gravity',tnt:'tnt',stand:'standrush',pellet:'pellet',web:'spidersense',fire:'kaioken',baby:'goldenbaby',explo:'megumin',titans:'rumbling',breath:'atomic',worm:'sandworm',wormup:'sandworm'};
