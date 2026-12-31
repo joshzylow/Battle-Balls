@@ -1940,7 +1940,7 @@ function drawWeapon(e){
   else if(!e.away)blit(im,(e.x+Math.cos(e.angle)*(e.r+12))*S,(e.y+Math.sin(e.angle)*(e.r+12))*S,0,1);
 }
 function aura(e,color,n=16){const t=G.time;for(let i=0;i<n;i++){const a=i/n*6.283,k=(t*2.2+i*.37)%1,r=e.r*S+2+k*9;ctx.fillStyle=k<.5?color:color+'99';const z=k<.35?3:k<.7?2:1;ctx.fillRect(Math.round(e.x*S+Math.cos(a)*r),Math.round(e.y*S+Math.sin(a)*r-k*4),z,z)}}
-/* hero pictures in high definition: trimmed, lit from the upper left, with a dark edge */
+/* hero and enemy pictures in high definition: trimmed, lit from the upper left, with a dark edge */
 const litC=new Map();
 function litPic(im){let o=litC.get(im);if(o)return o;const N=256,P=12,[t,tx]=mk(im.width,im.height);tx.drawImage(im,0,0);let d;try{d=tx.getImageData(0,0,im.width,im.height).data}catch(e){return null}
   let x0=1e9,y0=1e9,x1=0,y1=0;for(let j=0;j<im.height;j++)for(let i=0;i<im.width;i++)if(d[(j*im.width+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
@@ -1987,7 +1987,7 @@ function drawSphere(e){
   const dw=Math.round(n*(1+sq)),dh=Math.round(n*(1-sq*.7)),x0=X-(dw>>1),y0=Y-(dh>>1),cut=Math.round(n*(1-clamp(e.hp/e.maxhp,0,1)));
   const src=art&&art.complete&&art.width?art:full,sw=src.width,sh=src.height;
   const cimg=isHero(e)?charImg(e.char):e.clone?(e.char!=null?charImg(e.char):e.sprite!=null?enemyImg(e.sprite):null):e.team==='enemy'&&e.sprite!=null?enemyImg(e.sprite):null;
-  if(cimg&&cimg.complete&&cimg.width){const cs=e.clone?Math.round(dw*.84):dw;const hd=isHero(e)&&litPic(cimg);if(hd){onHi();const z=cs*hd.size,m=X-(cs>>1)+cs/2,n=Y-(cs>>1)+cs/2;hi.imageSmoothingEnabled=true;hi.imageSmoothingQuality='high';hi.drawImage(hd.lit,m+hd.cx*cs-z/2,n+hd.cy*cs-z/2,z,z);ctx.imageSmoothingEnabled=true}else{ctx.imageSmoothingEnabled=true;ctx.drawImage(e.clone?tinted(cimg,e.tint||'rgba(165,205,255,.42)'):cimg,X-(cs>>1),Y-(cs>>1),cs,cs)}}
+  if(cimg&&cimg.complete&&cimg.width){const cs=e.clone?Math.round(dw*.84):dw;const hd=litPic(e.clone?tinted(cimg,e.tint||'rgba(165,205,255,.42)'):cimg);/* enemies and clones get the same HD lit-picture path as heroes (31 Dec 2026): without it they were drawn on the low-res arena canvas and upscaled chunky while heroes were drawn crisp on the hi canvas */if(hd){onHi();const z=cs*hd.size,m=X-(cs>>1)+cs/2,n=Y-(cs>>1)+cs/2;hi.imageSmoothingEnabled=true;hi.imageSmoothingQuality='high';hi.drawImage(hd.lit,m+hd.cx*cs-z/2,n+hd.cy*cs-z/2,z,z);ctx.imageSmoothingEnabled=true}else{ctx.imageSmoothingEnabled=true;ctx.drawImage(e.clone?tinted(cimg,e.tint||'rgba(165,205,255,.42)'):cimg,X-(cs>>1),Y-(cs>>1),cs,cs)}}
   else if(e.flash>0){ctx.drawImage(whiteOrb(r),x0,y0,dw,dh)}
   else{ctx.drawImage(orbSprite('empty',r),x0,y0,dw,dh);if(cut<n)ctx.drawImage(src,0,sh*cut/n,sw,sh*(1-cut/n),x0,y0+Math.round(dh*cut/n),dw,dh-Math.round(dh*cut/n))}
   if(e.rubber>0){ctx.fillStyle='#fff';ctx.fillRect(X-r*.6,Y-r-2,r*.6,4);ctx.fillRect(X-r*.2,Y-r-4,r*.7,6);ctx.fillRect(X+r*.3,Y-r-1,r*.4,3)}
