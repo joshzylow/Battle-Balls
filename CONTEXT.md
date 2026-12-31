@@ -172,6 +172,8 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - **Weapon growth tamped (31 Dec 2026):** repeat-buy multiplier diminishes 1+0.5*0.7^ups (converges ~x4.3 total, was x1.5 every buy forever), price +75% per previous upgrade. Secondary caps: soft velocity cap (past 950 counts 35%, hard 1250), Luffy Rubber Body diminishing capped +60%, speed bonuses additive capped x1.6, crit cap x3.25, relic/chain/Soul Harvest caps. Card damage 1.5^rarity unchanged by design.
 - **Fusion shop cards (31 Dec 2026):** fusions are purchasable shop cards priced by rarity (FUSE NOW consumes both parts at level 2+, FUSION UP levels owned, NEEDS BOTH PARTS otherwise), entering skill pool at 50% weight when eligible/owned. WP-to-upgrade-fusion flow deleted; Fusions screen recipes-only.
 - **Skill levelling + Active rule (31 Dec 2026):** skill efficacy already scaled with level; UI now states it ("stronger effect, +N max health"). Active = tap-to-arm only; Avada Kedavra, Soul Harvest, Capture! relabelled Passive (Arc Reactor no longer boosts them).
+- Portrait fight size: on phones the arena is limited by height (Chrome's top bar leaves about 412x743), so every rem in the hero rows shrinks it. The hero portrait is absolutely placed so it never sets the row height. Check the arena at 412x743 after any fight panel change: at least 313 px wide.
+- Turn order seats are cached by wave, fighter, turn AND who the fighter is, because Continue swaps the heroes after the first draw.
 
 ## Bug and balance pass (31 Dec 2026, Singapore time)
 
