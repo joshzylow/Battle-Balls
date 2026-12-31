@@ -184,6 +184,16 @@ Josh asked for this overnight ("do the relevant fixes autonomously"). Numbers, m
 - **Skill and relic numbers:** outliers were pulled in both directions; the live numbers are in `SKILLS`, `FUSIONS` and `RELICS`. Zenkai Boost also fires once a wave when its owner drops below half health. Heart Container adds 12 health a wave.
 - **Fixed:** page freeze when an aim line met two linked rails (`trace` uses each rail once); enemy clones, ghouls and captured orbs now expire; burn no longer eats barriers; counters of Second Wind, Undying, Horcrux and Zenkai show their real state.
 
+## Legends: heroes sold in the shop (31 Dec 2026)
+
+Josh: gate some heroes behind waves, make them stronger with better skills, and let the player select and buy them in the shop.
+
+- **Nine existing heroes are legends** (`LEGEND`, char: wave to beat): Killua, Guts 5; Kratos, Raiden Shogun 10; Gojo, Frieren 15; Goku, Netero 20; Saitama 25. They are never offered at the start of a run (`STARTERS` is the other 23, solo and rooms). The gate is per run: beat the wave and the shop's **Heroes** button (`showLegends`, `L.tab='heroes'`) sells them for the rest of that run.
+- **Buying** (`buyLegend`): costs WP only, no pick. Price `legPrice` = 100 + 2 x wave x (5 + wave): 200, 400, 700, 1100, 1600. The legend takes the place of a hero the player chooses and keeps that hero's weapon, skills, levels and forks. In a room it is the `legend` intent, for the player whose pick it is.
+- **Stats:** 25% more health (`BAL.legHp`, also on the health gained per wave), 15% more weapon and crash damage (`BAL.legHit`).
+- **Passives** (these replace the older descriptions elsewhere in this file): Killua keeps all his speed when piercing and chains lightning; Guts up to +80% and survives the first killing blow each wave (`gutsUp`); Kratos +40% crashes and 8% heal below half health; Raiden's kills ready all skills and move her up (`musou`, once per turn); Gojo also has 3 turns shorter cooldowns and a wave barrier; Frieren +30% skill damage, +60% on bosses; Goku up to +100% crashes and Super Saiyan once a wave below half (`ssj`: heal 30%, moves up, +30% damage, gold aura); Netero's palm every 2nd bounce hits an area; Saitama +150% every 3rd shot. Their Tag skills are stronger too (`CHAR_TAG`, `fireCharTag`). Renamed so no name is used twice: Saitama's passive is Consecutive Normal Punches, Frieren's is Mana Suppression.
+- Gates, prices and strength are Claude's choices, not confirmed by Josh.
+
 ## Working rules
 
 - Vet every change after making it before showing me: render at mobile size (~430px) and desktop, screenshot-check loot/build/arena, and run a simulated wave (`?auto&sim=15`) to confirm fights resolve and loot appears. Say plainly what was not runtime-tested. Duplicated markers/buttons look unprofessional.
