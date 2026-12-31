@@ -39,7 +39,7 @@ Character passives: Gojo is Six Eyes (skills need 1 fewer), Kirby fires a skill 
 
 ## Relics and level bonuses (30 Dec 2026)
 
-- **Relics** (`RELICS`, 21): team-wide, one of each per run, never level. Stat boosts, regen and conditional buffs. Beating a boss gives a free choice of 1 of 3 (`G.relicPick`, `showRelics`); otherwise a relic can be the third shop card (`BAL.relicChance`, price `BAL.relic`). All damage relics live in `relicMul`; other hooks test `has(id)`. Icons are in `RELIC_IMG`.
+- **Relics** (`RELICS`, 51 since 31 Dec 2026, see "Relic row"): team-wide, one of each per run, never level. Stat boosts, regen and conditional buffs. Beating a boss gives a free choice of 1 of 3 (`G.relicPick`, `showRelics`); otherwise a relic can be the third shop card (`BAL.relicChance`, price `BAL.relic`). All damage relics live in `relicMul`; other hooks test `has(id)`. Icons are in `RELIC_IMG`.
 - **Fused upgrades:** the Fusions screen sells levels for an owned fusion (`upgradeFused`, `upPrice` = 30 + 20 per level). It does not use up a pick. Two heroes may own the same fusion.
 - **Level bonuses** (`PERKS`, `perksOf`, `firePerks`): at level 5 and 10 a skill gains a new effect. Each fusion has its own pair, every other loot skill gets the pair for its kind (1 fewer to charge or 1 turn less CD, then goes off twice; passives block the first hit, then act earlier). Fusions also get a shorter CD from level 15. Heroes only, and weapon skills have none. A new fusion needs a `PERKS` entry.
 
@@ -219,3 +219,17 @@ Built on Claude's 3d31bf4. Decisions: no half-level swaps; win at wave 30; forks
 - **Infinity Gauntlet nerfed**: Snap 22%+5%/level max health → 10%+2.5%/level (cap level 6, elites still x0.4), cooldown 26s → 30s.
 - Per-wave hero timers in `G.turns` (such as `ctReady`) must be reset in `spawnWave`, because turns restart at 0. MP: new state is plain data on G/entities (forks, forkQ, won, wpA) so snapshots carry it; jail state derives from turns. Rooms with forks tested with two browsers on the emulator; not on real phones.
 - **Pinball rail look (31 Dec 2026):** `railArt` draws the ramp once per arena (shadow picture + chrome wire ramp picture), `drawRails` stamps both and lights the lamps. Gold flared mouth = way in, green tips = way out, arrows run gold to green. Two rails that are each other reversed (Rail Yard) are drawn as one two-way ramp with gold at both ends. `railLift` is the drawn height, low on crossing ramps so the stone wall stays visible; `railRide` lifts a riding orb by the same amount. Drawing only: paths, capture and speeds are untouched.
+
+## Relic row: 51 relics that work in order (31 Dec 2026)
+
+Josh asked for a relic menu where the order can be swapped, and 30 new relics with Balatro and Batomon style synergies.
+
+- **Order is the rule** (`relicMul`, `relicPower`, `RM`): relics work left to right. A `+` relic adds to the running total, an `x` relic multiplies what is there so far, so `+` before `x` is stronger. The 21 older relics keep their numbers and count as `x`. Past x3 the total counts half, and x5 is the ceiling (`relicCap`). Everything that grows has its own cap too: no relic may grow without limit.
+- **This shot** (`G.sh`, reset in `unitStart`): b wall bounces, c crashes, n tags, t heroes tagged, s skills fired. Hooks are wrappers next to `relicHit`, so the fight code stays as it was.
+- **Run counters** (`G.rg`, saved with the run): candy, stuff, suit, star, pack. Give a new growing relic a key here and a cap in `RM`.
+- **Copies** (`relicAt`, `relicRow`, `rn`): Mirror Shield copies the relic on its right, Ditto the first one. `NOCOPY` lists relics that change a rule once. Count a relic with `rn(id)`, not `has(id)`, when a copy should double it.
+- **Attack relics** (`relicHit`) hit through `G.scheduled`; Double Cherry and Wildfire Jar only affect attacks on their left.
+- **Offers:** relics that need company (`NEEDS`) only appear once you hold it. `RW` lists which relics work together, for the "Works with your" line.
+- **Menu** (`relicInfo`): opens from the fight panel and the shop. Drag, or First, Left, Right, Last. The label under each relic is its best value in this order. Only `orderRelics` changes the order: between shots, in the shop or on the fight choice. In a room any player on the heroes' side may do it (`order` intent).
+- The gold number beside Relics in the fight panel is what the row is worth on this shot, before bonuses that depend on the target or kind of hit.
+- Icons: 12x12 pixel maps at 3x, same style and background as the first 21.
