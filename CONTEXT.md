@@ -26,6 +26,7 @@ You are helping me develop **Battle Balls** (renamed from Orb of Ages on 30 Dec 
   - Whose orb it is shows as a big number in the player's colour (`PCOL`), not a ring: Joshua dropped the rings.
   - Round flow: `ffaRound`, `ffaOut` (player knocked out), `ffaEnd` (places, points, WP, shops), `ffaBoard` (leaderboard), `ffaPicked`, `ffaNext`. All shop at once on their own screen; the host carries out others' actions in `ffaIntent` with `FS` set, so nothing draws or sounds on the host.
   - `G.wave` climbs 4 a round and sets card strength and slots; show rounds with `wvN`. Numbers: `BAL.pv*`. The computer plays and shops for anyone gone over 15 s.
+- **Turn order strip** (31 Dec 2026, Josh: shrink it, bigger arena): on upright screens it has no label row and no health bars; the arena takes the height.
 - **Swipes on phones** (31 Dec 2026): search for "goes back a page". The overlays sit inside `#app`, so the block on touch moves skips `.overlay`, or no menu scrolls. The arena cancels `touchstart`, so touch makes no `click` there; taps are passed on in `touchend`. A new sideways-scrolling area must set `overflow-x:auto` or its swipes are blocked. Not tested on a real iPhone.
 - **Pictures are smooth** (31 Dec 2026): `img` is no longer drawn with hard pixels, since all icons are HD. The arena canvas still is.
 - **Menu motion** (31 Dec 2026): search for "menu motion". It watches the overlays and sheets, so new screens need no calls; use `translate` and `scale`, not `transform`. Under a quarter second each, off with reduced motion.
