@@ -240,6 +240,7 @@ Josh asked for relics that work like Balatro jokers: "max equip 6, and positioni
 40 relics: 33 kept, 7 new, 18 plain stat relics retired.
 
 - **Slots** (`ROW`, `rowUsed`, `canTake`): six. A relic with the `ghost` finish (Weightless) takes none. A full row must sell before it can buy. `sellRelic` pays back half, between shots, in the shop or on the fight choice.
+- **Empty slots** (`relicSlots`, `G.rp`): a relic can sit in any slot. `G.relics` is still the order and all rules read it, so gaps are skipped: neighbours are the next relic along. Only Weathervane reads the slot number (`slotAt`).
 - **Levels** (`G.rl`, `lvOf`, `RMAX` 3): a copy raises the level in the same slot. Every relic has `d(l)` for its text and a row in `RV` for its numbers; most change a rule at level 3. A fourth number is only reached beside a Tuning Fork (`lvAt`).
 - **Order** (`relicPower`, `RM`): left to right, `+` adds, `x` multiplies what is there. The first relic works twice on a shot's first crash, the last one twice on its closing hit (`relicShotEnd`, dealt as extra damage). Past `BAL.rowSoft` (x6) the total counts half, `BAL.rowMax` (x12) is the ceiling.
 - **Copies** (`relicAt`, `rows`, `rmax`): Mirror Shield and Ditto copy at their own level. Count relics with `rows(id)`, never `has(id)`, so copies, levels and switched-off relics count right. `NOCOPY` lists those a copy does nothing with.
