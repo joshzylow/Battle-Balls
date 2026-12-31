@@ -2110,7 +2110,6 @@ const miniBadge=(t,x,y,c)=>text(t,x+1,y+1,c);
 function drawSphere(e){
   if(e.dead||e.eaten>0)return;const hid=e.hid>0;if(hid)ctx.globalAlpha=.3+.12*Math.sin(G.time*14);const X=px(e.x),Y0=px(e.y),Y=Y0-(e.choke>0?12:0)-railRide(e),r=Math.round(e.r*S),p=isP(e),t=G.time;
   ctx.fillStyle='#17120f66';for(let j=0;j<5;j++)ctx.fillRect(X-r+3+j*2,Y0+r-1+j,(r-3-j*2)*2,1);
-  if(e.pl!=null){onHi();for(const[w,c]of[[5.5,INK],[3,PCOL[e.pl]]]){hi.lineWidth=w;hi.strokeStyle=c;hi.beginPath();hi.arc(X,Y,r+2.5,0,6.2832);hi.stroke()}}/* versus: the ring says whose orb this is */
   // one transformation aura at a time, strongest first
   const au=e.rubber>0?'#ffffff':e.kaioken>0?'#ff5a4a':e.bankai>0?'#ff9ec4':e.phoenix>0?'#5ac8ff':e.ssj?'#ffd34d':skillLv(e,'ultrainstinct')?'#dfe8f2':null;if(au)aura(e,au);
   if(e.phoenix>0){/* Blue Phoenix is an aura, not a bird: coded blue flames + feather motes rising round the orb, behind the sprite (Joshua, 31 Dec 2026) */
@@ -2144,7 +2143,9 @@ function drawSphere(e){
   let up=Y-r-9;
   if(e.boss){const w=44,f=clamp(1-e.bossT/e.boss.every,0,1);ctx.fillStyle=INK;ctx.fillRect(X-w/2-1,up-3,w+2,6);ctx.fillStyle=f>.85&&Math.floor(t*10)%2?'#fff':'#ff6a55';ctx.fillRect(X-w/2,up-2,Math.round(w*f),4);up-=11}
   ctx.globalAlpha=1;if(hid)circ(X,Y,r+5+Math.sin(t*6)*2,'#f2b73a',2,2);
-  if(isHero(e)){miniBadge(String((e.pl!=null?e.pl:e.hero)+1),X-r+1,Y-r+1,heroCol(e));
+  /* versus: a big number in the player's colour says whose orb this is, on clones too. No ring (Joshua, 31 Dec 2026) */
+  if(e.pl!=null){const u=PW/372,x=X-r*.78,y=Y-r*.72;onHi();hi.font=`700 ${19*u}px ${JF}`;hi.textAlign='center';hi.textBaseline='middle';hi.lineJoin='round';hi.lineWidth=5*u;hi.strokeStyle=DARK;hi.strokeText(e.pl+1,x,y);hi.fillStyle=PCOL[e.pl];hi.fillText(e.pl+1,x,y)}
+  if(isHero(e)){if(e.pl==null)miniBadge(String(e.hero+1),X-r+1,Y-r+1,heroCol(e));
     if(e===G.active&&G.phase==='aim')circ(X,Y,r+6+Math.sin(t*5)*2,heroCol(e),2,4)}
 }
 const whC={};function whiteOrb(r){if(whC[r])return whC[r];const n=r*2+3,[c,x]=mk(n,n);x.drawImage(orbSprite('empty',r),0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff6e6';x.fillRect(0,0,n,n);return whC[r]=c}
