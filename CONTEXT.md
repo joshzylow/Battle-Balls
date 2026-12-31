@@ -162,7 +162,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - Test hooks: `?auto`, `?wave=N`, `?loot`, `?next` (fight choice), `?sim=SECONDS`, `?demo`, `?fusions`, `?archive`, and `?bot=SECONDS&seed=S&stop=loot|loot2|hero2|hero3|waveN` (dumb auto-player; result JSON in `window.__bot` and the document title, errors in `window.__errs`). `window.__game()` returns state.
 - **Continue:** `saveRun` runs at each wave's start and on every shop, relic and fight-choice screen (`at`). `restoreRun` puts you back on that same screen with the same cards, lock, picks left and WP, or in the same fight, hard included. A lost run is cleared, so Continue only resumes a run that is still alive. A new run field that must survive a refresh goes in both.
 - Screens: the fight and the loot screen each fit one phone screen with no scrolling, checked at 360x600, 390x664 and 430x932. Loot cards say NEW WEAPON or WEAPON UP (blue, round icon) and NEW SKILL, SKILL UP or SWAP SKILL (purple, square icon). Everything is tappable, and the build row is patched in place (never rebuilt each frame) so taps are not lost.
-- **Who fired what:** see Signs under UI rules. A trigger also rings the fighter, flashes its slot or enemy card, and sounds different for each side.
+- **Who fired what:** see Skill feed under UI rules. A trigger also rings the fighter, flashes its slot or enemy card, and sounds different for each side.
 - **Boxes:** every explanation is split into labelled boxes (`box`, `skillBox`): what changes, the skill (header in its tag colour with trigger and cooldown, shown as "12s CD"), combos, set bonus, fusion. Do not go back to loose paragraphs.
 - Look: pixel art everywhere, one notched frame style (`.fr`), no emoji, no gradients, no rounded corners. Keep the COLLIDE, BOUNCE, ACTIVE and PASSIVE tags on every skill.
 
@@ -255,7 +255,7 @@ Joshua: Lara still had magenta after the fringe fix. Cause: enclosed background 
 
 Hold every UI change to these twelve:
 
-1. Show each skill once, in its owner's colour, off fighters and other signs. Every icon stays visible.
+1. Show each skill once, in its owner's colour, in the corners of the arena, never beside or over the fighters (Josh, 31 Dec 2026). Every icon stays visible.
 2. One colour, one meaning. 3. One gold button per screen; equal choices look equal. 4. Say what a choice changes before the player pays.
 5. Rarity reads at a glance. 6. Big rewards get a short moment, tap to skip. 7. Real names, no code words.
 8. Text at least 12.5px on a 390px phone, contrast 4.5 to 1. 9. Press areas at least 44px on a 390px phone. 10. Whole-number pixels.
@@ -263,7 +263,8 @@ Hold every UI change to these twelve:
 
 How the game does it:
 
-- **Signs** (`pop`, `layoutSigns`, `drawSigns`): one sign per fighter lists each skill it fired (icon and name), with relics as small icons. It picks the clearest spot near its owner and a dotted line joins them. `pop(e,id)` takes a skill id, `tag:<hero>` or `relic:<id>`. The old name feed is gone. Never add a second callout for a skill.
+- **Skill feed** (`pop`, `layoutSigns`, `drawSigns`): Josh asked for the old corner indicators back in place of signs beside each fighter. Yours sit along the bottom, enemies along the top, in the left or right corner, whichever is clear of fighters. The newest two show icon and name; older skills and relics shrink to icons. The fighter itself gets only a short ring. `pop(e,id)` takes a skill id, `tag:<hero>` or `relic:<id>`. Never add a second callout for a skill.
+- **Hero numbers and enemy letters** (`miniBadge`): one small character on a dark patch, no frame. Josh asked for them smaller. An enemy's patch turns red when it acts before your next hero.
 - **Numbers** (`hitText`): hits on one target add up into one number. `floatText` shows a word once and picks its own colour (cream, green for gain, red for harm). The turn order strip alone says UP or DOWN. Banners choose the emptiest band.
 - **Colours:** gold = press it or selected (so Active skills too). Green = gain. Red = enemy or harm. Heroes: teal, violet, cobalt. Skill types: Collide orange, Bounce sky, Active gold, Passive stone, Tag pink. Everything else is cream or brown.
 - **Rarity:** ten power tiers, five looks (`lookOf`, `stars`): stone, bronze, steel, platinum, prism, with 1 to 5 stars. Tiers above Legendary read "Legendary +1" and so on. Weapons are round on slate, skills square on brown.

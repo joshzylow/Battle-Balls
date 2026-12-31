@@ -1865,7 +1865,7 @@ function drawAimUnder(){if(!BM()||G.state!=='fight')return;const p=G.active;if(!
   const au=G.aimU||mpSeen();if(G.phase==='aim'&&au)drawArrow(p,au.a,au.p,trace(p,au.a,1,{stop:1,bounces:0}),!isHero(p));
   else if(G.phase==='foeAim'){const e=G.queue[0];if(e&&!e.dead&&e.plan){const f=foeAimNow(e);drawArrow(e,f.a,f.p,trace(e,f.a,1,{stop:1,bounces:0}),1)}}}
 function drawAim(){if(!BM()||!G||G.state!=='fight')return;const p=G.active,t=G.time,soon=beforeYou();if(!p)return;
-  for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);ctx.fillStyle=INK;ctx.fillRect(x-7,y-7,15,15);ctx.fillStyle=go?'#e2483c':'#7a6a54';ctx.fillRect(x-6,y-6,13,13);text(e.letter,x+1,y+1,'#ffffff')}
+  for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);miniBadge(e.letter,x,y,go?'#ffffff':'#d9c7a4',go?'#c43a30':'#241c16a6')}
   if(G.phase==='aim'){if(MP.on&&(!mpMine(p)||!G.aimU)){circ(px(p.x),px(p.y),px(p.r)+5+Math.sin(t*5)*2,isHero(p)?heroCol(p):FOE,2,4);return}
     const u=G.aimU;if(!u){const k=(t*1.1)%1.6,X=px(p.x),Y=px(p.y);circ(X,Y,px(p.r)+5+Math.sin(t*5)*2,heroCol(p),2,4);if(G.turn===1&&G.wave<3){const yy=Y+Math.min(1,k)*34;ctx.fillStyle=INK;ctx.fillRect(X-5,yy+18|0,11,11);ctx.fillStyle='#fff6e6';ctx.fillRect(X-3,yy+20|0,7,7);text('DRAG BACK, LET GO',PW/2,Y-px(p.r)-22,'#f6e7c4')}return}
     const tr=trace(p,u.a,1,{stop:1,bounces:0});if(tr.hit)circ(px(tr.hit.x),px(tr.hit.y),px(tr.hit.r)+4,'#ffd34d',2,4);
@@ -1971,6 +1971,8 @@ function drawRails(){if(!G.arena.rails)return;ctx.save();ctx.imageSmoothingEnabl
 /* how far a riding orb is drawn above its floor spot: it settles in at both ends of the track */
 function railRide(e){if(!e.rail)return 0;const p=arenaRails()[e.rail.r];if(!p||!isFinite(e.rail.s))return 9;return Math.round(9*clamp(Math.min(e.rail.s,p.len-e.rail.s)/24,0,1))}
 const tintC=new Map();function tinted(im,col){const key=im.src.slice(-40)+col;let o=tintC.get(key);if(o)return o;const[c,x]=mk(im.width,im.height);x.imageSmoothingEnabled=true;x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,im.width,im.height);tintC.set(key,c);return c}
+/* the small number on a hero and letter on an enemy: just the character on a small dark patch */
+function miniBadge(t,x,y,c,bg){ctx.fillStyle=bg;ctx.fillRect(Math.round(x)-4,Math.round(y)-5,9,11);text(t,x+1,y+1,c)}
 function drawSphere(e){
   if(e.dead||e.eaten>0)return;const hid=e.hid>0;if(hid)ctx.globalAlpha=.3+.12*Math.sin(G.time*14);const X=px(e.x),Y0=px(e.y),Y=Y0-(e.choke>0?12:0)-railRide(e),r=Math.round(e.r*S),p=e.team==='player',t=G.time;
   ctx.fillStyle='#17120f66';for(let j=0;j<5;j++)ctx.fillRect(X-r+3+j*2,Y0+r-1+j,(r-3-j*2)*2,1);
@@ -2007,7 +2009,7 @@ function drawSphere(e){
   let up=Y-r-9;
   if(e.boss){const w=44,f=clamp(1-e.bossT/e.boss.every,0,1);ctx.fillStyle=INK;ctx.fillRect(X-w/2-1,up-3,w+2,6);ctx.fillStyle=f>.85&&Math.floor(t*10)%2?'#fff':'#ff6a55';ctx.fillRect(X-w/2,up-2,Math.round(w*f),4);up-=11}
   ctx.globalAlpha=1;if(hid)circ(X,Y,r+5+Math.sin(t*6)*2,'#f2b73a',2,2);
-  if(isHero(e)){const bx=X-r-2,by=Y-r-2;ctx.fillStyle=heroCol(e);ctx.fillRect(bx-1,by-1,15,15);ctx.fillStyle='#3a2c20';ctx.fillRect(bx,by,13,13);text(String(e.hero+1),bx+7,by+7,'#ffffff');
+  if(isHero(e)){miniBadge(String(e.hero+1),X-r+1,Y-r+1,heroCol(e),'#241c16a6');
     if(e===G.active&&G.phase==='aim')circ(X,Y,r+6+Math.sin(t*5)*2,heroCol(e),2,4)}
 }
 const whC={};function whiteOrb(r){if(whC[r])return whC[r];const n=r*2+3,[c,x]=mk(n,n);x.drawImage(orbSprite('empty',r),0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff6e6';x.fillRect(0,0,n,n);return whC[r]=c}
@@ -2110,29 +2112,28 @@ const CORAL='#e0654c',PAPER='#f6ead0',DARK='#241c16',sideK=e=>e.team==='player'?
 function iconCard(id,x,y,z,c){hi.fillStyle=DARK;hi.fillRect(x-z/2-3.4,y-z/2-3.4,z+6.8,z+6.8);hi.fillStyle=c;hi.fillRect(x-z/2-2.2,y-z/2-2.2,z+4.4,z+4.4);hi.fillStyle='#2a231c';hi.fillRect(x-z/2-.6,y-z/2-.6,z+1.2,z+1.2);const im=skillImg(id);if(im&&im.complete&&im.width){hi.imageSmoothingEnabled=true;hi.drawImage(im,x-z/2,y-z/2,z,z);hi.imageSmoothingEnabled=false}}
 /* the ring round a fighter at the moment its skill goes off */
 function drawRingsOf(){onHi();for(const p of G.pops)if(p.t<.35&&!p.e.dead&&!p.id.startsWith('relic:')){const k=p.t/.35;hi.globalAlpha=1-k;hi.lineWidth=5*(1-k)+1;hi.strokeStyle=sideK(p.e);hi.beginPath();hi.arc(p.e.x*S,p.e.y*S,p.e.r*S+4+k*30,0,6.2832);hi.stroke()}hi.globalAlpha=1}
-/* ONE SIGN PER FIGHTER. It lists each skill once, icon and name, and small icons for older skills and relics.
-   It stands in the clearest spot near its owner, off every fighter and every other sign, and a dotted line joins them */
-const signAt=new WeakMap(),relicPic={};let signs=[];
+/* SKILL FEED IN THE CORNERS. Yours along the bottom, enemies along the top. The newest two show icon and name,
+   older ones and relics shrink to icons beside them. Each side takes its left or right corner, whichever is clearer of fighters, and changes only when a fighter rolls into it and the other is empty */
+const relicPic={},feedSide={};let signs=[];
 const boxOf=e=>{const r=e.r*S+3;return[e.x*S-r,e.y*S-r-4,r*2,r*2+9]},lap=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));
 function signPic(id){if(id.startsWith('tag:'))return charImg(+id.slice(4));if(id.startsWith('relic:')){const k=id.slice(6);if(!relicPic[k]){relicPic[k]=new Image();relicPic[k].src=RELIC_IMG[k]}return relicPic[k]}return skillImg(id)}
 const signName=id=>id.startsWith('tag:')?CHAR_TAG[+id.slice(4)].name:SKILL[id].name;
-function layoutSigns(){signs=[];if(!G.pops.length)return;const by=new Map(),u=PW/372,men=[...G.heroes,...G.enemies,...G.clones].filter(e=>!e.dead&&!(e.off>0)).map(boxOf),now=performance.now();
-  for(const p of G.pops)if(!p.e.dead){if(!by.has(p.e))by.set(p.e,[]);by.get(p.e).push(p)}
-  hi.save();hi.setTransform(HK,0,0,HK,0,0);hi.font=`${15*u}px ${JF}`;
-  for(const[e,L]of by){const sk=L.filter(p=>!p.id.startsWith('relic:')),rows=sk.slice(-3),small=[...sk.slice(0,-3),...L.filter(p=>p.id.startsWith('relic:'))].slice(-7),rh=21*u,pad=4*u,
-      w=Math.ceil(Math.max(...rows.map(p=>rh+10*u+hi.measureText(signName(p.id)).width),small.length*18*u+pad*2)),h=Math.ceil(rows.length*rh+(small.length?19*u:0)+pad),A=signAt.get(e)||{};
-    const blocked=b=>men.reduce((s,m)=>s+lap(b,m),0)+signs.reduce((s,q)=>s+lap(b,q.b)*3,0);
-    let b=A.b&&now-A.t<400?[A.b[0],A.b[1],w,h]:null;if(b){b[0]=clamp(b[0],2,PW-w-2);b[1]=clamp(b[1],2,PH-h-2);if(blocked(b)>8){A.bad=A.bad||now;if(now-A.bad>90)b=null}else A.bad=0}
-    if(!b){let best=1e9;const X=e.x*S,Y=e.y*S;for(let y=2;y<=PH-h-2;y+=7)for(let x=2;x<=PW-w-2;x+=9){const c=[x,y,w,h],dx=Math.max(x-X,0,X-x-w),dy=Math.max(y-Y,0,Y-y-h),v=blocked(c)*4+Math.hypot(dx,dy)+(A.b?Math.hypot(x-A.b[0],y-A.b[1])*.25:0);if(v<best){best=v;b=c}}A.bad=0}
-    if(!b)b=[2,2,w,h];signAt.set(e,{b,t:now,bad:A.bad});signs.push({e,b,rows,small,rh,pad,u})}
+function layoutSigns(){signs=[];const u=PW/372,rh=23*u,men=[...G.heroes,...G.enemies,...G.clones].filter(e=>!e.dead&&!(e.off>0)).map(boxOf);
+  hi.save();hi.setTransform(HK,0,0,HK,0,0);hi.font=`${16*u}px ${JF}`;
+  for(const mine of[false,true]){const seen=new Set(),L=G.pops.filter(p=>(p.e.team==='player')===mine).sort((a,b)=>a.t-b.t).filter(p=>{const k=(mine?p.e.id:'')+p.id;return!seen.has(k)&&seen.add(k)});
+    if(!L.length){feedSide[mine]=null;continue}
+    const sk=L.filter(p=>!p.id.startsWith('relic:')),big=sk.slice(0,2),small=[...sk.slice(2),...L.filter(p=>p.id.startsWith('relic:'))].slice(0,8),z=17*u,out=big.map((p,i)=>({p,w:Math.ceil(rh+11*u+hi.measureText(signName(p.id)).width),h:rh-2*u,y:i*rh}));
+    if(small.length)out.push({small,w:Math.ceil(small.length*(z+2*u)+2*u),h:z+2*u,y:big.length*rh});
+    const place=right=>out.map(o=>[right?PW-o.w-3:3,mine?PH-3-o.y-o.h:3+o.y,o.w,o.h]),cost=B=>B.reduce((s,b)=>s+men.reduce((q,m)=>q+lap(b,m),0),0);
+    const cl=cost(place(false)),cr=cost(place(true));if(feedSide[mine]==null)feedSide[mine]=cr<cl;else if((feedSide[mine]?cr:cl)>60&&!(feedSide[mine]?cl:cr))feedSide[mine]=!feedSide[mine];
+    const right=feedSide[mine];place(right).forEach((b,i)=>signs.push({...out[i],b,right,u,z,over:men.some(m=>lap(b,m)>30)}))}
   hi.restore()}
-function drawLeads(){layoutSigns();for(const{e,b}of signs){const X=e.x*S,Y=e.y*S,x=clamp(X,b[0],b[0]+b[2]),y=clamp(Y,b[1],b[1]+b[3]),d=Math.hypot(x-X,y-Y),n=Math.floor(d/5);ctx.fillStyle=sideK(e);for(let i=1;i<n;i++)ctx.fillRect(Math.round(X+(x-X)*i/n)-1,Math.round(Y+(y-Y)*i/n)-1,2,2)}}
-function drawSigns(){if(!signs.length)return;onHi();for(const{e,b,rows,small,rh,pad,u}of signs){const c=sideK(e),[x,y,w,h]=b;
-    hi.globalAlpha=1;hi.fillStyle=DARK;hi.fillRect(x-1,y-1,w+2,h+2);hi.fillStyle=c;hi.fillRect(x,y,w,h);hi.fillStyle='#241c16';hi.fillRect(x+3*u,y+1.5*u,w-4.5*u,h-3*u);
-    const pic=(id,X,Y,z)=>{const im=signPic(id);if(im&&im.complete&&im.width){hi.imageSmoothingEnabled=true;hi.imageSmoothingQuality='high';hi.drawImage(im,X,Y,z,z);hi.imageSmoothingEnabled=false}};
-    hi.font=`${15*u}px ${JF}`;hi.textAlign='left';hi.textBaseline='middle';
-    rows.forEach((p,i)=>{const Y=y+pad/2+i*rh;if(p.t<.16){hi.fillStyle=c;hi.fillRect(x,Y,w,rh)}pic(p.id,x+5*u,Y+1.5*u,rh-3*u);hi.fillStyle=p.t<.16?DARK:PAPER;hi.fillText(signName(p.id),x+rh+5*u,Y+rh/2)});
-    small.forEach((p,i)=>pic(p.id,x+5*u+i*18*u,y+pad/2+rows.length*rh+1*u,16*u))}
+function drawSigns(){if(!signs.length)return;onHi();hi.textAlign='left';hi.textBaseline='middle';
+  const pic=(id,X,Y,z)=>{const im=signPic(id);if(im&&im.complete&&im.width){hi.imageSmoothingEnabled=true;hi.imageSmoothingQuality='high';hi.drawImage(im,X,Y,z,z);hi.imageSmoothingEnabled=false}},gone=p=>clamp((1.5-p.t)/.25,0,1);
+  for(const{p,small,b,right,u,z,over}of signs){const[x0,y,w,h]=b,see=over?.6:1;
+    if(small){small.forEach((q,i)=>{const X=x0+i*(z+2*u);hi.globalAlpha=gone(q)*see;hi.fillStyle=sideK(q.e);hi.fillRect(X,y,z+2*u,z+2*u);hi.fillStyle=DARK;hi.fillRect(X+u,y+u,z,z);pic(q.id,X+u,y+u,z)});continue}
+    const c=sideK(p.e),x=x0+(p.t<.12?(1-p.t/.12)*(w+8)*(right?1:-1):0);hi.font=`${16*u}px ${JF}`;hi.globalAlpha=gone(p)*see;hi.fillStyle='rgba(36,28,22,.9)';hi.fillRect(x,y,w,h);hi.fillStyle=c;hi.fillRect(right?x+w-3*u:x,y,3*u,h);
+    pic(p.id,x+(right?2:5)*u,y+u,h-2*u);hi.fillStyle=PAPER;hi.fillText(signName(p.id),x+h+(right?4:7)*u,y+h/2)}
   hi.globalAlpha=1}
 /* numbers and words take the clearest place beside their fighter: off signs, faces, health numbers and each other */
 function drawTexts(){if(!G.texts.length)return;const men=[...G.heroes,...G.enemies,...G.clones].filter(e=>!e.dead),used=signs.map(s=>[s.b,3]);for(const e of men){const b=boxOf(e);used.push([b,1]);used.push([[e.x*S-16,e.y*S+e.r*S*(isHero(e)?.95:.48)-6,32,11],3])}
@@ -2146,7 +2147,7 @@ function draw(){
   ctx.save();const k=G.shake||0;if(k>.5)ctx.translate(Math.round(fx(-k,k)*.6),Math.round(fx(-k,k)*.6));
   ctx.drawImage(floor(G.arenaId||'open'),0,0);
   drawArenaFx();drawArenaState();for(const d of G.domains)drawDomain(d);for(const p of G.props)drawProp(p,true);
-  drawAimUnder();drawLeads();for(const e of[...G.enemies,...G.clones,...G.heroes])drawSphere(e);
+  drawAimUnder();layoutSigns();for(const e of[...G.enemies,...G.clones,...G.heroes])drawSphere(e);
   for(const e of G.enemies)if(e.boss&&!e.dead&&e.wpA!=null){const X=(e.x+Math.cos(e.wpA)*e.r)*S,Y=(e.y+Math.sin(e.wpA)*e.r)*S;
     circ(X,Y,10,INK,4);circ(X,Y,9,'#ffd34d',3);disc(X,Y,4,'#fff6e6')}
   if(G.slow){ctx.globalAlpha=.16*Math.min(1,G.slow.t*3);ctx.fillStyle='#1c9a3c';ctx.fillRect(0,0,PW,PH);ctx.globalAlpha=.55*Math.min(1,G.slow.t*3);for(let i=0;i<PW;i+=14){const y=(G.time*70+i*37)%(PH+90)-60;ctx.fillStyle=i%28?'#2f9a4a':'#5df07a';for(let k=0;k<7;k++)ctx.fillRect(i+(k*5+i)%3,Math.round(y+k*8),(k+i)%2?3:5,5)}ctx.globalAlpha=1}
