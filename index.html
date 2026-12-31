@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Battle Balls"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Battle Balls</title>
 <style>
 /* Source Sans 3 (SS) and Exo 2 (EX): SIL Open Font License 1.1 */
@@ -17,6 +17,7 @@ html{font-size:clamp(8.2px,min(100vw / 39,100dvh / 66),42px);-webkit-text-size-a
 :root{--ink:#15161c;--bg:#0d0f18;--cream:#f3f3f5;--dim:#c3c6d2;--gold:#ffc83d;--red:#ff6a5a;--green:#7ff0c4;--prism:linear-gradient(90deg,#ffb3c6,#ffe0a3,#c3f0b8,#aee3ff,#d9c2ff);--t1:1.4rem;--t2:1.7rem;--t3:2rem;--t4:3rem}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 b,strong{font-weight:700}h1,h2,h3,h4,p{margin:0;font-weight:700}u,em,i{text-decoration:none;font-style:normal}
+html,body{overscroll-behavior:none}#app{touch-action:none}
 body{margin:0;background:var(--bg) radial-gradient(circle at 80% 0,#26305a,#0d0f1800 60%) no-repeat;color:var(--cream);font:600 var(--t2)/1.2 SS,sans-serif;letter-spacing:0;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}button:focus-visible,summary:focus-visible,input:focus-visible{outline:0.3rem solid var(--gold);outline-offset:0.2rem}
 img{image-rendering:pixelated}img.ch,.tc img,.chr img{image-rendering:auto;object-fit:contain}.ic{width:1.8rem;height:1.8rem;vertical-align:-0.3rem}
@@ -1983,6 +1984,18 @@ cv.addEventListener('pointerup',ev=>{const tap=tapP&&performance.now()-tapP.t<40
   if(tap&&G&&started&&G.state==='fight'){const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)*W/r.width,y=(ev.clientY-r.top)*H/r.height;
     if(inspectAt(x,y)){dragP=null;G.aimU=null;return}}
   if(!dragP||dragP.id!==ev.pointerId)return;if(canAim()){aimAt(ev);const u=G.aimU;G.aimU=null;if(u){dragged=performance.now();playerShoot(u.a,u.p)}}dragP=null});
+/* iPhone Safari goes back a page when you drag from a screen edge, and from anywhere since iOS 26 (31 Dec 2026, Joshua). Three layers:
+   1. touches on the arena and at the side edges are taken away from the browser, and nothing in the fight scrolls the page;
+   2. while a game is on, the page holds a spare history step, so a swipe that still gets through goes back into the game;
+   3. opened from the Home Screen there is no swipe at all. A taken touch makes no click, so a tap on the arena is passed on by hand */
+const TAPPY='button,a,input,label,select,summary,[data-t],[data-hero],[data-id]',sideScroll=t=>{for(let e=t;e&&e.nodeType===1&&e!==document.body;e=e.parentElement)if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;return false};
+let swX=0,swY=0;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0],o=e.target;swX=t.clientX;swY=t.clientY;if(!e.cancelable)return;if(o===cv||(swX<26||swX>innerWidth-26)&&!(o.closest&&o.closest(TAPPY)))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!e.cancelable||e.touches.length!==1||e.target.type==='range')return;const t=e.touches[0],inApp=e.target.closest&&e.target.closest('#app');if(inApp||Math.abs(t.clientX-swX)>Math.abs(t.clientY-swY)&&!sideScroll(e.target))e.preventDefault()},{passive:false});
+cv.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(e.cancelable&&t&&Math.hypot(t.clientX-swX,t.clientY-swY)<12&&!$('infoOv').classList.contains('show'))cv.onclick({clientX:t.clientX,clientY:t.clientY})});
+const inGame=()=>!!(G&&started&&G.state!=='over'||MP.on),holdPage=()=>{if(navigator.standalone||!inGame()||history.state&&history.state.bb)return;try{history.pushState({bb:1},'')}catch(e){}};
+document.addEventListener('pointerup',holdPage);document.addEventListener('click',()=>setTimeout(holdPage,0));
+addEventListener('popstate',()=>{if(inGame())holdPage()});
 cv.addEventListener('pointercancel',()=>{dragP=null;if(G)G.aimU=null});
 let dragged=0;
 /* ---------- drawing ---------- */
