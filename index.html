@@ -304,7 +304,7 @@ const RARITIES=[['Common','#e5e7eb'],['Uncommon','#86efac'],['Rare','#7dd3fc'],[
 const SKILLS=[
 {id:'gear5',icon:0,name:'Gear V',src:'One Piece',cat:'Bounce',need:3,cd:18,desc:'The whole arena turns to rubber for 8s. Walls, posts and blocks fling orbs faster and slap enemies.'},
 {id:'forcechoke',icon:1,name:'Force Choke',src:'Star Wars',cat:'Collide',need:3,cd:12,desc:'Lifts the nearest enemy, crushes it, then hurls it at a wall.'},
-{id:'secondwind',icon:2,name:'Second Wind',src:'Sekiro',cat:'Passive',on:'When you die',desc:'Revive at full health. Once per wave for each level, up to 3.',cd:0},
+{id:'secondwind',icon:2,name:'Second Wind',src:'Sekiro',cat:'Passive',on:'When you die',desc:'Revive at full health, once per wave. Twice from level 5, three times from level 10.',cd:0},
 {id:'rasengan',icon:3,name:'Rasengan',src:'Naruto',cat:'Collide',need:4,cd:7,desc:'Drills the enemy across the arena until it hits something, then explodes.'},
 {id:'blackflash',icon:4,name:'Black Flash',src:'Jujutsu Kaisen',cat:'Collide',on:'Chance on each collide',desc:'A critical blast. Landing one doubles the chance for 5s, and so do stopped enemies.',cd:0},
 {id:'kamehameha',icon:5,name:'Kamehameha',src:'Dragon Ball',cat:'Bounce',need:4,cd:9,desc:'A beam that reflects off the walls and hits everything on its path.'},
@@ -1016,7 +1016,8 @@ function genFight(wave,hard){
   /* a wave pays the same in both modes, however many enemies share it */
   return{wave,hard,boss,arena,enemies,pay:clamp(4+Math.floor((wave-1)/2)-(boss?1:0),4,7)*1.1/count};
 }
-function reviveCount(e){return(skillLv(e,'secondwind')?Math.min(e.team==='player'?3:1,e.skills.secondwind||1):0)+(skillLv(e,'undying')?1:0)}
+/* Second Wind: 1 revive a wave, 2 from level 5, 3 from level 10 (enemies always 1) */
+function reviveCount(e){return(skillLv(e,'secondwind')?e.team==='player'?1+clamp(Math.floor((e.skills.secondwind||1)/5),0,2):1:0)+(skillLv(e,'undying')?1:0)}
 function spawnWave(f){
   seedR(G.seed+'/fight'+G.wave+(f&&f.hard?'h':''));f=f||genFight(G.wave,false);
   Object.assign(G,{fight:f,enemies:f.enemies,arena:ARENAS[f.arena],arenaId:f.arena,clones:[],domains:[],beams:[],shots:[],rings:[],scheduled:[],props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},turn:0,turns:0,phase:'',side:'player',mover:null,queue:[],chain:null,arm:null,aimU:null,rubberAll:0,rubberBy:null,time0:G.time,rage:1,waveTotal:f.enemies.length,state:'fight',pairs:{}});
@@ -2189,8 +2190,8 @@ $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classL
 let autoPaused=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!MP.on&&started&&G&&G.state==='fight'&&!paused){autoPaused=true;setPause(true)}}else if(autoPaused){autoPaused=false;last=performance.now();acc=0;setPause(false)}});
 function setMode(){const m='bounce';renderEnemies.k='';store.set('mode',m);$('app').classList.toggle('bm',BM());for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',b.dataset.mode===m);fillCodex();bestLine();
   $('faces').innerHTML=shuffle([...CHARS.keys()]).slice(0,4).map(i=>`<img src="${ICONS.chars[i]}" alt="">`).join('')}
-const HOW=[['Collide','charges when a hero hits an enemy on that hero\'s turn.'],['Bounce','charges on walls, posts and blocks.'],['Active','tap it before a shot to arm it.'],['Passive','is always on, or fires by itself when its moment comes.'],['Tag','charges when a hero crashes into another hero. From wave 5 each hero also has their own Tag skill.']];
-$('howBtn').onclick=()=>info(`<h3>How to play</h3>${box('','A TURN','Drag back anywhere, aim and let go. Bounces, crashes and weapon hits all count. The strip under the arena shows who acts next. Beat wave 30 to win, then play on in Endless.')}${box('','FIVE KINDS OF SKILL',`<div class="how">${HOW.map(([c,x])=>`<div>${tag(c)}<span>${x}</span></div>`).join('')}</div>`)}${box('','BETWEEN WAVES','Tap a card, then the hero who gets it. Spare WP buys rerolls and extra picks. At level 5 a skill offers two upgrades. Two matching skills at level 2 can fuse. Relics work left to right: tap Relics to move them. After wave 5, tap Heroes to buy stronger heroes.')}${box('','THE ARENA','Bosses have a glowing weak point: hits from that side deal double. Your weapon parries enemy shots. Tap anything, from pads and rails to jail gates, to read it.')}`);
+const HOW=[['Collide','charges when a hero hits an enemy on that hero\'s turn.'],['Bounce','charges on walls, posts and blocks.'],['Active','tap it before a shot to arm it.'],['Passive','is always on, or fires by itself when its moment comes.'],['Tag','charges when a hero crashes into another hero. Heroes gain their own from wave 5.']];
+$('howBtn').onclick=()=>info(`<h3>How to play</h3>${box('','A TURN','Drag back anywhere, aim and let go. Bounces, crashes and weapon hits all count. The strip under the arena shows who acts next. Beat wave 30 to win.')}${box('','FIVE KINDS OF SKILL',`<div class="how">${HOW.map(([c,x])=>`<div>${tag(c)}<span>${x}</span></div>`).join('')}</div>`)}${box('','BETWEEN WAVES','Tap a card, then the hero who gets it. Spare WP buys rerolls and extra picks. Two matching skills at level 2 can fuse. Relics work left to right: tap Relics to move them. After wave 5, tap Heroes for stronger ones.')}${box('','THE ARENA','Bosses have a glowing weak point: hits from that side deal double. Your weapon parries enemy shots. Tap anything to read it.')}`);
 setPause(false);setMode();
 
 /* ---------- settings (game speed + screen shake), persisted ---------- */

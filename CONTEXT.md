@@ -149,7 +149,7 @@ Weapon stats: damage = 12 × 1.5^rarity × per-weapon multiplier × wave scaling
 - Enemies: HP = (34 + 22×wave) × type (tank 1.8, dasher 0.6, boss 1.4), growing 15% more per wave after wave 6. Their skill and burn damage to you is halved. Weapon damage ×0.48 (boss ×0.6). The old extra opponents became strength: `crowd` in `genFight`, tuned with `BAL.foeHp` and `BAL.foeDmg`.
 - After 60s a fight enters overtime and all damage rises, so no fight stalls.
 - Simulated 30 Dec 2026 with the dumb test bot (`?auto&bot=1200&seed=X`, aims at nearest enemy, buys sensibly, never rerolls): 8 seeds died on waves 5–15, median about wave 9, no console errors. A human aiming, allocating and rerolling should go further; treat wave 5 boss as the first wall and retune from real runs, not from the bot alone.
-- Skill card rarity: +1 level (Common, Uncommon), +2 (Rare to Galactic), +3 (Dimensional and up), plus 6 max HP per rarity step. Second Wind is always +1.
+- Skill card rarity: +1 level (Common, Uncommon), +2 (Rare to Galactic), +3 (Dimensional and up), plus 6 max HP per rarity step. Second Wind takes levels like any other skill, but gives 1 revive a wave, 2 from level 5 and 3 from level 10 (Josh, 31 Dec 2026; `reviveCount`).
 - DoT must be frame-rate independent: fractional damage accumulates (`dotCarry`) and only whole points land. Scheduled multi-hits run through the game tick (`G.scheduled`), never `setTimeout`.
 
 ## Code architecture (single script in index.html)
