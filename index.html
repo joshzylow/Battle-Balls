@@ -3166,12 +3166,14 @@ function mpBegin(){if(!MP.host)return;const pvp=MP.mode==='pvp',T=mpSeats().filt
   const by=pvp?T.flatMap(p=>[p.id,p.id]):[0,1,2].map(pickOwner);
   MP.started=true;MP.pick={id:mpRand(4,'abcdefghjkmnpqrstuvwxyz'),ffa:pvp?1:0,ids:T.map(p=>p.id),names:T.map(p=>p.name),slots:by.map(id=>({by:id,offers:pickDeal(),c:null}))};
   MP.by=null;MP.ref.update({started:true,aim:null,ui:null});mpScreen(true);mpBroadcast()}
-function mpPicked(n,c,by){const P=MP.pick,s=P&&P.slots[n];if(!s||s.c!=null||s.by!==by||!s.offers.includes(c))return;s.c=c;if(by===MP.me||MP.tv)sfx('pick');
+/* two players may have the same hero, but nobody gets one twice: a hero you hold leaves your open offers for another */
+function pickClear(by){const S=MP.pick.slots.filter(s=>s.by===by),own=S.map(s=>s.c);for(const s of S)if(s.c==null)s.offers=s.offers.map((c,i)=>own.includes(c)?[...STARTERS].sort(()=>Math.random()-.5).find(x=>!own.includes(x)&&!s.offers.includes(x)):c)}
+function mpPicked(n,c,by){const P=MP.pick,s=P&&P.slots[n];if(!s||s.c!=null||s.by!==by||!s.offers.includes(c))return;s.c=c;pickClear(by);if(by===MP.me||MP.tv)sfx('pick');
   if(P.slots.every(s=>s.c!=null)){MP.pick=null;$('pickOv').classList.remove('show');$('mpOv').classList.remove('show');P.ffa?newRun(false,null,P):newRun(false,P.slots.map(s=>s.c));mpScreen(true)}else mpScreen();mpBroadcast()}
 /* the host, four times a second. One clock for the whole pick; when it runs out, or a versus player has gone, the computer picks */
 function pickPulse(t,lim,any){const P=MP.pick,gone=id=>!MP.players[id]||!mpLive(id)&&t-(MP.awayAt[id]||t)>MP_GRACE,many=Math.max(...P.slots.map(s=>P.slots.filter(o=>o.by===s.by).length));MP.left=MP.wait=null;
   if(MP.pickK!==P.id){MP.pickK=P.id;MP.pickT=t}if(paused||!any){MP.pickT+=250;return}const long=lim*1.5*many,late=MP.clock&&t-MP.pickT>long;if(MP.clock)MP.left=Math.max(0,Math.ceil((long-(t-MP.pickT))/1000));
-  P.slots.forEach((s,n)=>{if(s.c!=null||MP.pick!==P)return;if(!P.ffa&&(!s.by||gone(s.by)))s.by=pickOwner(n);if(late||P.ffa&&gone(s.by))mpPicked(n,s.offers[Math.floor(Math.random()*3)],s.by)});if(MP.pick)mpScreen()}
+  P.slots.forEach((s,n)=>{if(s.c!=null||MP.pick!==P)return;if(!P.ffa&&(!s.by||gone(s.by))){s.by=pickOwner(n);if(s.by)pickClear(s.by)}if(late||P.ffa&&gone(s.by))mpPicked(n,s.offers[Math.floor(Math.random()*3)],s.by)});if(MP.pick)mpScreen()}
 /* the pick on this device: your own three, or who is ready once you are done (and on a TV) */
 const pickIcon=(s,n)=>{const v=MP.pick.ffa,w=THEMED.findIndex(t=>t.name===['Super Mushroom','Vibranium Shield','Master Sword'][v?n%2*2:n]);return`<img class="${s.c!=null?'ch':''}" src="${s.c!=null?ICONS.chars[s.c]:ICONS.themed[w]}" alt="${s.c!=null?CHARS[s.c].name:THEMED[w].name}">`},pickCol=n=>MP.pick.ffa?PCOL[n>>1]:HEROES[n].col,pickNum=n=>MP.pick.ffa?n%2+1:n+1;
 function pickOrbs(){const now=pickNow();return MP.pick.slots.map((s,n)=>MP.pick.ffa&&s.by!==MP.me?'':`<span class="${n===now?'on':''}" style="--h:${pickCol(n)}">${pickIcon(s,n)}<u>${pickNum(n)}</u></span>`).join('')}
