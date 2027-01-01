@@ -388,12 +388,12 @@ function seatLoad(i){const P=G.pv&&G.pv.P[i];if(!P)return;G.seat=i;for(const k o
 function asP(i,f){if(!G||!G.pv||i==null||i<0||i===G.seat)return f();const o=G.seat,g=G;seatSave();seatLoad(i);try{return f()}finally{if(G===g){seatSave();seatLoad(o)}}}
 const eachSeat=f=>{if(G.pv)G.pv.P.forEach((p,i)=>asP(i,f));else f()};
 /* two layers: ctx is the pixel layer that nearly everything draws on. hi is the visible canvas at a whole-number scale, for hero pictures and skill signs. flush() stamps the pixel layer onto it, so drawing order still holds */
-const cv=document.getElementById('game'),W=560,H=668,lo=document.createElement('canvas');let S=.6,PW=336,PH=401,HK=3;lo.width=PW;lo.height=PH;const ctx=lo.getContext('2d'),hi=cv.getContext('2d');
+const cv=document.getElementById('game'),W=616,H=735,lo=document.createElement('canvas');let S=.6,PW=336,PH=401,HK=3;lo.width=PW;lo.height=PH;const ctx=lo.getContext('2d'),hi=cv.getContext('2d');
 /* one art pixel always covers a whole number of screen pixels (HK), so none comes out thicker than its neighbour.
    The art grid (PW x PH) follows the window instead, near 336 wide. Rules never read S: it is for drawing only */
 function fitArena(){const m=$('mid'),q=devicePixelRatio||1,rem=parseFloat(getComputedStyle(document.documentElement).fontSize),w=Math.min(m.clientWidth-.6*rem,(m.clientHeight-.6*rem)*W/H)*q;if(w<80)return;
   let k=Math.max(1,Math.round(w/336));if(w/k>430)k++;const pw=Math.floor(w/k);if(pw!==PW||k!==HK||!fitArena.on){fitArena.on=1;HK=k;PW=pw;S=PW/W;PH=Math.round(H*S);
-    lo.width=PW;lo.height=PH;cv.width=PW*HK;cv.height=PH*HK;ctx.imageSmoothingEnabled=false;for(const c of[floorC,railArtC])for(const i in c)delete c[i]}
+    lo.width=PW;lo.height=PH;cv.width=PW*HK;cv.height=PH*HK;ctx.imageSmoothingEnabled=false;for(const c of[floorC,railArtC,bakeC])for(const i in c)delete c[i]}
   const cw=PW*HK/q+'px',ch=PH*HK/q+'px';if(cv.style.width!==cw||cv.style.height!==ch){cv.style.width=cw;cv.style.height=ch}}
 let FR=null;/* while one orb is drawn, only the box round it needs stamping: [x,y,w,h] in art pixels */
 function flush(){if(FR){const[a,b,c,d]=FR;hi.setTransform(1,0,0,1,0,0);hi.globalAlpha=1;hi.imageSmoothingEnabled=false;hi.drawImage(lo,a,b,c,d,a*HK,b*HK,c*HK,d*HK);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(a,b,c,d);ctx.restore();return}hi.setTransform(1,0,0,1,0,0);hi.globalAlpha=1;hi.imageSmoothingEnabled=false;hi.drawImage(lo,0,0,PW*HK,PH*HK);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,PW,PH);ctx.restore()}
@@ -549,57 +549,92 @@ const BOSSES=[
 {id:'gravity',name:'Madara',every:8,tip:'Drags you in and crushes when its bar fills, then shuffles your relics.',arena:'ring',sprite:13},
 {id:'domain',name:'Sukuna',every:9,tip:'Opens a burning domain under you.',arena:'posts',sprite:14},
 {id:'rubber',name:'Sephiroth',every:9,tip:'Turns the walls to rubber and throws a giant fist.',arena:'bumpers',sprite:15}];
-/* Designed arenas (31 Dec 2026, Joshua): boost pads and pinball rails are placed on purpose,
-   never randomised. Every layout is rotationally symmetric so neither side owns an element:
-   each side gets one flanking rail / launch pad, and the contested middle is shared.
-   pads: [x,y,angle] chevron pads. rails: entry-first waypoint paths, one-way. */
-const ARENAS={open:{name:'Dojo',tip:'No obstacles'},
-posts:{name:'Garden',tip:'Four posts, a wall, and launch pads',posts:[[160,210],[400,210],[160,458],[400,458]],pr:24,pads:[[280,475,-1.5708],[280,193,1.5708]]},
-bumpers:{name:'Ice rink',tip:'Bumpers launch you',posts:[[280,200],[150,430],[410,430]],pr:28,boost:1.35},ring:{name:'Pit',tip:'Small arena, more crashes',inset:70},spikes:{name:'Volcano',tip:'Fast wall hits hurt',spikes:1},
-/* Pinball placement (1 Jan 2027, Josh): rails work like real playfields — an ORBIT lane
-   runs up one side, around the top arch and out the other side; a RAMP is entered low,
-   near the shooter, and returns the ball to the opposite inlane. No tracks cross the
-   middle of the field. Every layout stays rotationally symmetric. */
-pinball:{name:'Pinball Parlour',tip:'Orbit rails round the arch, ramps feed the far side',posts:[[280,334],[190,250],[370,418]],pr:24,boost:1.35,
-  pads:[[280,505,-1.5708],[280,163,1.5708]],
-  rails:[[[92,548],[70,430],[72,300],[95,180],[165,105],[270,82],[380,105]],
-         [[468,120],[490,238],[488,368],[465,488],[395,563],[290,586],[180,563]],
-         [[150,470],[205,395],[245,305],[300,220]],
-         [[410,198],[355,273],[315,363],[260,448]]]},
-circuit:{name:'Boost Circuit',tip:'Four pads and orbit rails, one clockwise loop',posts:[[150,334],[410,334]],pr:22,
-  pads:[[175,505,0],[455,405,-1.5708],[385,163,3.1416],[105,263,1.5708]],
-  rails:[[[90,500],[68,350],[85,195],[165,110],[285,86]],
-         [[470,168],[492,318],[475,473],[395,558],[275,582]]]},
-railyard:{name:'Rail Yard',tip:'Wireform ramps return you to your own inlane',
-  pads:[[280,520,-1.5708],[280,148,1.5708]],
-  rails:[[[100,545],[175,478],[280,438],[385,478],[460,545]],
-         [[460,123],[385,190],[280,230],[175,190],[100,123]],
-         [[92,548],[70,420],[78,285],[110,175],[190,108],[300,88]],
-         [[468,120],[490,248],[482,383],[450,493],[370,560],[260,580]]]},
-/* Pachinko (1 Jan 2027, Josh): a field of brass pins in diamond clusters, tulip
-   saucer pockets in the middle that catch a slow orb, heal it and kick it back out. */
-pachinko:{name:'Pachinko Parlour',tip:'Brass pins everywhere, tulip pockets in the middle',
-  pins:[[170,190],[390,190],[280,235],[115,275],[445,275],
-        [390,478],[170,478],[280,433],[445,393],[115,393]],
-  saucers:[[190,334,0],[370,334,3.1416]]},
-slings:{name:'Slingshot Alley',tip:'Slingshots above each line kick you sideways',
-  slings:[[150,470,-0.7],[410,198,2.4416],[410,470,-2.4416],[150,198,0.7]],
-  posts:[[280,334]],pr:24,boost:1.3,
-  rails:[[[92,548],[70,430],[72,300],[95,180],[165,105],[270,82],[380,105]],
-         [[468,120],[490,238],[488,368],[465,488],[395,563],[290,586],[180,563]]]},
-targets:{name:'Drop Target Range',tip:'Drop a whole bank of targets for a heal',
-  drops:[[120,274],[120,334],[120,394],[440,394],[440,334],[440,274]],
-  spinners:[[280,180,0],[280,488,0]],
-  posts:[[280,334]],pr:22},
-scoop:{name:'Scoop Parlour',tip:'Corner scoops catch, heal and relaunch you',
-  saucers:[[110,150,0.8],[450,518,-2.3416],[450,150,2.3416],[110,518,-0.8]],
-  pins:[[220,274],[340,274],[280,334],[340,394],[220,394]],
-  pads:[[280,520,-1.5708],[280,148,1.5708]]},
-/* Cellblock (31 Dec 2026, Joshua): locking jail, rotationally symmetric.
-   Jail gates: open 3 overall turns, locked 3, derived from G.turns so MP stays in sync.
-   Heaven/Hell zones + Afterlife arena deleted 31 Dec 2026 at Joshua's instruction — do not re-add. */
-cellblock:{name:'Cellblock',tip:'The jail gates lock and unlock every 3 turns',
-  jail:{x1:180,y1:262,x2:380,y2:458,gx1:212,gx2:348}}};
+/* ---------- arenas (rebuilt 1 Jan 2027, Josh: "arenas are boring") ----------
+   Every designed arena has several layouts (v), and each layout also comes mirrored, so a name rarely plays the same twice.
+   A layout is a plain id ('pinball', 'pinball~2', 'pinball~2m') registered in ARENAS, so saves and multiplayer need nothing extra.
+   Coordinates below are written for a 560 x 668 arena and scaled to W x H once, here. Only places scale: orbs, cannons, holes and whirlpools keep their size, so a larger arena means more room.
+   posts [x,y]  pads, slings [x,y,angle]  pins, drops, spinners [x,y]  cover [x,y,cells wide,cells high]  jails {x1,y1,x2,y2,gx1,gx2,p}
+   rails {a,b}: a track, and where it swings to for 3 turns out of 6. Both ends are open.
+   tunnels [[x,y,angle],[x,y,angle],..]: a hole in a wall faces along its angle; a hole in the floor has angle null and keeps your heading.
+   cannons [x,y]   pools {x,y,R,out:[[x,y,angle],..]}: with two outs you leave on the far side from where you came in.
+   plats {x1,y1,x2,y2,ramps:[[x1,y1,x2,y2,uphill 'u'|'d'|'l'|'r']]}: raised and solid. Only a ramp gets you up. */
+const ARENAS={},AVARS={},ab=id=>String(id).split('~')[0];
+(()=>{const U=-Math.PI/2,D=Math.PI/2,L=Math.PI,RT=0;
+const rs=P=>P&&P.map(([x,y,a])=>a===undefined?[560-x,668-y]:[560-x,668-y,a==null?null:a+Math.PI]),mx=P=>P.map(([x,y])=>[560-x,y]);
+const pair=(a,b)=>[{a,b},{a:rs(a),b:rs(b)}],both=(a,b)=>[{a,b},{a:mx(a),b:b&&mx(b)}],two=P=>[...P,...rs(P)];
+const ring=(x,y,r,a0,n)=>Array.from({length:n},(_,i)=>[x+Math.cos(a0+i*Math.PI/4)*r,y+Math.sin(a0+i*Math.PI/4)*r]);
+const LOOP=[[100,545],[112,440],...ring(280,334,92,Math.PI,13).slice(0,11),[392,196],[460,123]];
+const wall=(y1,y2=668-y1)=>[[0,y1,RT],[560,y2,L]],drop=[[280,668,U],[280,0,D]];
+const DEF={
+open:{name:'Dojo',tip:'No obstacles'},
+posts:{name:'Garden',tip:'Four posts, a wall, and launch pads',posts:[[160,210],[400,210],[160,458],[400,458]],pr:24,pads:[[280,475,U],[280,193,D]]},
+bumpers:{name:'Ice rink',tip:'Bumpers launch you',posts:[[280,200],[150,430],[410,430]],pr:28,boost:1.35},
+ring:{name:'Pit',tip:'Small arena, more crashes',inset:70},
+spikes:{name:'Volcano',tip:'Fast wall hits hurt',spikes:1},
+pinball:{name:'Pinball Parlour',tip:'Rails swing to a new lane every 3 turns',pr:24,boost:1.35,v:[
+  {posts:[[280,334],[180,262],[380,406]],rails:pair([[92,545],[66,420],[70,280],[110,165],[200,104],[330,88]],[[92,545],[100,440],[170,352],[290,262],[400,200],[470,110]]),tunnels:[wall(215)],spinners:[[280,170],[280,498]]},
+  {posts:[[280,334],[120,262],[440,406]],rails:[{a:LOOP}],tunnels:[wall(420),wall(300)],cannons:[[472,290],[88,378]],pads:[[440,520,U],[120,148,D]]},
+  {posts:[[190,334],[370,334]],rails:both([[200,535],[130,440],[90,334],[130,228],[200,133]],[[200,535],[262,440],[290,334],[262,228],[200,133]]),cannons:[[280,334]],tunnels:[wall(110)],pins:two([[280,225]])}]},
+circuit:{name:'Boost Circuit',tip:'Pads and swinging rails, one fast loop',pr:22,v:[
+  {posts:[[150,334],[410,334]],cover:[[280,334,3,1]],pads:[[175,505,RT],[455,405,U],[385,163,L],[105,263,D]],rails:pair([[90,500],[62,350],[85,195],[165,110],[285,86]],[[90,500],[170,430],[240,410],[330,440],[470,520]]),tunnels:[drop],spinners:[[280,235],[280,433]]},
+  {posts:[[280,334]],pads:[[110,400,U],[450,268,D],[250,150,RT],[310,518,L]],tunnels:[drop,wall(110)],rails:pair([[170,450],[120,334],[170,218],[280,180]],[[170,450],[220,380],[210,290],[280,180]]),spinners:[[205,334],[355,334]]}]},
+railyard:{name:'Rail Yard',tip:'Junctions switch the tracks every 3 turns',v:[
+  {cover:[[280,334,1,1]],rails:both([[110,545],[190,440],[280,334],[370,228],[450,123]],[[110,545],[190,440],[215,334],[190,228],[110,123]]),cannons:[[280,190],[280,478]],tunnels:[wall(334)]},
+  {cover:[[130,334,2,1],[430,334,2,1]],rails:[...pair([[80,540],[150,455],[280,425],[410,455],[480,540]],[[80,540],[60,420],[90,300],[190,240],[300,210]]),{a:[[280,500],[330,420],[230,334],[330,248],[280,168]]}],tunnels:[wall(150)],spinners:[[250,370],[310,298]]},
+  {pads:[[280,520,U],[280,148,D]],rails:[{a:LOOP},...pair([[60,470],[50,330],[70,200],[150,110]],[[60,470],[150,400],[230,300],[220,110]])],cannons:[[280,334]]}]},
+pachinko:{name:'Pachinko Parlour',tip:'Brass pins all round a whirlpool',v:[
+  {pins:two([[170,190],[390,190],[280,200],[105,275],[455,275],[50,210],[510,210]]),tunnels:[wall(334)],pools:[{x:280,y:334,R:92,out:[[280,0,D],[280,668,U]]}]},
+  {pins:two([[170,190],[390,190],[280,235],[115,275],[445,275],[280,334]]).slice(0,11),cannons:[[185,334],[375,334]],tunnels:[wall(150)],spinners:[[280,150],[280,518]]}]},
+slings:{name:'Slingshot Alley',tip:'Slingshots kick you sideways into the tunnels',pr:24,boost:1.3,v:[
+  {slings:[[150,470,-.7],[410,198,2.4416],[410,470,-2.4416],[150,198,.7]],posts:[[280,334]],tunnels:[wall(334),drop],pins:two([[60,240],[500,240],[280,215]])},
+  {slings:[[120,334,RT],[440,334,L],[280,230,U],[280,438,D]],tunnels:[wall(180),wall(488)],cannons:[[280,334]],rails:pair([[90,540],[140,450],[280,500],[420,450],[470,540]],[[90,540],[60,430],[120,400],[60,250],[110,130]])}]},
+targets:{name:'Drop Target Range',tip:'Drop a whole bank of targets for a heal',pr:22,v:[
+  {drops:[[120,274],[120,334],[120,394],[440,394],[440,334],[440,274]],spinners:[[200,180],[360,488]],cannons:[[280,420],[280,248]],tunnels:[wall(160)],pads:[[195,400,U],[365,268,D]]},
+  {drops:[[180,250],[280,250],[380,250],[380,418],[280,418],[180,418]],spinners:[[90,334],[470,334]],cannons:[[280,334]],tunnels:[wall(150),wall(518)]}]},
+scoop:{name:'Cannon Deck',tip:'Cannons swallow you, turn and fire',v:[
+  {cannons:[[130,240],[430,428]],pins:two([[280,262],[235,300],[325,300]]),pads:[[280,520,U],[280,148,D]],tunnels:[wall(420)]},
+  {cannons:[[90,334],[280,334],[470,334]],cover:[[185,430,1,1],[375,238,1,1]],tunnels:[drop],pads:[[90,470,U],[470,198,D]]},
+  {cannons:[[280,190],[280,478]],rails:pair([[100,540],[70,420],[90,300],[200,290],[240,230]],[[100,540],[140,450],[280,334],[400,300],[480,200]]),tunnels:[wall(130)]}]},
+warren:{name:'Mole Works',tip:'Holes in the walls lead somewhere else',v:[
+  {tunnels:[wall(150),wall(518),drop],cover:[[160,334,2,1],[400,334,2,1]],cannons:[[280,334]]},
+  {tunnels:[[[140,455,null],[420,213,null]],[[420,455,null],[140,213,null]],wall(334)],posts:[[280,334]],pr:26,spinners:[[280,210],[280,458]]},
+  {tunnels:[[[0,230,RT],[0,500,RT]],[[560,438,L],[560,168,L]],[[140,0,D],[420,668,U]]],slings:[[190,334,RT],[370,334,L]],cannons:[[280,200],[280,468]]}]},
+whirl:{name:'Whirlpool Bay',tip:'Circle the drain, drop in, shoot out of a wall',v:[
+  {pools:[{x:165,y:250,R:88,out:[[560,200,L]]},{x:395,y:418,R:88,out:[[0,468,RT]]}],cannons:[[280,334]],tunnels:[wall(100)]},
+  {pools:[{x:280,y:334,R:142,out:[[280,0,D],[280,668,U]]}],cannons:[[66,150],[494,518]],tunnels:[wall(400)]},
+  {pools:[{x:130,y:400,R:74,out:[[420,0,D]]},{x:430,y:268,R:74,out:[[140,668,U]]}],cannons:[[280,334]],tunnels:[wall(150)]}]},
+summit:{name:'High Ground',tip:'Roll up a ramp, drop off the edge for a harder crash',v:[
+  {plats:[{x1:175,y1:272,x2:385,y2:396,ramps:[[210,396,350,484,'u'],[210,184,350,272,'d']]}],tunnels:[wall(240)],cannons:[[90,450],[470,218]],pins:two([[90,310]])},
+  {plats:[{x1:52,y1:272,x2:192,y2:396,ramps:[[62,396,182,480,'u'],[62,188,182,272,'d']]},{x1:368,y1:272,x2:508,y2:396,ramps:[[378,396,498,480,'u'],[378,188,498,272,'d']]}],rails:both([[280,500],[225,420],[335,334],[225,248],[280,168]]).slice(0,1),tunnels:[wall(120)]},
+  {plats:[{x1:70,y1:390,x2:220,y2:490,ramps:[[220,393,304,487,'l']]},{x1:340,y1:178,x2:490,y2:278,ramps:[[256,181,340,275,'r']]}],tunnels:[wall(330)],cannons:[[150,228],[410,440]]},
+  {plats:[{x1:195,y1:249,x2:365,y2:419,ramps:[[365,274,450,394,'l'],[110,274,195,394,'r'],[220,419,340,504,'u'],[220,164,340,249,'d']]}],cannons:[[280,334]],tunnels:[wall(150)]}]},
+marble:{name:'Marble Run',tip:'Rails, ramps, tunnels and a whirlpool together',v:[
+  {pools:[{x:280,y:334,R:84,out:[[280,0,D],[280,668,U]]}],rails:pair([[90,545],[62,420],[70,290],[110,170],[200,110]],[[90,545],[130,450],[280,470],[430,450],[480,330]]),tunnels:[wall(240)],pins:two([[170,250],[390,250]])},
+  {plats:[{x1:205,y1:264,x2:355,y2:404,ramps:[[218,404,342,492,'u'],[218,176,342,264,'d']]}],cannons:[[110,250],[450,418]],tunnels:[wall(150)]},
+  {rails:[{a:LOOP}],pools:[{x:110,y:210,R:72,out:[[560,560,L]]},{x:450,y:458,R:72,out:[[0,108,RT]]}],tunnels:[wall(334)]},
+  {plats:[{x1:60,y1:264,x2:190,y2:404,ramps:[[66,404,184,490,'u'],[66,178,184,264,'d']]}],pools:[{x:400,y:334,R:92,out:[[280,0,D],[280,668,U]]}],tunnels:[wall(130)],spinners:[[400,190],[400,478]]}]},
+/* Cellblock (31 Dec 2026, Joshua): gates open 3 turns, shut 3, from G.turns so multiplayer agrees.
+   Heaven/Hell zones + Afterlife arena deleted at Joshua's instruction, do not re-add. */
+cellblock:{name:'Cellblock',tip:'The jail gates lock and unlock every 3 turns',v:[
+  {jails:[{x1:180,y1:236,x2:380,y2:432,gx1:212,gx2:348}],spinners:[[90,334],[470,334]]},
+  {jails:[{x1:170,y1:236,x2:390,y2:432,gx1:212,gx2:348}],tunnels:[[[222,334,null],[70,210,null]],[[338,334,null],[490,458,null]]]},
+  {jails:[{x1:40,y1:246,x2:226,y2:422,gx1:70,gx2:196},{x1:334,y1:246,x2:520,y2:422,gx1:364,gx2:490,p:3}],cannons:[[280,334]]}]}};
+const kx=W/560,ky=H/668,pt=([x,y,...r])=>[x*kx,y*ky,...r],box=o=>({...o,x1:o.x1*kx,x2:o.x2*kx,y1:o.y1*ky,y2:o.y2*ky});
+const flip={u:'u',d:'d',l:'r',r:'l'},ma=a=>a==null?null:Math.PI-a;
+const mir=A=>{const o={...A},p3=([x,y,a])=>a===undefined?[560-x,y]:[560-x,y,ma(a)],bx=b=>({...b,x1:560-b.x2,x2:560-b.x1});
+  for(const k of['posts','pads','slings','pins','drops','spinners','cannons'])if(A[k])o[k]=A[k].map(p3);
+  if(A.cover)o.cover=A.cover.map(([x,...r])=>[560-x,...r]);if(A.rails)o.rails=A.rails.map(r=>({a:mx(r.a),b:r.b&&mx(r.b)}));if(A.tunnels)o.tunnels=A.tunnels.map(t=>t.map(p3));
+  if(A.pools)o.pools=A.pools.map(p=>({...p,x:560-p.x,out:p.out.map(p3)}));if(A.jails)o.jails=A.jails.map(j=>({...bx(j),gx1:560-j.gx2,gx2:560-j.gx1}));
+  if(A.plats)o.plats=A.plats.map(p=>({...bx(p),ramps:p.ramps.map(([a,b,c,d,u])=>[560-c,b,560-a,d,flip[u]])}));return o};
+const fit=A=>{const o={...A};for(const k of['posts','pads','slings','pins','drops','spinners','cannons','cover'])if(A[k])o[k]=A[k].map(pt);
+  if(A.rails)o.rails=A.rails.map(r=>({a:r.a.map(pt),b:r.b?r.b.map(pt):null}));if(A.tunnels)o.tunnels=A.tunnels.map(t=>t.map(pt));
+  if(A.pools)o.pools=A.pools.map(p=>({...p,x:p.x*kx,y:p.y*ky,out:p.out.map(pt)}));if(A.jails)o.jails=A.jails.map(j=>({...box(j),gx1:j.gx1*kx,gx2:j.gx2*kx}));
+  if(A.plats)o.plats=A.plats.map(p=>({...box(p),ramps:p.ramps.map(([a,b,c,d,u])=>[a*kx,b*ky,c*kx,d*ky,u])}));o.swing=!!(o.rails&&o.rails.some(r=>r.b));return o};
+for(const id in DEF){const{v,...base}=DEF[id];AVARS[id]=[];(v||[{}]).forEach((q,i)=>{const A={...base,...q},n=i?id+'~'+(i+1):id;ARENAS[n]=fit(A);AVARS[id].push(n);
+  if(v){const m=n+(i?'m':'~m');ARENAS[m]=fit(mir(A));AVARS[id].push(m)}})}
+})();
+/* one of an arena's layouts, by the fight's own dice */
+const arenaVar=id=>choice(AVARS[id]);
 /* combos: every skill that gives a theme works with every skill that wants it. The text is what the loot screen tells the player */
 const COMBOS=[
 {give:['deathnote'],want:['serious'],txt:()=>'The heart attack sets up a harder Serious Punch'},
@@ -708,7 +743,7 @@ let uid=1;
 const store={get(k){try{return JSON.parse(localStorage.getItem('orb.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('orb.'+k,JSON.stringify(v))}catch(e){}}};
 /* ---------- sound: tiny square-wave blips, no files ---------- */
 let AC=null,soundOn=store.get('sound')!==false;const sfxAt={};
-const SFX={hit:[220,90,.05,.05],crit:[520,130,.12,.09],body:[130,60,.07,.06],bounce:[300,380,.03,.02],skill:[330,880,.18,.07],foe:[300,110,.16,.06],hurt:[160,70,.09,.07],kill:[400,50,.25,.09],pick:[520,1040,.12,.07],fuse:[260,1560,.45,.09],dead:[300,30,.8,.1],boss:[90,180,.4,.1],whoosh:[380,1500,.2,.06],rail:[240,720,.3,.05]};
+const SFX={hit:[220,90,.05,.05],crit:[520,130,.12,.09],body:[130,60,.07,.06],bounce:[300,380,.03,.02],skill:[330,880,.18,.07],foe:[300,110,.16,.06],hurt:[160,70,.09,.07],kill:[400,50,.25,.09],pick:[520,1040,.12,.07],fuse:[260,1560,.45,.09],dead:[300,30,.8,.1],boss:[90,180,.4,.1],whoosh:[380,1500,.2,.06],rail:[240,720,.3,.05],suck:[620,110,.28,.07],cannon:[190,34,.4,.14],splash:[420,900,.35,.05]};
 function sfx(n){if(!soundOn||!AC||simming)return;const t=AC.currentTime;if(t-(sfxAt[n]||-1)<.06)return;sfxAt[n]=t;const [a,b,d,v]=SFX[n],o=AC.createOscillator(),g=AC.createGain();o.type=n==='hurt'||n==='body'||n==='kill'?'triangle':'square';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
 let simming=false;
 /* ---------- entities ---------- */
@@ -1081,7 +1116,7 @@ function charge(e,cat,target,by){for(const id of ownedIds(e))if(SKILL[id].cat===
 /* kind: weapon | body | dot | hit. label is what the results screen files it under */
 function damage(src,tgt,amount,kind='hit',label){
   if(!tgt||tgt.dead||!(amount>0)||G.ending&&isP(tgt))return 0;
-  if(tgt.saucer||tgt.air>0&&kind!=='stash')return 0;if(mirrored(src,tgt,kind))return 0;
+  if(tgt.rail&&kind!=='dot'&&kind!=='stash'||tgt.air>0&&kind!=='stash')return 0;if(mirrored(src,tgt,kind))return 0;
   if(tgt.hid>0&&kind!=='dot'&&kind!=='stash')return 0;if(tgt.pac>0&&kind==='body')return 0;
   if(kind!=='dot'){const inf=barrierLv(tgt);
     if(inf&&tgt.shieldCd<=0){const infLv=skillLv(tgt,'infinity')+skillLv(tgt,'void');
@@ -1166,7 +1201,7 @@ function boom(x,y,r,color){if(simming)return;G.rings.push({x,y,r,color,t:0});bur
 function aurafx(e,color){if(!simming)for(let i=0;i<30;i++)G.parts.push({x:e.x+fx(-e.r,e.r),y:e.y+e.r,vx:0,vy:-fx(120,420),t:0,life:fx(.3,.8),color,r:2})}
 /* ---------- skill effects, drawn sharp on the visible canvas ----------
    Every effect is a pure function of its own age: parts enter, peak and leave at different times.
-   Nothing here touches the rules. Units are arena units (560 x 668). To add one: FX.name for a one-off (call fxAt), PU/PO.kind for a prop under or over the orbs. */
+   Nothing here touches the rules. Units are arena units (616 x 735). To add one: FX.name for a one-off (call fxAt), PU/PO.kind for a prop under or over the orbs. */
 const V={trail:new Map(),shots:new Map(),sus:new Map(),ynp:new Map(),dom:new Map()};
 const vR=s=>{let a=(s*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1),eo=k=>1-(1-k)**3,ei=k=>k*k*k,eb=k=>Math.max(0,1+2.7*(k-1)**3+1.7*(k-1)**2),mix=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2;
@@ -1438,7 +1473,7 @@ function stateFx(g,e){const T=G.time,x=e.x,y=e.y,r=e.r;
 
 /* ---------- the whole arena ---------- */
 const inArena=(g,f)=>{const n=G.arena.inset||0;g.save();g.beginPath();g.rect(n,n,W-n*2,H-n*2);g.clip();f(n);g.restore()};
-function iceFx(g){const I=G.ice,k=Math.min(1,(I.max-I.t)*1.6),r=Math.max(1,k*870),al=Math.min(1,I.t),R=vR(11);inArena(g,()=>{dot(g,I.x,I.y,r);g.clip();g.globalAlpha=.5*al;g.fillStyle='#a6e0f8';g.fillRect(0,0,W,H);for(let i=0;i<22;i++){const x=R()*W,y=R()*H,q=30+R()*70,a=R()*TAU;poly(g,[0,1,2,3].map(j=>[x+Math.cos(a+j*1.57)*q*(.5+R()*.6),y+Math.sin(a+j*1.57)*q*(.35+R()*.4)]));g.globalAlpha=(.1+R()*.16)*al;g.fillStyle=i%3?'#fff':'#5fb4e0';g.fill()}
+function iceFx(g){const I=G.ice,k=Math.min(1,(I.max-I.t)*1.6),r=Math.max(1,k*970),al=Math.min(1,I.t),R=vR(11);inArena(g,()=>{dot(g,I.x,I.y,r);g.clip();g.globalAlpha=.5*al;g.fillStyle='#a6e0f8';g.fillRect(0,0,W,H);for(let i=0;i<22;i++){const x=R()*W,y=R()*H,q=30+R()*70,a=R()*TAU;poly(g,[0,1,2,3].map(j=>[x+Math.cos(a+j*1.57)*q*(.5+R()*.6),y+Math.sin(a+j*1.57)*q*(.35+R()*.4)]));g.globalAlpha=(.1+R()*.16)*al;g.fillStyle=i%3?'#fff':'#5fb4e0';g.fill()}
     g.globalAlpha=.85*al;g.lineCap='round';for(let i=0;i<15;i++){let x=R()*W,y=R()*H,a=R()*TAU;const P=[[x,y]];for(let j=0;j<4;j++){a+=(R()-.5)*1.3;x+=Math.cos(a)*(14+R()*18);y+=Math.sin(a)*(14+R()*18);P.push([x,y])}for(const[w,c]of[[3.4,'rgba(80,160,205,.55)'],[1.5,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();P.forEach((p,j)=>j?g.lineTo(...p):g.moveTo(...p));g.stroke()}}
     g.globalAlpha=al;for(let i=0;i<26;i++){const x=R()*W,y=(R()*H+G.time*(16+R()*22))%H;g.fillStyle='#fff';dot(g,x+Math.sin(G.time*2+i)*7,y,1.4+R()*2);g.fill()}});if(k<1)vRing(g,I.x,I.y,r,'#fff',7)}
 function rubberFx(g){const n=G.arena.inset||0,T=G.time,f=Math.min(1,G.rubberAll);g.save();g.globalAlpha=.16*f;g.fillStyle='#fff';g.fillRect(n,n,W-n*2,H-n*2);g.restore();
@@ -1474,7 +1509,7 @@ function drawOver(){
   /* a bullet that is gone since the last frame leaves a spark where it stopped. Shots carry a number, because guests rebuild the objects on every update */
   const live=new Set();for(const s of G.shots)if(s.kind==='slug'&&s.n){live.add(s.n);if(!V.shots.has(s.n)&&s.skill==='sentry')fxLocal('brass',s.x-Math.cos(s.a)*24,s.y-Math.sin(s.a)*24,5,.45,{a:s.a});V.shots.set(s.n,{x:s.x,y:s.y,a:s.a})}
   for(const[n,q]of V.shots)if(!live.has(n)){V.shots.delete(n);if(G.state==='fight')fxLocal('ping',q.x,q.y,10,.24,{a:q.a})}
-  vPen(g=>{if(G.slow)slowFx(g);if(G.frozen)frozenFx(g);for(const e of[...G.enemies,...G.clones,...G.heroes])if(!e.dead)stateFx(g,e);
+  vPen(g=>{if(G.slow)slowFx(g);if(G.frozen)frozenFx(g);for(const e of[...G.enemies,...G.clones,...G.heroes])if(!e.dead&&!buried(e))stateFx(g,e);
     for(const p of G.props)if(PO[p.kind])PO[p.kind](g,p,ageOf(p));for(const s of G.shots)shotFx(g,s);for(const b of G.beams)beamFx(g,b);for(const r of G.rings)ringFx(g,r);for(const p of G.parts)partFx(g,p);for(const f of G.fxs)if(FX[f.name])FX[f.name].over(g,f)})}
 /* an enemy that is launched takes damage when it hits a wall, post or block */
 function launch(src,o,dmg,id,t=.8){if(!o.slam)o.slam={t,src,dmg,id}}
@@ -1577,7 +1612,7 @@ function genFight(wave,hard){
   const bm=BM(),boss=wave%5===0?BOSSES[(wave/5-1)%BOSSES.length]:null,count=bm?clamp(4+Math.floor((wave-1)/2)-(boss?1:0),4,7):!boss&&wave>=4&&R()<BAL.third?BAL.maxFoes:2,enemies=[];
   /* two opponents, sometimes three. Waves get harder through strength: each one carries the health and damage a bigger crowd used to share */
   const crowd=clamp(3+(wave-1)/2,3,5)/(bm?Math.min(count,BAL.bCrowd):count),sHp=Math.pow(Math.max(1,crowd),BAL.foeHp),sDmg=Math.pow(Math.max(1,crowd),BAL.foeDmg);
-  const arena=boss?boss.arena:wave<3?'open':choice(['open','posts','bumpers','ring','spikes','pinball','circuit','railyard','pachinko','slings','targets','scoop',...(wave>=6?['cellblock']:[])]);
+  const arena=boss?boss.arena:wave<3?'open':arenaVar(choice(['open','posts','bumpers','ring','spikes','pinball','circuit','railyard','pachinko','slings','targets','scoop','warren','whirl','summit','marble',...(wave>=6?['cellblock']:[])]));
   for(let i=0;i<count;i++){
     const elite=!!boss&&i===0,kind=bm&&!elite&&wave>=6&&i===count-1&&count>4?'dasher':elite?'elite':wave>=4&&i===0?'tank':wave>=3&&i===count-1&&(count>2||R()<.5)?'dasher':'normal';
     const hpBase=BAL.enemyHp(wave)*(kind==='tank'?1.8:kind==='dasher'?.6:elite?BAL.eliteHp*(1+BAL.bossGrow*clamp(wave-5,0,20)):1)*(hard?BAL.hardHp:1)*sHp;
@@ -1599,9 +1634,9 @@ function genFight(wave,hard){
 function reviveCount(e){return(skillLv(e,'secondwind')?isP(e)?1+clamp(Math.floor((e.skills.secondwind||1)/5),0,2):1:0)+(skillLv(e,'undying')?1:0)}
 function spawnWave(f){
   seedR(G.seed+'/fight'+G.wave+(f&&f.hard?'h':''));f=f||genFight(G.wave,false);
-  Object.assign(G,{fight:f,enemies:f.enemies,arena:ARENAS[f.arena],arenaId:f.arena,clones:[],domains:[],beams:[],shots:[],rings:[],scheduled:[],props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},drops:(ARENAS[f.arena].drops||[]).map(()=>1),spinFx:[],turn:0,turns:0,phase:'',side:'player',mover:null,queue:[],chain:null,arm:null,aimU:null,rubberAll:0,rubberBy:null,time0:G.time,rage:1,ending:0,endStop:0,waveTotal:f.enemies.length,state:'fight',pairs:{}});
+  Object.assign(G,{fight:f,enemies:f.enemies,arena:ARENAS[f.arena],arenaId:f.arena,clones:[],domains:[],beams:[],shots:[],rings:[],scheduled:[],props:[],dents:[],pops:[],fxs:[],lit:{},ice:null,frozen:null,slow:null,feed:[],litE:{},drops:(ARENAS[f.arena].drops||[]).map(()=>1),spinFx:[],canA:(ARENAS[f.arena].cannons||[]).map(([x,y])=>({a:Math.atan2(H/2-y,W/2-x)||0,f:-9})),flipT:-9,rideT:0,turn:0,turns:0,phase:'',side:'player',mover:null,queue:[],chain:null,arm:null,aimU:null,rubberAll:0,rubberBy:null,time0:G.time,rage:1,ending:0,endStop:0,waveTotal:f.enemies.length,state:'fight',pairs:{}});
   /* every wave starts clean: heroes back in formation, dead heroes back up, stuck positions, buffs and visuals cleared */
-  G.heroes.forEach((p,i)=>{Object.assign(p,{dead:false,hp:p.maxhp,phoenixUsed:false,x:W*(.25+.25*i),y:H-110,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,stun:0,choke:0,burn:0,grow:0,kaioken:0,bankai:0,phoenix:0,rubber:0,souls:0,hits:0,cds:{},counters:{},hitCd:{},away:false,dart:0,dartTo:null,fireT:.4,stashT:0,stash:0,ctReady:0,ctShot:null,zen:0,zenHalf:0,susT:0,drill:null,slam:null,webT:0,zone:0,zip:0,portCd:0,hid:0,pac:0,hurt:0,ynp:0,note:null,gum:null,weak:0,flash:0,squash:0,ghost:0,free:0,shieldCd:0,tagShield:0,armed:null,force:null,eaten:0,skip:0,pushN:0,shift:null,cut:0,acts:0,tagT:0,biteT:0,slapT:0,stunMark:0,stab:0,recoil:0,rail:null,railCd:0,padCd:0,luffyN:0,shotV:0,ssj:0,gutsUp:0,musou:-1,petals:0,atf:0,phx:0,sand:0,sandHit:0,mf:0,kry:null,nerf:null,ofa:null,bob:null,geq:0,ubw:null,camelot:0,rev:null,sdb:0,air:0,atK:null,npK:null})});
+  G.heroes.forEach((p,i)=>{Object.assign(p,{dead:false,hp:p.maxhp,phoenixUsed:false,x:W*(.25+.25*i),y:H-110,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,stun:0,choke:0,burn:0,grow:0,kaioken:0,bankai:0,phoenix:0,rubber:0,souls:0,hits:0,cds:{},counters:{},hitCd:{},away:false,dart:0,dartTo:null,fireT:.4,stashT:0,stash:0,ctReady:0,ctShot:null,zen:0,zenHalf:0,susT:0,drill:null,slam:null,webT:0,zone:0,zip:0,portCd:0,hid:0,pac:0,hurt:0,ynp:0,note:null,gum:null,weak:0,flash:0,squash:0,ghost:0,free:0,shieldCd:0,tagShield:0,armed:null,force:null,eaten:0,skip:0,pushN:0,shift:null,cut:0,acts:0,tagT:0,biteT:0,slapT:0,stunMark:0,stab:0,recoil:0,rail:null,pool:null,z:0,dive:0,rides:0,railCd:0,padCd:0,luffyN:0,shotV:0,ssj:0,gutsUp:0,musou:-1,petals:0,atf:0,phx:0,sand:0,sandHit:0,mf:0,kry:null,nerf:null,ofa:null,bob:null,geq:0,ubw:null,camelot:0,rev:null,sdb:0,air:0,atK:null,npK:null})});
   G.active=G.heroes[0];G.player=G.heroes[0];
   for(const h of G.heroes){if(h.char===3||h.char===10||h.char===18||h.char===26||Object.keys(h.skills).some(id=>perksOf(id)&&perksOf(id)[0]===PERK_SHIELD&&perkOn(h,id,1))){h.tagShield=1;h.shieldCd=0;h.shieldSrc=h.char===3?'sixeyes':h.char===10?'chief':h.char===18?'guardian':h.char===26?'gandalf':'perk'}}for(const e of[...G.heroes,...G.enemies]){calcSets(e);waveSkills(e);e.revives=reviveCount(e);e.hcx=skillLv(e,'horcrux')||skillLv(e,'darklord')?1:0;startTimers(e)}G.heroes.forEach(keepIn);G.enemies.forEach(keepIn);
   if(BM())startBounceWave();
@@ -1644,10 +1679,7 @@ const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Ma
 function stepEntity(e,dt){
   if(e.dead)return;
   if(e.rail){e.stun=Math.max(0,e.stun-dt);stepRail(e,dt);return}
-  if(e.saucer){e.saucer.t-=dt;e.x=e.saucer.x;e.y=e.saucer.y;e.vx=e.vy=0;
-    if(e.saucer.t<=0){const a=e.saucer.a;e.saucer=null;e.saucerCd=G.time+2;e.free=Math.max(e.free||0,.4);
-      heal(e,.04);charge(e,'Bounce',null);e.vx=Math.cos(a)*720;e.vy=Math.sin(a)*720;
-      floatText(e.x,e.y-44,'+HEAL','#8fe05a');sfx('whoosh');burst(e.x,e.y,'#5ae8d8',16,220)}return}
+  if(e.pool){e.stun=Math.max(0,e.stun-dt);if(e.drill)e.pool=null;else{stepPool(e,dt);if(!e.rail)stepWeapon(e,wSeen(e),dt);return}}
   const inOwn=G.domains.some(d=>d.trap&&d.owner===e&&Math.hypot(e.x-d.x,e.y-d.y)<d.r),cdRate=dt*(setOn(e,'Active',2)?1.25:1)*(inOwn?2:1);
   const bm=BM(),act=!bm||acting(e);
   if(!bm)for(const k in e.cds)e.cds[k]=Math.max(0,e.cds[k]-cdRate);
@@ -1672,9 +1704,9 @@ function stepEntity(e,dt){
   const b=boostOf(e);
   if(!stunned){const m=e.webT>0&&!bm?.06:b;e.x+=e.vx*m*dt;e.y+=e.vy*m*dt;if(bm)friction(e,dt);stepWeapon(e,bm?wSeen(e):target,dt)}
   stepMore(e,dt);if(e.dead)return;
-  if(bm&&!stunned)arenaStep(e,dt);if(e.rail)return;
+  if(bm&&!stunned)arenaStep(e,dt);if(e.rail||e.pool)return;
   // walls and posts
-  const A=G.arena,lo=(A.inset||0)+e.r,hx=W-lo,hy=H-lo;let bounced=false;
+  const A=G.arena,lo=(A.inset||0)+e.r,hx=W-lo,hy=H-lo;let bounced=!stunned&&platStep(e,dt);
   if(e.x<lo){e.x=lo;e.vx=Math.abs(e.vx);bounced=true}if(e.x>hx){e.x=hx;e.vx=-Math.abs(e.vx);bounced=true}
   if(e.y<lo){e.y=lo;e.vy=Math.abs(e.vy);bounced=true}if(e.y>hy){e.y=hy;e.vy=-Math.abs(e.vy);bounced=true}
   if(bounced&&A.spikes){const v=Math.hypot(e.vx,e.vy)*b;if(v>240&&(!bm||e.team==='enemy'||v>420))damage(null,e,e.maxhp*.012*(bm?1.4:v/240),'spike')}
@@ -1688,7 +1720,7 @@ function stepEntity(e,dt){
   if(A.drops)for(let i=0;i<A.drops.length;i++){if(!G.drops[i])continue;const[px,py]=A.drops[i],dx=e.x-px,dy=e.y-py,d=Math.hypot(dx,dy)||1,m=e.r+15;if(d<m){const nx=dx/d,ny=dy/d,vn=e.vx*nx+e.vy*ny;e.x=px+nx*m;e.y=py+ny*m;if(vn<0){e.vx-=2*vn*nx;e.vy-=2*vn*ny;bounced=true;G.drops[i]=0;charge(e,'Bounce',null);floatText(px,py-34,'TARGET DOWN','#e8e05a');sfx('bounce');burst(px,py,'#e8e05a',12,190);
     const bank=i<3?[0,1,2]:[3,4,5];if(bank.every(k=>!G.drops[k])){bank.forEach(k=>G.drops[k]=1);heal(e,.06);floatText(e.x,e.y-48,'BANK CLEAR +HEAL','#8fe05a',1);burst(e.x,e.y,'#8fe05a',20,240)}}}}
   /* jail bars. An orb caught in a gate as it shuts is put back on the side it is on */
-  if(A.jail){const J=A.jail,mx=(J.x1+J.x2)/2,my=(J.y1+J.y2)/2;for(const[a,q,c,d]of jailWalls()){let nx=e.x-clamp(e.x,a,c),ny=e.y-clamp(e.y,q,d),dd=Math.hypot(nx,ny);if(dd>=e.r)continue;
+  for(const J of A.jails||[]){const mx=(J.x1+J.x2)/2,my=(J.y1+J.y2)/2;for(const[a,q,c,d]of jailWalls(J)){let nx=e.x-clamp(e.x,a,c),ny=e.y-clamp(e.y,q,d),dd=Math.hypot(nx,ny);if(dd>=e.r)continue;
     if(dd<.01){const cx=(a+c)/2,cy=(q+d)/2,tall=d-q>c-a,ox=e.x-e.vx*dt,oy=e.y-e.vy*dt;nx=tall?Math.sign(ox-cx)||Math.sign(mx-cx):0;ny=tall?0:Math.sign(oy-cy)||Math.sign(my-cy);if(tall)e.x=nx>0?c+e.r:a-e.r;else e.y=ny>0?d+e.r:q-e.r}
     else{nx/=dd;ny/=dd;e.x+=nx*(e.r-dd);e.y+=ny*(e.r-dd)}
     const vn=e.vx*nx+e.vy*ny;if(vn<0){const k=gain(rub?1.2:1);e.vx=(e.vx-2*vn*nx)*k;e.vy=(e.vy-2*vn*ny)*k;bounced=true}}}
@@ -1820,7 +1852,7 @@ function collisions(dt){
   }
   const base=e=>(isP(e)?(e.clone?9:13):e.elite||e.kind==='tank'?10:7)*(e.grow>0?1.6:1)*(isHero(e)&&e.char===0?1+1*(1-e.hp/e.maxhp):1)*(isHero(e)&&e.char===6&&aliveHeroes().length===1?1.4:1)*(isHero(e)&&e.char===5&&e.bounced?1.5:1)*(isHero(e)&&e.char===18&&e.tagShield?1.25:1)*(isHero(e)&&e.char===21&&(e.acts||0)%3===0&&acting(e)?2.5:1)*(isHero(e)&&e.char===11&&e.hp<e.maxhp*.5?1.4:1)*(isHero(e)&&e.char===25?1+.8*(1-e.hp/e.maxhp):1)*(setOn(e,'Collide',4)?1.5:1);
   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
-    const a=all[i],b=all[j];if(a.dead||b.dead)continue;if(BM()){bumpB(a,b,base);continue}if(a.team===b.team)continue;
+    const a=all[i],b=all[j];if(a.dead||b.dead)continue;if(BM()){bumpB(a,b,base);for(const e of[a,b])if(!e.rail){const i=(G.arena.inset||0)+e.r-.5;e.x=clamp(e.x,i,W-i);e.y=clamp(e.y,i,H-i)}continue}if(a.team===b.team)continue;
     const d=dist(a,b),min=a.r+b.r;if(!(d<min&&d>0))continue;if(a.eaten>0||b.eaten>0)continue;
     if(a.hid>0||b.hid>0){const h=a.hid>0?a:b,o=h===a?b:a;if(o.hid>0||h.clone)continue;h.hid=0;const l=skillLv(h,'onering')+skillLv(h,'darklord'),id=skillLv(h,'darklord')?'darklord':'onering',q=Math.atan2(o.y-h.y,o.x-h.x);boom(o.x,o.y,80,'#f2b73a');floatText(o.x,o.y-o.r-20,'AMBUSH','#ffd34d',2);damage(h,o,pow(30,22,Math.max(1,l),.05),'hit',id);if(!o.dead){o.free=.6;o.vx=Math.cos(q)*560;o.vy=Math.sin(q)*560;launch(h,o,pow(9,8,Math.max(1,l)),id,1)}if(!h.dead)onCollide(h,o);G.pairs[a.id+'-'+b.id]=G.time+.55;continue}
     for(const[h,o]of[[a,b],[b,a]])if(h.pac>0&&!(o.biteT>G.time)){o.biteT=G.time+.45;const l=skillLv(h,'pellet')+skillLv(h,'arcade');floatText(o.x,o.y-o.r-18,'CHOMP','#ffd34d');damage(h,o,pow(15,12,Math.max(1,l)),'hit',skillLv(h,'arcade')?'arcade':'pellet')}if(a.dead||b.dead)continue;
@@ -1861,7 +1893,7 @@ function waveEnd(){
   if(!G.endStop)G.endStop=G.time;if(G.time-G.endStop>=.1&&G.time-G.ending>=.5)waveClear()}
 function winNote(){if(G.wave===BAL.winWave&&!G.won){G.won=1;announce('YOU WIN! ENDLESS','#ffd34d');sfx('fuse')}}
 /* heroes go back to their places once the shop covers the arena */
-const formUp=()=>{G.enemies=[];G.clones=[];G.heroes.forEach((p,i)=>Object.assign(p,{x:W*(.25+.25*i),y:H-90,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,hp:p.maxhp,dead:false,rail:null}))};
+const formUp=()=>{G.enemies=[];G.clones=[];G.heroes.forEach((p,i)=>Object.assign(p,{x:W*(.25+.25*i),y:H-90,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,hp:p.maxhp,dead:false,rail:null,pool:null,z:0}))};
 function waveClear(){
   winNote();
   G.state='loot';G.shots=[];G.props=[];G.domains=[];G.rubberAll=0;G.ice=G.frozen=G.slow=null;G.scheduled=[];G.points+=20+G.wave*4+(G.fight.hard?BAL.hardWP:0);
@@ -2070,7 +2102,7 @@ const DMG_NAME={Weapon:'Weapon hits',Collision:'Crashes',chartag:'Tag skills',cr
 const enemyIds=e=>[...new Set([...Object.keys(e.skills),...((G.wave>=3||e.elite)&&!e.clone?[e.weapon.skill]:[])])];
 function showNext(){if((G.forkQ||[]).length)return showFork();
   const sheet=$('lootSheet');saveRun();sheet.className='sheet fs wd';
-  tint(sheet,G.next[0].boss?'#b0302c':BLUE);sheet.innerHTML=`${head(`Wave ${G.wave}`,G.next.length>1?'Pick a fight':'Boss fight',wpTag())}<div class="cards fights">${G.next.map((f,i)=>`<div class="fight ${f.hard||f.boss?'hard':''}"><div class="fh"><div><h3>${f.boss?f.boss.name:f.hard?'Hard':'Normal'}</h3><span class="hint">${f.boss?'Better loot':f.hard?`Better loot, +${BAL.hardWP} WP`:'Standard loot'}</span></div><button class="b ${G.next.length>1?'':'go'}" data-f="${i}">Fight</button></div><div class="st">${ARENAS[f.arena].name}: ${(BM()?BARENA[f.arena]:ARENAS[f.arena].tip.toLowerCase())}</div>${f.boss?`<div class="down">${bossTip(f.boss)}</div>`:''}<div class="el">${f.enemies.map((e,n)=>`<button class="es" data-e="${i}-${n}"><img src="${iconOrb(e)}" alt=""><span><b>${kindName(e)}</b><span class="l1"><span>${e.maxhp} hp<span class="dg">, ${e.weapon.dmg} dmg</span></span><span class="ei">${enemyIds(e).slice(0,4).map(id=>`<img src="${iconFor(id)}" alt="${SKILL[id].name}">`).join('')}${enemyIds(e).length>4?'+'+(enemyIds(e).length-4):''}</span></span></span></button>`).join('')}</div></div>`).join('')}</div>`;
+  tint(sheet,G.next[0].boss?'#b0302c':BLUE);sheet.innerHTML=`${head(`Wave ${G.wave}`,G.next.length>1?'Pick a fight':'Boss fight',wpTag())}<div class="cards fights">${G.next.map((f,i)=>`<div class="fight ${f.hard||f.boss?'hard':''}"><div class="fh"><div><h3>${f.boss?f.boss.name:f.hard?'Hard':'Normal'}</h3><span class="hint">${f.boss?'Better loot':f.hard?`Better loot, +${BAL.hardWP} WP`:'Standard loot'}</span></div><button class="b ${G.next.length>1?'':'go'}" data-f="${i}">Fight</button></div><div class="st">${ARENAS[f.arena].name}: ${(BM()?BARENA[ab(f.arena)]:ARENAS[f.arena].tip.toLowerCase())}</div>${f.boss?`<div class="down">${bossTip(f.boss)}</div>`:''}<div class="el">${f.enemies.map((e,n)=>`<button class="es" data-e="${i}-${n}"><img src="${iconOrb(e)}" alt=""><span><b>${kindName(e)}</b><span class="l1"><span>${e.maxhp} hp<span class="dg">, ${e.weapon.dmg} dmg</span></span><span class="ei">${enemyIds(e).slice(0,4).map(id=>`<img src="${iconFor(id)}" alt="${SKILL[id].name}">`).join('')}${enemyIds(e).length>4?'+'+(enemyIds(e).length-4):''}</span></span></span></button>`).join('')}</div></div>`).join('')}</div>`;
   sheet.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>startFight(+b.dataset.f));
   sheet.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const[i,n]=b.dataset.e.split('-');enemyInfo(G.next[i].enemies[n])});$('lootOv').classList.add('show');$('lootOv').scrollTop=0;
 }
@@ -2099,7 +2131,7 @@ function bestLine(){const sv=store.get('run');$('contBtn').hidden=!(sv&&sv.wave)
 /* ---------- second skill batch: triggers, floor objects and drawing ---------- */
 const drawnAt=e=>({x:e.x,y:e.y});
 function slug(e,x,y,a,sp,o){G.shots.push(Object.assign({n:G.shotN=(G.shotN||0)+1,src:e,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,hit:{},bounces:0,a,r:9,life:2},o))}
-const swinging=()=>!BM()||G.phase==='roll'&&G.phT<3;
+const swinging=()=>!BM()||G.phase==='roll'&&LATE()<3;
 function fling(src,o,a,v,dmg,id){if(o.dead)return;o.stun=0;o.free=.7;o.vx=Math.cos(a)*v;o.vy=Math.sin(a)*v;o.slam=null;launch(src,o,dmg,id,1.2)}
 function triggerMore(e,id,near,lv,opps,hit){const aim=near?Math.atan2(near.y-e.y,near.x-e.x):0,ang=o=>Math.atan2(o.y-e.y,o.x-e.x);
   if(id==='goldenbaby'){G.props=G.props.filter(p=>p.kind!=='baby'||p.owner!==e);G.props.push({kind:'baby',owner:e,lv,x:e.x,y:e.y,t:8,r:96});boom(e.x,e.y,80,'#b05cf0')}
@@ -2156,7 +2188,7 @@ const BTIP={time:'When its bar fills, you drop down the turn order. Each of your
 const bossTip=b=>BM()?BTIP[b.id]:b.tip;
 const LASTING=new Set(['portal','hole','web','fire','tnt','pellet','block','storm','baby','chomp','sentry']),COVERLESS=new Set(['fist','purple','hammer']);
 /* speed gained from rubber and bumpers fades, so every shot ends */
-const gain=k=>BM()?1+(k-1)*Math.max(0,.8-G.phT*.2):k,rolling=e=>Math.hypot(e.vx,e.vy)>70&&G.phT<4.5;
+const gain=k=>BM()?1+(k-1)*Math.max(0,.8-LATE()*.2):k,rolling=e=>Math.hypot(e.vx,e.vy)>70&&LATE()<4.5;
 const acting=e=>G.mover===e||e.tagGo>0||!!(e.clone&&G.mover&&e.master===G.mover.id);
 const team=t=>t!=='enemy'?[...G.heroes,...G.clones].filter(e=>!e.dead&&(t==='player'||e.team===t)):G.enemies.filter(e=>!e.dead);
 /* the turn order. Every orb has e.at, the time until it acts. The lowest acts next, you win ties, and acting costs delayOf(e).
@@ -2173,13 +2205,17 @@ function turnOrder(n=8){const L=units().map(e=>({e,at:e.at,k:e.acts||0})),out=[]
 /* enemies that act before your next turn */
 function beforeYou(){const L=turnOrder(12),out=new Set();let i=(G.phase==='aim'||G.phase==='foeAim')?1:0;for(;i<L.length&&!isHero(L[i].e);i++)out.add(L[i].e);return out}
 /* stone cover that is part of the arena in bounce mode. [x, y, cells wide, cells high] */
-const COVER={open:[[150,330,3,1],[410,330,3,1]],posts:[[280,334,2,1]],bumpers:[[90,300,1,2],[470,300,1,2]],ring:[],spikes:[[190,250,1,3],[370,420,1,3]],pinball:[],circuit:[[280,334,3,1]],railyard:[[280,334,2,1]],cellblock:[],pachinko:[],slings:[],targets:[],scoop:[]};
-const BARENA={open:'two walls to hide behind',posts:'posts, a wall, and launch pads',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt',pinball:'orbit rails and ramps, like a real table',circuit:'four boost pads in a loop',railyard:'wireform ramps return you to your inlane',cellblock:'a jail whose gates lock every 3 turns',pachinko:'brass pins and tulip pockets',slings:'slingshots kick you sideways',targets:'drop a bank of targets for a heal',scoop:'corner scoops catch and relaunch you'};
+const COVER={open:[[150,330,3,1],[410,330,3,1]],posts:[[280,334,2,1]],bumpers:[[90,300,1,2],[470,300,1,2]],ring:[],spikes:[[190,250,1,3],[370,420,1,3]],};for(const k in COVER)COVER[k]=COVER[k].map(([x,y,...r])=>[x*W/560,y*H/668,...r]);/* written for 560 x 668. Designed arenas carry their own cover */
+const BARENA={open:'two walls to hide behind',posts:'posts, a wall, and launch pads',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt',pinball:'rails swing to a new lane every 3 turns',circuit:'pads and swinging rails, one fast loop',railyard:'junctions switch the tracks every 3 turns',cellblock:'jail gates that lock every 3 turns',pachinko:'brass pins round a whirlpool or two cannons',slings:'slingshots kick you into the tunnels',targets:'drop a bank of targets for a heal',scoop:'cannons swallow you, turn and fire',warren:'holes in the walls lead somewhere else',whirl:'circle the drain, then shoot out of a wall',summit:'ramps up, and a harder crash off the edge',marble:'rails, ramps, tunnels and a whirlpool'};
 const STONE={team:'none',dead:false,id:0};
-/* ---------- designed arena elements: boost pads + pinball rails (31 Dec 2026) ----------
-   Layouts live in ARENAS (pads/rails), deterministic from arenaId, so multiplayer guests
-   render the same arena from the snapshot's arenaId alone. No gateways (Joshua). */
-const railCache={};
+/* ---------- arena machines: rails, tunnels, cannons, whirlpools, raised ground (1 Jan 2027, Josh) ----------
+   A ball inside one has e.rail, which every rule already treats as out of reach: no crash, blade or shot connects.
+     e.rail={r,s,d,v}        on path r of arenaPaths(), s along it, d 1 or -1. Rails are seen, tunnels and drains run under the floor.
+     e.rail={k:'cannon',i,t} loaded in cannon i.
+     e.pool={i,..}           circling a whirlpool. Still solid, so it crashes into anything else in there.
+     e.z                     height: 0 on the floor, 1 on a platform. Crashes need about the same height.
+   Everything comes from G.arena and G.turns, so multiplayer guests draw the same thing from the synced state. */
+const railCache={},pathC={};
 function railPath(pts){const key=pts.flat().join(',');if(railCache[key])return railCache[key];
   const P=[pts[0],...pts,pts[pts.length-1]],S=[];
   for(let i=1;i<P.length-2;i++)for(let j=0;j<24;j++){const t=j/24,t2=t*t,t3=t2*t;
@@ -2189,24 +2225,67 @@ function railPath(pts){const key=pts.flat().join(',');if(railCache[key])return r
 function railAt(path,s){s=clamp(s,0,path.len);let i=1;while(i<path.cum.length-1&&path.cum[i]<s)i++;
   const a=path.S[i-1],b=path.S[i],d=path.cum[i]-path.cum[i-1]||1,t=(s-path.cum[i-1])/d;
   return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,tx:(b[0]-a[0])/d,ty:(b[1]-a[1])/d}}
-const arenaRails=()=>(G.arena.rails||[]).map(railPath);
+/* swinging rails change lane every 3 turns, like the jail gates */
+const SWING=3,railFlip=()=>G.arena.swing?Math.floor((G.turns||0)/SWING)%2:0,swingLeft=()=>SWING-((G.turns||0)%SWING);
+const TUNC=['#ffb03a','#5ad1ff','#ff8ad8','#a7e05a'],POOLC='#3fb8e8';
+/* the way a hole points. A floor hole points at its partner, for drawing only */
+const holeDir=(m,o)=>{const a=m[2]==null?Math.atan2(o[1]-m[1],o[0]-m[0]):m[2];return[Math.cos(a),Math.sin(a)]};
+function arenaPaths(f=railFlip()){const key=G.arenaId+f;if(pathC[key])return pathC[key];const A=G.arena,L=[];
+  for(const r of A.rails||[])L.push({k:'rail',...railPath(f&&r.b?r.b:r.a)});
+  const pipe=(p,q,o)=>{const a=holeDir(p,q),b=holeDir(q,p),n=70;L.push({k:'tunnel',under:1,...o,ends:[p,q],...railPath([p,[p[0]+a[0]*n,p[1]+a[1]*n],[q[0]+b[0]*n,q[1]+b[1]*n],q].map(v=>v.slice(0,2)))})};
+  (A.tunnels||[]).forEach((t,i)=>pipe(t[0],t[1],{col:TUNC[i%4]}));
+  (A.pools||[]).forEach((p,i)=>p.out.forEach((o,j)=>pipe([p.x,p.y,null],o,{col:POOLC,drain:1,pool:i,out:j})));
+  return pathC[key]=L}
+/* ---- height ---- */
+const UP={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},inBox=(x,y,b)=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];
+const platBoxes=()=>G.arena.pb||(G.arena.pb=(G.arena.plats||[]).flatMap(p=>[[p.x1,p.y1,p.x2,p.y2],...p.ramps]));
+const boxH=(x,y,b)=>!b[4]?1:clamp(b[4]==='u'?(b[3]-y)/(b[3]-b[1]):b[4]==='d'?(y-b[1])/(b[3]-b[1]):b[4]==='l'?(b[2]-x)/(b[2]-b[0]):(x-b[0])/(b[2]-b[0]),0,1);
+function floorAt(x,y){let h=0,ramp=null;for(const b of platBoxes())if(inBox(x,y,b)){if(!b[4])return{h:1,ramp:null};h=boxH(x,y,b);ramp=b}return{h,ramp}}
+const zOf=e=>e.z||0,level=(a,b)=>Math.abs(zOf(a)-zOf(b))<.5;
+/* the side of a platform or ramp as a wall, for a ball on the floor. The low end of a ramp is open */
+function platHit(x,y,r){for(const b of platBoxes()){const cx=clamp(x,b[0],b[2]),cy=clamp(y,b[1],b[3]),d=Math.hypot(x-cx,y-cy);if(d>=r||d<.01||boxH(cx,cy,b)<.35)continue;return[(x-cx)/d,(y-cy)/d,r-d]}return null}
+/* returns true when the ball bounced off a side */
+function platStep(e,dt){if(!G.arena.plats)return false;const{h,ramp}=floorAt(e.x,e.y),z0=zOf(e);let hit=false;if(e.dive>0)e.dive-=dt;
+  if(ramp){e.z=h>=z0?h:Math.max(h,z0-5*dt);const u=UP[ramp[4]];e.vx-=u[0]*430*dt;e.vy-=u[1]*430*dt;
+    if(Math.hypot(e.vx,e.vy)<60){e.vx=-u[0]*80;e.vy=-u[1]*80}/* nothing rests on a slope */}
+  else if(h)e.z=1;
+  else{if(z0>=.95){e.dive=.9;if(Math.hypot(e.vx,e.vy)>120&&isHero(e))sfx('whoosh')}e.z=Math.max(0,z0-4.5*dt);
+    for(let k=0;k<2;k++){const n=platHit(e.x,e.y,e.r*(1-e.z));if(!n)break;e.x+=n[0]*n[2];e.y+=n[1]*n[2];const vn=e.vx*n[0]+e.vy*n[1];if(vn<0){const q=gain(G.rubberAll>0?1.2:1);e.vx=(e.vx-2*vn*n[0])*q;e.vy=(e.vy-2*vn*n[1])*q;hit=true}}}
+  return hit}
+/* ---- getting in ---- */
+/* which machine a ball moving from x0,y0 to x,y goes into. Shared by the real step, your aim line and enemy aim */
+function gateAt(x0,y0,x,y,dx,dy,r,z,used){const A=G.arena,near=(a,b,m)=>segDist(a,b,x0,y0,x,y)<m&&Math.abs(floorAt(a,b).h-z)<.5;
+  if(!(A.rails||A.tunnels||A.cannons||A.pools))return null;const P=arenaPaths();
+  for(let i=0;i<P.length;i++){const p=P[i];if(p.drain||used&&used.has('p'+i))continue;
+    for(const d of[1,-1]){if(p.k==='rail'){const q=railAt(p,d>0?0:p.len);if(near(q.x,q.y,r+10))return{k:'rail',id:'p'+i,r:i,d};continue}
+      const[a,b,c]=p.ends[d>0?0:1];if(c==null){if(near(a,b,24))return{k:'tunnel',id:'p'+i,r:i,d};continue}
+      const X=Math.cos(c),Y=Math.sin(c);if((x-a)*X+(y-b)*Y<r+9&&Math.abs((y-b)*X-(x-a)*Y)<33&&dx*X+dy*Y<-.15)return{k:'tunnel',id:'p'+i,r:i,d}}}
+  for(let i=0;i<(A.cannons||[]).length;i++)if(!(used&&used.has('c'+i))&&near(A.cannons[i][0],A.cannons[i][1],27))return{k:'cannon',id:'c'+i,i};
+  for(let i=0;i<(A.pools||[]).length;i++){const p=A.pools[i];if(used&&used.has('o'+i)||Math.hypot(x-p.x,y-p.y)>p.R)continue;
+    const c=(p.x-x)*dx+(p.y-y)*dy,off=Math.abs((p.x-x)*dy-(p.y-y)*dx);if(off<p.R*.86&&(c>0||Math.hypot(x-p.x,y-p.y)<p.R*.6))return{k:'pool',id:'o'+i,i}}
+  return null}
+/* whirlpools with two drains send you out on the far side */
+const poolOut=(i,y)=>{const o=G.arena.pools[i].out;return o.length>1&&y<G.arena.pools[i].y?1:0},drainOf=(i,j)=>arenaPaths().findIndex(p=>p.drain&&p.pool===i&&p.out===j);
+/* a loaded cannon turns to the nearest opponent it can see. Someone knocked in is fired at their own side instead */
+function cannonAim(e,x,y,mine=acting(e)){const L=(mine?opponents(e):team(e.team).filter(o=>o!==e)).filter(o=>!o.dead&&!o.rail&&!(o.hid>0)),P={x,y},z=floorAt(x,y).h,
+  open=o=>{if(!clear(P,o))return false;if(G.arena.plats&&z<.5){const n=Math.ceil(dist(P,o)/16);for(let i=1;i<n;i++)if(floorAt(x+(o.x-x)*i/n,y+(o.y-y)*i/n).h>.5)return false}return true};
+  const o=nearest(P,L.filter(open))||nearest(P,L);return o?{a:Math.atan2(o.y-y,o.x-x),o}:{a:Math.atan2(H/2-y,W/2-x||.01),o:null}}
+const RIDES=4,canRide=e=>!(e.railCd>G.time)&&(e.rides||0)<RIDES&&!(e.air>0)&&!(e.eaten>0);
 /* a rolling orb over a pad, going roughly the pad's way, is launched x1.6 (soft cap applies) */
 function arenaStep(e,dt){const A=G.arena,sp=Math.hypot(e.vx,e.vy);if(e.dead)return;
-  /* rails (31 Dec 2026, Joshua): crossing a track's entry point sucks you in — no angle or speed gating
-     beyond actually crossing it while moving. railCd after an exit stops instant recapture on a reverse track. */
-  if(A.rails&&sp>40&&!(e.railCd>G.time)){const paths=arenaRails();
-    for(let r=0;r<paths.length;r++){const en=railAt(paths[r],0);
-      if(segDist(en.x,en.y,e.x-e.vx*dt,e.y-e.vy*dt,e.x,e.y)>e.r+10)continue;
-      e.rail={r,s:0,v:Math.max(560,Math.min(sp,820))};e.x=en.x;e.y=en.y;
-      floatText(en.x,en.y-40,'ON THE RAIL','#ffd34d');sfx('rail');burst(en.x,en.y,'#ffd34d',12,170);break}}
+  /* crossing an entry while moving is enough: no angle or speed gating (Joshua). railCd after an exit stops instant recapture */
+  if(sp>40&&canRide(e)){const g=gateAt(e.x-e.vx*dt,e.y-e.vy*dt,e.x,e.y,e.vx/sp,e.vy/sp,e.r,zOf(e));
+    if(g&&!(g.k==='cannon'&&units().some(o=>o.rail&&o.rail.k==='cannon'&&o.rail.i===g.i))){e.rides=(e.rides||0)+1;if(g.k!=='rail'&&!e.clone&&acting(e))charge(e,'Bounce',null);
+      if(g.k==='cannon'){const[x,y]=A.cannons[g.i];e.rail={k:'cannon',i:g.i,t:0,v:sp};e.x=x;e.y=y;e.vx=e.vy=0;sfx('suck');burst(x,y,'#d8cdb8',10,120);return}
+      if(g.k==='pool'){const p=A.pools[g.i];e.pool={i:g.i,o:poolOut(g.i,e.y),w:(e.x-p.x)*e.vy-(e.y-p.y)*e.vx<0?-1:1,v:clamp(sp,360,640),t:0};sfx('splash');return}
+      const p=arenaPaths()[g.r];e.rail={r:g.r,d:g.d,s:g.d>0?0:p.len,v:p.under?Math.min(540,p.len/.7):Math.max(560,Math.min(sp,820)),q:sp,a:Math.atan2(e.vy,e.vx)};
+      const q=railAt(p,e.rail.s);e.x=q.x;e.y=q.y;sfx(p.under?'suck':'rail');burst(q.x,q.y,p.col||'#ffd34d',10,150);return}}
+  /* a cannon's mouth pulls at anything rolling past it */
+  if(A.cannons&&sp>40&&sp<900&&canRide(e))for(const[x,y]of A.cannons){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<92&&d>1&&Math.abs(floorAt(x,y).h-zOf(e))<.5){e.vx+=dx/d*2300*dt;e.vy+=dy/d*2300*dt}}
   if(A.spinners&&sp>90&&!(e.spinCd>G.time))for(let i=0;i<A.spinners.length;i++){const[sx,sy]=A.spinners[i];
     if(Math.hypot(e.x-sx,e.y-sy)>36)continue;
     e.spinCd=G.time+1.2;G.spinFx.push({i,t:0});e.vx*=1.14;e.vy*=1.14;e.free=Math.max(e.free||0,.25);
-    charge(e,'Bounce',null);floatText(sx,sy-36,'SPINNER','#e8e05a');sfx('whoosh');burst(sx,sy,'#e8e05a',10,170);break}
-  if(A.saucers&&sp<430&&!(e.saucerCd>G.time))for(const[sx,sy,sa]of A.saucers){
-    if(Math.hypot(e.x-sx,e.y-sy)>30)continue;
-    e.saucer={t:.75,x:sx,y:sy,a:sa};e.x=sx;e.y=sy;e.vx=e.vy=0;
-    floatText(sx,sy-42,'POCKET','#5ae8d8');sfx('rail');burst(sx,sy,'#5ae8d8',14,180);break}
+    charge(e,'Bounce',null);sfx('whoosh');burst(sx,sy,'#e8e05a',10,170);break}
   if(sp<120)return;
   if(A.pads&&!(e.padCd>G.time))for(const[px2,py2,pa]of A.pads){
     if(Math.hypot(e.x-px2,e.y-py2)>46)continue;
@@ -2217,26 +2296,49 @@ function arenaStep(e,dt){const A=G.arena,sp=Math.hypot(e.vx,e.vy);if(e.dead)retu
     floatText(px2,py2-34,'BOOST','#5df07a');sfx('whoosh');
     for(let i=0;i<10;i++)G.parts.push({x:e.x-Math.cos(pa)*i*7,y:e.y-Math.sin(pa)*i*7+fx(-9,9),vx:-Math.cos(pa)*160,vy:-Math.sin(pa)*160,t:0,life:.3,color:'#5df07a',r:2});
     break}}
-/* while railed: guided along the wire, gravity-fed to a steady clip, elevated over the floor.
-   No weapon hits, crashes or shots connect either way; the exit landing is the payoff. */
-function stepRail(e,dt){const path=arenaRails()[e.rail.r];if(!path){e.rail=null;return}
-  e.rail.v=Math.min(800,e.rail.v+520*dt);e.rail.s+=e.rail.v*dt;
-  const p=railAt(path,e.rail.s);e.x=p.x;e.y=p.y;e.vx=p.tx*e.rail.v;e.vy=p.ty*e.rail.v;e.angle+=dt*3;
-  if(!simming&&Math.random()<.6)G.parts.push({x:e.x+fx(-8,8),y:e.y+14,vx:fx(-30,30),vy:fx(20,70),t:0,life:.35,color:'#ffd34d',r:1});
-  if(e.rail.s>=path.len){const v=Math.max(e.rail.v,640);e.rail=null;e.railCd=G.time+1.2;e.free=Math.max(e.free||0,.35);
-    e.vx=p.tx*v;e.vy=p.ty*v;floatText(e.x,e.y-42,'OFF THE RAIL','#ffd34d');sfx('whoosh');burst(e.x,e.y,'#ffe9a3',14,200)}}
-function startBounceWave(){for(const[x,y,w,h]of COVER[G.arenaId]||[]){const cells=[];for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.push([i-(w-1)/2,j-(h-1)/2]);G.props.push({kind:'block',stone:1,owner:STONE,cells,x,y,t:1e9,fall:0,lv:1,hue:5})}
+/* ---- inside ---- */
+const LATE=()=>G.phT-(G.rideT||0);/* time spent in a machine does not count towards the late braking of a shot */
+/* out of a path at its far end, heading a at speed v */
+function rideOut(e,p,d,v,a){const q=railAt(p,d>0?p.len:0);let tx=q.tx*d,ty=q.ty*d;if(p.under){const m=p.ends[d>0?1:0],c=m[2]==null?a:m[2];tx=Math.cos(c);ty=Math.sin(c);const k=m[2]==null?0:e.r+2;q.x=m[0]+tx*k;q.y=m[1]+ty*k}
+  return{x:q.x,y:q.y,tx,ty}}
+function leave(e,x,y,a,v,cd){e.rail=null;e.pool=null;e.x=x;e.y=y;e.vx=Math.cos(a)*v;e.vy=Math.sin(a)*v;e.railCd=G.time+cd;e.free=Math.max(e.free||0,.35);e.z=floorAt(x,y).h;keepIn(e)}
+function stepRail(e,dt){const R=e.rail;if(e===G.mover)G.rideT=(G.rideT||0)+dt;
+  if(R.k==='cannon'){const c=(G.arena.cannons||[])[R.i];if(!c){e.rail=null;return}const C=G.canA[R.i]||(G.canA[R.i]={a:0,f:-9}),am=cannonAim(e,c[0],c[1]);R.t+=dt;e.x=c[0];e.y=c[1];
+    if(R.t>.2)C.a+=clamp(angDiff(C.a,am.a),-9*dt,9*dt);if(R.t<.95)return;
+    C.a=am.a;C.f=G.time;const mine=acting(e);leave(e,c[0]+Math.cos(am.a)*30,c[1]+Math.sin(am.a)*30,am.a,Math.max(R.v,mine?950:800),.9);e.angle=am.a;
+    if(!mine&&G.mover&&G.mover.team!==e.team)launch(G.mover,e,e.maxhp*(e.boss?.02:.05),'cannon',1.4);
+    sfx('cannon');shake(5);boom(e.x,e.y,54,'#ff9e3a');return}
+  const p=arenaPaths()[R.r];if(!p){e.rail=null;return}
+  if(!p.under)R.v=Math.min(860,R.v+560*dt);R.s+=R.v*R.d*dt;const q=railAt(p,R.s);e.x=q.x;e.y=q.y;e.vx=q.tx*R.d*R.v;e.vy=q.ty*R.d*R.v;e.angle+=dt*3;
+  if(!simming&&!p.under&&Math.random()<.6)G.parts.push({x:e.x+fx(-8,8),y:e.y+14,vx:fx(-30,30),vy:fx(20,70),t:0,life:.35,color:'#ffd34d',r:1});
+  if(R.d>0?R.s<p.len:R.s>0)return;
+  const v=Math.max(p.under?R.q*.95:R.v,p.under?700:660),o=rideOut(e,p,R.d,v,R.a);leave(e,o.x,o.y,Math.atan2(o.ty,o.tx),v,p.under?.6:.9);sfx('whoosh');burst(o.x,o.y,p.col||'#ffe9a3',14,220)}
+/* round and round, faster towards the middle, then down the drain */
+function stepPool(e,dt){const P=e.pool,p=(G.arena.pools||[])[P.i];if(!p){e.pool=null;return}if(e===G.mover)G.rideT=(G.rideT||0)+dt;P.t+=dt;
+  let dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>p.R+16){e.pool=null;e.railCd=G.time+.3;return}const k=1-d/p.R,v=P.v*(1+.45*k);
+  let a=Math.atan2(dy,dx)+P.w*Math.min(15,v/Math.max(d,12))*dt;d-=p.R*(.55+.85*k)*dt;
+  if(d<14||P.t>3){const r=drainOf(P.i,P.o),L=arenaPaths()[r];e.pool=null;e.rail={r,d:1,s:0,v:Math.min(560,L.len/.6),q:v,a:0};e.x=p.x;e.y=p.y;sfx('suck');burst(p.x,p.y,'#bfeaff',16,190);return}
+  e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d;e.vx=-Math.sin(a)*P.w*v;e.vy=Math.cos(a)*P.w*v;
+  if(!simming&&Math.random()<.5)G.parts.push({x:e.x+fx(-10,10),y:e.y+fx(-10,10),vx:-e.vx*.15,vy:-e.vy*.15,t:0,life:.4,color:'#dff6ff',r:1})}
+/* a turn that is called off must not leave anyone in a pipe */
+function evict(e){if(e.rail&&e.rail.r!=null){const p=arenaPaths()[e.rail.r];if(p){const o=rideOut(e,p,e.rail.d,0,0);e.x=o.x;e.y=o.y}}else if(e.rail&&e.rail.k==='cannon'){e.y+=e.r+34}e.rail=null;e.pool=null;e.z=floorAt(e.x,e.y).h;keepIn(e)}
+function startBounceWave(){for(const[x,y,w,h]of G.arena.cover||COVER[G.arenaId]||[]){const cells=[];for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.push([i-(w-1)/2,j-(h-1)/2]);G.props.push({kind:'block',stone:1,owner:STONE,cells,x,y,t:1e9,fall:0,lv:1,hue:5})}
   G.heroes.forEach((h,i)=>{h.x=W*(.25+.25*i);h.y=H-90;h.at=i*70-(Object.keys(h.skills).some(id=>perksOf(id)&&(perksOf(id)[1]===PERK_FAST&&perkOn(h,id,2)||id==='bluekaio'&&perkOn(h,id,1)))?50:0)});
-  for(const e of[...G.heroes,...G.enemies]){e.vx=e.vy=0;e.skip=e.weak=e.pushN=e.acts=0;e.shift=null;e.force=null;e.cut=0;e.rail=null;e.railCd=0;e.padCd=0;clearOf(e)}
+  for(const e of[...G.heroes,...G.enemies]){e.vx=e.vy=0;e.skip=e.weak=e.pushN=e.acts=0;e.shift=null;e.force=null;e.cut=0;e.rail=e.pool=null;e.z=e.dive=e.rides=0;e.railCd=0;e.padCd=0;clearOf(e)}
+  /* pushed clear of the machines, enemies can land on each other: ease them apart */
+  for(let k=0;k<20;k++){let m=0;for(const a of G.enemies)for(const b of G.enemies)if(a!==b){const d=dist(a,b)||1,o=a.r+b.r+2-d;if(o>0){m=1;const c=a.id<b.id?-1:1,nx=d>1?(a.x-b.x)/d:c,ny=d>1?(a.y-b.y)/d:0;a.x+=nx*o*.55;a.y+=ny*o*.55;keepIn(a)}}for(const a of G.enemies)clearOf(a);if(!m)break}
+  for(const e of[...G.heroes,...G.enemies])e.z=floorAt(e.x,e.y).h;
   G.actor=null;G.enemies.forEach((e,i)=>{e.at=35+i*65;e.letter='ABCDEFGH'[i]});if(G.pv)ffaForm(1);playerTurn(G.pv?nextUnit():G.heroes[0])}
+/* nobody starts a wave on top of a cannon or a floor hole, or halfway up a ramp */
+function machineHit(x,y,r){const A=G.arena,out=(a,b,m)=>{const d=Math.hypot(x-a,y-b);return d<m?[d>.5?(x-a)/d:0,d>.5?(y-b)/d:1]:null};for(const[a,b]of A.cannons||[]){const n=out(a,b,r+30);if(n)return n}for(const t of A.tunnels||[])for(const[a,b,c]of t)if(c==null){const n=out(a,b,r+6);if(n)return n}
+  if(A.plats){const f=floorAt(x,y);if(f.ramp){const u=UP[f.ramp[4]];return[-u[0],-u[1]]}return f.h?null:platHit(x,y,r)}return null}
 /* push an orb out of posts and blocks */
-function clearOf(e){for(let k=0;k<12;k++){const n=coverHit(e.x,e.y,e.r+1);if(!n)break;e.x+=n[0]*12;e.y+=n[1]*12;keepIn(e)}}
-const jailLocked=()=>Math.floor((G.turns||0)/3)%2===1,jailLeft=()=>3-((G.turns||0)%3);
-function jailWalls(){const j=G.arena.jail;if(!j)return[];const t=7,L=jailLocked();
-  const w=[[j.x1-t,j.y1,j.x1+t,j.y2],[j.x2-t,j.y1,j.x2+t,j.y2],
-    [j.x1,j.y1-t,j.gx1,j.y1+t],[j.gx2,j.y1-t,j.x2,j.y1+t],
-    [j.x1,j.y2-t,j.gx1,j.y2+t],[j.gx2,j.y2-t,j.x2,j.y2+t]];
-  if(L)w.push([j.gx1,j.y1-t,j.gx2,j.y1+t],[j.gx1,j.y2-t,j.gx2,j.y2+t]);return w}
+function clearOf(e){for(let k=0;k<24;k++){const n=coverHit(e.x,e.y,e.r+1)||machineHit(e.x,e.y,e.r);if(!n)break;e.x+=n[0]*12;e.y+=n[1]*12;keepIn(e)}}
+/* a jail with p:3 is shut while the others are open */
+const jailLocked=(j=G.arena.jails[0])=>Math.floor(((G.turns||0)+(j.p||0))/3)%2===1,jailLeft=()=>3-((G.turns||0)%3);
+function jailWalls(one){const out=[];for(const j of one?[one]:G.arena.jails||[]){const t=7;
+  out.push([j.x1-t,j.y1,j.x1+t,j.y2],[j.x2-t,j.y1,j.x2+t,j.y2],[j.x1,j.y1-t,j.gx1,j.y1+t],[j.gx2,j.y1-t,j.x2,j.y1+t],[j.x1,j.y2-t,j.gx1,j.y2+t],[j.gx2,j.y2-t,j.x2,j.y2+t]);
+  if(jailLocked(j))out.push([j.gx1,j.y1-t,j.gx2,j.y1+t],[j.gx1,j.y2-t,j.gx2,j.y2+t])}return out}
 function coverHit(x,y,r){for(const[a,b]of G.arena.posts||[]){const d=Math.hypot(x-a,y-b);if(d<r+G.arena.pr)return[(x-a)/(d||1),(y-b)/(d||1)]}
   for(const[a,b]of G.arena.pins||[]){const d=Math.hypot(x-a,y-b);if(d<r+8)return[(x-a)/(d||1),(y-b)/(d||1)]}
   for(const[a,b]of G.arena.slings||[]){const d=Math.hypot(x-a,y-b);if(d<r+22)return[(x-a)/(d||1),(y-b)/(d||1)]}
@@ -2249,7 +2351,7 @@ function clear(a,b){const d=dist(a,b),n=Math.ceil(d/12);for(let i=1;i<n;i++)if(c
 const seen=e=>{const L=opponents(e).filter(o=>!(o.hid>0));if(L.length>1)L.sort((a,b)=>dist(e,a)-dist(e,b));for(const o of L)if(clear(e,o))return o;return null};
 /* a blade that only spins needs no target, and looking for one every step is the slowest part of a fight */
 const wSeen=e=>{const w=wDef(e);return w.stance==='held'&&w.swing!=='stab'?null:seen(e)};
-function friction(e,dt){const v=Math.hypot(e.vx,e.vy);if(!v)return;const ice=G.ice&&G.ice.team!==e.team&&!acting(e)?.5:1,late=G.phase==='roll'?Math.max(0,G.phT-3):0,n=Math.max(0,v-(BAL.fric*ice*(1+late*1.6)+(G.ending?BAL.endBrake+v*2.5:0))*dt);if(n<14){e.vx=e.vy=0;e.tagGo=0}else{e.vx*=n/v;e.vy*=n/v}}
+function friction(e,dt){const v=Math.hypot(e.vx,e.vy);if(!v)return;const ice=G.ice&&G.ice.team!==e.team&&!acting(e)?.5:1,late=G.phase==='roll'?Math.max(0,LATE()-3):0,n=Math.max(0,v-(BAL.fric*ice*(1+late*1.6)+(G.ending?BAL.endBrake+v*2.5:0))*dt);if(n<14){e.vx=e.vy=0;e.tagGo=0}else{e.vx*=n/v;e.vy*=n/v}}
 /* the more different enemies one shot hits, the harder it hits */
 function chainMul(src,tgt){if(!G.chain||src!==G.mover&&!(src.tagGo>0)&&!(src.clone&&src.master===(G.mover||{}).id)||src.team!==G.side)return 1;if(!G.chain.has(tgt.id)){G.chain.add(tgt.id);if(G.chain.size>1&&isP(src))floatText(tgt.x,tgt.y+tgt.r+14,'CHAIN x'+G.chain.size,'#ffd34d',1)}const cm=isP(src)?rmax('combo'):0;return Math.min(cm>2?2.5:1.75,1+(cm?rv('combo',cm):BAL.chain)*(G.chain.size-1))}
 /* the angle that sends a beam through the most enemies */
@@ -2257,7 +2359,7 @@ function bestLine_(e,aim,w){let best=aim,bn=0;const opps=opponents(e);for(const 
 /* crashes: the orb whose turn it is keeps its speed and shoves the other one */
 const heavy=e=>e.boss?.16:e.kind==='tank'?.28:.5;
 function bumpB(a,b,base){
-  if(a.rail||b.rail)return;
+  if(a.rail||b.rail||!level(a,b))return;
   const d=dist(a,b),min=a.r+b.r;if(!(d<min&&d>0)||a.eaten>0||b.eaten>0)return;
   if(acting(b)&&!acting(a)){const t=a;a=b;b=t}
   const nx=(b.x-a.x)/d,ny=(b.y-a.y)/d,ov=min-d,foe=a.team!==b.team,mv=acting(a)&&!acting(b);
@@ -2273,7 +2375,7 @@ function bumpB(a,b,base){
   if(!mv||impact<40||b.dead)return;const key=a.id+'-'+b.id;if((G.pairs[key]||0)>G.time)return;G.pairs[key]=G.time+.3;
   if(a.hid>0&&!a.clone){a.hid=0;const l=Math.max(1,skillLv(a,'onering')+skillLv(a,'darklord')),id=skillLv(a,'darklord')?'darklord':'onering';boom(b.x,b.y,80,'#f2b73a');floatText(b.x,b.y-b.r-20,'AMBUSH','#ffd34d',2);damage(a,b,pow(44,32,l,.05),'hit',id);if(!b.dead){b.vx=nx*620;b.vy=ny*620;launch(a,b,pow(9,8,l),id,1)}}
   const sf=clamp(impact/430,.35,1.8);burst((a.x+b.x)/2,(a.y+b.y)/2,'#ffe9a3',10,190);if(impact>520)shake(Math.min(9,2+(impact-520)/70));else if(sf>1.2)shake(3);if(sf>1.2)G.stop=Math.max(G.stop||0,.035)
-  const crashDealt=damage(a,b,base(a)*sf*(isP(a)?BAL.bBody:BAL.bFoeBody)*(1+BAL.bBodyW*(G.wave-1))*(a.tagGo>0?a.tagGo:1),'body');a.bounced=0;
+  const crashDealt=damage(a,b,base(a)*sf*(isP(a)?BAL.bBody:BAL.bFoeBody)*(1+BAL.bBodyW*(G.wave-1))*(a.tagGo>0?a.tagGo:1)*(a.dive>0?1.35:1),'body');if(a.dive>0){a.dive=0;floatText(b.x,b.y-b.r-20,'DIVE','#ffd34d',2);sfx('crit')}a.bounced=0;
   if(isHero(a)&&a.char===31&&crashDealt)a.hp=Math.min(a.maxhp,a.hp+crashDealt*.12);
   if(isHero(b)&&b.char===26&&!a.dead){a.free=Math.max(a.free||0,.4);a.vx-=nx*460;a.vy-=ny*460;floatText(b.x,b.y-b.r-20,'YOU SHALL NOT PASS','#ffe9a3')}if(isHero(a)&&a.char===11&&!a.dead&&a.hp<a.maxhp*.5)heal(a,.08);if(isHero(b)&&b.char===7&&!a.dead){a.stun=Math.max(a.stun,.7);floatText(a.x,a.y-a.r-16,'STATIC','#ffd34d')}if(!a.dead)onCollide(a,b)}
 /* ---------- turns ---------- */
@@ -2283,7 +2385,8 @@ const BUFFS=['shieldCd','rubber','bankai','kaioken','phoenix','grow','zone','sus
    duration; cooldowns are written x3 in overall turns (see cdTurns) so pacing is preserved. */
 function unitStart(e){G.turns=(G.turns||0)+1;
   for(const o of G.enemies)if(o.boss&&!o.dead)o.wpA=(o.wpA||0)+2.2+R()*.8;/* weak point jumps sides each overall turn */
-  if(G.arena.jail&&G.turns%3===0)announce(jailLocked()?'JAIL LOCKED':'JAIL OPEN',jailLocked()?'#ff6a55':'#8fe05a');
+  if(G.arena.jails&&G.turns%3===0){const two=G.arena.jails.length>1,L=jailLocked();announce(two?'GATES SWAP':L?'JAIL LOCKED':'JAIL OPEN',L||two?'#ff6a55':'#8fe05a')}
+  if(G.arena.swing&&G.turns%SWING===0){G.flipT=G.time;sfx('rail')}
   const o0=G.pv?BAL.pvOver:100,ot=Math.floor((G.turns-o0)/(G.pv?4:9));G.rage=ot>0?1+ot*.2:1;if(G.turns===o0)announce('OVERTIME','#ff6a55');
   if(G.turns%5===0)for(const sonic of G.heroes.filter(h=>h.char===8&&!h.dead)){sonic.at-=50;floatText(sonic.x,sonic.y-sonic.r-20,'GOTTA GO FAST','#7fd0f5');burst(sonic.x,sonic.y,'#7fd0f5',12,160)}
   const T=TURN_S/2;
@@ -2303,24 +2406,24 @@ function unitStart(e){G.turns=(G.turns||0)+1;
 function unitEnd(e){if(!e||e.dead)return;
 if(e.phoenix>0){const lv=skillLv(e,'phoenix')+2*skillLv(e,'undying');let n=0;for(const o of opponents(e))if(dist(e,o)<150){damage(e,o,pow(16,12,lv),'hit','phoenix');n++}if(n)boom(e.x,e.y,150,'#ff9e3a')}
   for(const d of G.domains)if(d.owner===e)for(const o of opponents(e))if(Math.hypot(o.x-d.x,o.y-d.y)<d.r+o.r*.3)damage(e,o,d.dps*2,'hit',d.label)}
-function setPhase(ph,t=0){if(ph!=='roll')for(const h of[...G.heroes,...G.enemies])h.tagGo=0;G.phase=ph;G.phT=0;G.phMax=t}
+function setPhase(ph,t=0){if(ph!=='roll')for(const h of[...G.heroes,...G.enemies])h.tagGo=0;G.phase=ph;G.phT=G.rideT=0;G.phMax=t}
 function playerTurn(h){G.side=h.team;G.active=h;G.turn++;G.mover=null;G.chain=null;unitStart(h);if(G.state!=='fight'||h.dead||allHeroesDead()){if(!allHeroesDead()&&G.state==='fight')advance();return}
   G.arm=null;G.aimU=null;setPhase('aim');if(!simming)hud=0;renderBuild();renderEnemies();tutShow()}
 const SHOT=()=>BAL.v0;
 function powerOf(e,p){return clamp(p,.12,1)*(e.weak?.5:1)*(G.slow&&G.slow.team!==e.team?.4:1)}
 /* fire an orb. ang is where it goes, p is 0 to 1 */
-function shootOrb(e,ang,p){for(const pr of G.props)if(pr.kind==='sentry')pr.shots=0;e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.shotV=v;e.luffyN=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,isP(e)?'#d8f0a0':'#ff9a8a',12,200);
+function shootOrb(e,ang,p){for(const u of[...units(),...G.clones])u.rides=0;{const c=Math.cos(ang),q=Math.sin(ang);if(gateAt(e.x,e.y,e.x,e.y,c,q,e.r,zOf(e)))e.railCd=G.time+.3}for(const pr of G.props)if(pr.kind==='sentry')pr.shots=0;e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.shotV=v;e.luffyN=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,isP(e)?'#d8f0a0':'#ff9a8a',12,200);
   const id=e.armed;e.armed=null;if(id&&skillLv(e,id)&&cdReady(e,id)){if(SKILL[id].every){setCd(e,id);triggerSkill(e,id)}else e.force=id}
   for(const c of team(e.team))if(c.clone&&c.master===e.id&&!(c.stun>0)){const t=nearest(c,opponents(c));if(t){const a=Math.atan2(t.y-c.y,t.x-c.x);c.vx=Math.cos(a)*v*.85;c.vy=Math.sin(a)*v*.85;c.fireT=.2;c.hitCd={}}}
   setPhase('roll')}
 function playerShoot(ang,p){const h=G.active;if(G.phase!=='aim'||!h||h.dead)return false;if(MP.on&&MP.host&&!isHero(h)){mpFire(h,ang,p);return true}if(MP.on&&!MP.host){mpSendShoot(h,ang,p);return true}if(tutStep===0)tutStep=1;else if(tutStep===2)tutEnd();h.armed=G.arm;G.arm=null;G.aimU=null;shootOrb(h,ang,p);tutShow();return true}
 /* nothing is moving and nothing is about to land */
-function still(){for(const e of[...team('player'),...team('enemy')])if(Math.hypot(e.vx,e.vy)>0||e.choke>0||e.drill||e.eaten>0||e.stun>0&&e===G.mover||e.dart>0)return false;
+function still(){for(const e of[...team('player'),...team('enemy')])if(e.rail||e.pool||Math.hypot(e.vx,e.vy)>0||e.choke>0||e.drill||e.eaten>0||e.stun>0&&e===G.mover||e.dart>0)return false;
   if(G.scheduled.length||G.shots.length)return false;return!G.props.some(p=>!LASTING.has(p.kind)||p.kind==='block'&&p.fall>0||p.fuse!=null)}
-function stopAll(){for(const e of[...team('player'),...team('enemy')]){e.vx=e.vy=0;e.drill=null;e.slam=null;e.rail=null}G.shots=[]}
+function stopAll(){for(const e of[...team('player'),...team('enemy')]){e.vx=e.vy=0;e.drill=null;e.slam=null;if(e.rail||e.pool)evict(e)}G.shots=[]}
 function stepTurn(dt){if(G.state!=='fight'||G.ending&&G.phase!=='roll')return;G.phT+=dt;const ph=G.phase;
   if(allHeroesDead())return;
-  if(ph==='roll'){if(G.phT>.25&&still()||G.phT>11){if(G.phT>11)stopAll();G.mover=null;setPhase('settle')}}
+  if(ph==='roll'){if(G.phT>.25&&still()||LATE()>11){if(LATE()>11)stopAll();G.mover=null;setPhase('settle')}}
   else if(ph==='settle'){
     if(!G.phaseDone){G.phaseDone=1;unitEnd(G.actor)}
     if(G.phT>(G.side==='enemy'&&!isHero(nextUnit())?.08:.2)&&still()||G.phT>6){if(G.phT>6)stopAll();G.phaseDone=0;advance()}}
@@ -2328,28 +2431,36 @@ function stepTurn(dt){if(G.state!=='fight'||G.ending&&G.phase!=='roll')return;G.
 /* whoever is first in the order acts */
 function advance(){if(G.state!=='fight'||allHeroesDead()||foesDown())return;const u=nextUnit();if(!u)return;const t=u.at;for(const e of units())e.at-=t;if(isHero(u))playerTurn(u);else foeTurn(u)}
 function foeTurn(e){G.side='enemy';G.queue=[e];unitStart(e);if(e.dead||allHeroesDead()){advance();return}if(e.boss&&stepBoss(e,TURN_S)&&allHeroesDead())return;if(MP.on&&mpOwner(e)){G.active=e;G.arm=null;G.aimU=null;setPhase('aim');renderBuild();renderEnemies();return}e.plan=planShot(e);setPhase('foeAim',G.turn<=2&&G.wave<3?1.2:.85);if(!simming)hud=0;renderBuild();renderEnemies()}
-/* walk the path a shot will take: walls, posts, blocks. Used for your aim line and for enemy aim */
-function trace(e,ang,p,o={}){let x=e.x,y=e.y,dx=Math.cos(ang),dy=Math.sin(ang);const v=SHOT()*powerOf(e,p)*boostOf(e),st=8,i=(G.arena.inset||0)+e.r,pts=[[x,y]],hits=[];let left=Math.min(o.max||1e9,v*v/(2*BAL.fric*boostOf(e))),b=0;const tg=o.targets||opponents(e).filter(q=>!(q.hid>0));
-  const usedPad=new Set(),usedRail=new Set(),paths=G.arena.rails?arenaRails():[];
-  while(left>0){left-=st;x+=dx*st;y+=dy*st;let hit=0;
-    if(G.arena.pads)for(let pi=0;pi<G.arena.pads.length;pi++){const[qx,qy,qa]=G.arena.pads[pi];
+/* walk the path a shot will take: walls, posts, blocks, slopes and every machine. Used for your aim line and for enemy aim. via lists the ways out */
+function trace(e,ang,p,o={}){let x=e.x,y=e.y,dx=Math.cos(ang),dy=Math.sin(ang),z=zOf(e);const v=SHOT()*powerOf(e,p)*boostOf(e),st=8,i=(G.arena.inset||0)+e.r,pts=[[x,y]],hits=[],via=[];let left=Math.min(o.max||1e9,v*v/(2*BAL.fric*boostOf(e))),b=0;const tg=o.targets||opponents(e).filter(q=>!(q.hid>0));
+  const A=G.arena,usedPad=new Set(),used=new Set(),g0=gateAt(x,y,x,y,dx,dy,e.r,z);if(g0)used.add(g0.id);/* each machine counts once, or two that feed each other would trace for ever */
+  const go=(x1,y1,a,n,more)=>{pts.push([x,y],[x1,y1]);via.push({x0:x,y0:y,x:x1,y:y1,a,...more});x=x1;y=y1;dx=Math.cos(a);dy=Math.sin(a);left=n;z=floorAt(x,y).h};
+  let n0=0,slid=0;while(left>0&&n0++<420){left-=st;const x0=x,y0=y;x+=dx*st;y+=dy*st;let hit=0;
+    if(A.pads)for(let pi=0;pi<A.pads.length;pi++){const[qx,qy,qa]=A.pads[pi];
       if(!usedPad.has(pi)&&Math.hypot(x-qx,y-qy)<46&&dx*Math.cos(qa)+dy*Math.sin(qa)>.5){usedPad.add(pi);left*=1.8;pts.push([qx,qy]);dx=dx*.35+Math.cos(qa)*.65;dy=dy*.35+Math.sin(qa)*.65;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;break}}
-    for(const path of paths){if(usedRail.has(path))continue;const en=railAt(path,0);/* each rail counts once, or two rails that feed each other would trace for ever and freeze the page */
-      if(Math.hypot(x-en.x,y-en.y)<e.r+10){usedRail.add(path);const ex=railAt(path,path.len);pts.push([en.x,en.y],[ex.x,ex.y]);x=ex.x;y=ex.y;dx=ex.tx;dy=ex.ty;left=Math.max(left,420);break}}
+    const g=used.size<RIDES&&gateAt(x0,y0,x,y,dx,dy,e.r,z,used);
+    if(g){used.add(g.id);
+      if(g.k==='cannon'){const[cx,cy]=A.cannons[g.i],m=cannonAim(e,cx,cy,true);go(cx,cy,m.a,1200,{k:'cannon'})}
+      else if(g.k==='pool'){const q=arenaPaths()[drainOf(g.i,poolOut(g.i,y))],w=rideOut(e,q,1,0,0);go(w.x,w.y,Math.atan2(w.ty,w.tx),620,{k:'pool'})}
+      else{const q=arenaPaths()[g.r],w=rideOut(e,q,g.d,0,Math.atan2(dy,dx));go(w.x,w.y,Math.atan2(w.ty,w.tx),q.under?Math.max(left,620):Math.max(left,700),{k:g.k,r:g.r})}
+      continue}
     if(x<i){x=i;dx=Math.abs(dx);hit=1}else if(x>W-i){x=W-i;dx=-Math.abs(dx);hit=1}if(y<i){y=i;dy=Math.abs(dy);hit=1}else if(y>H-i){y=H-i;dy=-Math.abs(dy);hit=1}
+    if(A.plats){const f=floorAt(x,y);if(f.ramp){const u=UP[f.ramp[4]],s=dx*u[0]+dy*u[1];z=f.h;left-=st*(s>0?1.15:.8)*s;if(left<=0&&s>0&&!slid){dx=-u[0];dy=-u[1];left=180;slid=1}}else if(f.h)z=1;else{z=Math.max(0,z-.06);const n=platHit(x,y,e.r*(1-z));if(n){const vn=dx*n[0]+dy*n[1];if(vn<0){dx-=2*vn*n[0];dy-=2*vn*n[1];hit=1}x+=n[0]*n[2];y+=n[1]*n[2]}}}
     const n=coverHit(x,y,e.r);if(n){const vn=dx*n[0]+dy*n[1];if(vn<0){dx-=2*vn*n[0];dy-=2*vn*n[1];hit=1}x+=n[0]*2;y+=n[1]*2}
     if(hit){b++;pts.push([x,y]);if(o.bounces!=null&&b>o.bounces)break}
-    for(const q of tg)if(Math.hypot(q.x-x,q.y-y)<q.r+e.r){if(!hits.some(h=>h.o===q)){hits.push({o:q,left,b,x,y});if(o.stop){pts.push([x,y]);return{pts,hits,b,end:[x,y],hit:q}}}const nx=(x-q.x),ny=(y-q.y),d=Math.hypot(nx,ny)||1,vn=(dx*nx+dy*ny)/d;if(vn<0){dx-=2*vn*nx/d;dy-=2*vn*ny/d;pts.push([x,y])}}}
-  pts.push([x,y]);return{pts,hits,b,end:[x,y]}}
+    for(const q of tg)if(Math.hypot(q.x-x,q.y-y)<q.r+e.r&&Math.abs(zOf(q)-z)<.5){if(!hits.some(h=>h.o===q)){hits.push({o:q,left,b,x,y});if(o.stop){pts.push([x,y]);return{pts,hits,b,via,end:[x,y],hit:q}}}const nx=(x-q.x),ny=(y-q.y),d=Math.hypot(nx,ny)||1,vn=(dx*nx+dy*ny)/d;if(vn<0){dx-=2*vn*nx/d;dy-=2*vn*ny/d;pts.push([x,y])}}}
+  pts.push([x,y]);return{pts,hits,b,via,end:[x,y]}}
 /* enemies try a fan of angles, prefer clean hits, and miss more in early waves */
 function planShot(e){const tgt=nearest(e,opponents(e).filter(o=>!(o.hid>0)));const arm=[...ownedIds(e)].find(id=>isTap(id)&&cdReady(e,id)&&skillLv(e,id)&&(id!=='grow'||e.hp<e.maxhp*.7)&&(id!=='painsplit'||(c=>c&&c.hp/c.maxhp>e.hp/e.maxhp+.2)(carryOf(e))))||null;
   if(!tgt||e.daze&&!(e.daze=0)||G.ice&&G.ice.team!==e.team)return{ang:rnd(0,6.283),p:rnd(.5,.9),arm};
   const direct=Math.atan2(tgt.y-e.y,tgt.x-e.x);if(tgt.pac>0)return{ang:direct+Math.PI+rnd(-.5,.5),p:rnd(.6,1),arm};
   let best={s:-1,a:direct};const cand=[];for(let k=0;k<26;k++)cand.push(k?direct+(k-13)*.2417:direct);
   for(const[qx,qy]of G.arena.pads||[])cand.push(Math.atan2(qy-e.y,qx-e.x));
-  for(const[qx,qy]of G.arena.saucers||[])cand.push(Math.atan2(qy-e.y,qx-e.x));
+  for(const q of[...G.arena.cannons||[],...(G.arena.tunnels||[]).flat()])cand.push(Math.atan2(q[1]-e.y,q[0]-e.x));
+  for(const q of G.arena.pools||[])cand.push(Math.atan2(q.y-e.y,q.x-e.x));
+  for(const q of G.arena.plats||[])for(const[a,b,c,d]of q.ramps)cand.push(Math.atan2((b+d)/2-e.y,(a+c)/2-e.x));
   for(const[qx,qy]of G.arena.spinners||[])cand.push(Math.atan2(qy-e.y,qx-e.x));
-  for(const path of G.arena.rails?arenaRails():[]){const en=railAt(path,0);cand.push(Math.atan2(en.y-e.y,en.x-e.x))}
+  for(const path of arenaPaths())if(path.k==='rail')for(const d of[0,path.len]){const en=railAt(path,d);cand.push(Math.atan2(en.y-e.y,en.x-e.x))}
   for(const a of cand){const t=trace(e,a,1,{targets:[tgt],stop:1}),s=t.hit?t.hits[0].left/100-t.b*2.2+R()*1.5:-1+R()*.5;if(s>best.s)best={s,a}}
   const err=(e.boss?.05:e.kind==='dasher'?.08:.13)*clamp(1.6-G.wave*.07,.5,1.6);return{ang:best.a+rnd(-1,1)*err*2,p:clamp(rnd(.55,.8)+Math.min(.2,G.wave*.012)+(e.kind==='dasher'?.1:0),.4,1),arm}}
 /* ---------- your drag ---------- */
@@ -2527,24 +2638,24 @@ function inspectAt(x,y){
   const A=G.arena;
   for(const e of G.enemies)if(e.boss&&!e.dead&&e.wpA!=null&&Math.hypot(x-(e.x+Math.cos(e.wpA)*e.r),y-(e.y+Math.sin(e.wpA)*e.r))<34){
     info(`<h3>Weak point</h3><div class="st">${e.boss.name}'s glowing spot jumps to another side every turn. Hits landing from that side deal double damage.</div>`);return true}
-  if(A.jail&&x>A.jail.x1-20&&x<A.jail.x2+20&&y>A.jail.y1-20&&y<A.jail.y2+20){
-    info(`<h3>Jail</h3><div class="st">Part of the ${A.name} arena. The top and bottom gates are ${jailLocked()?'locked':'open'} and switch in ${jailLeft()} turn${jailLeft()>1?'s':''}. While locked, whoever is inside stays inside, and shots and blades stop on the bars.</div>`);return true}
+for(const J of A.jails||[])if(x>J.x1-20&&x<J.x2+20&&y>J.y1-20&&y<J.y2+20&&!(A.cannons||[]).some(c=>Math.hypot(x-c[0],y-c[1])<46)){const L=jailLocked(J);info(`<h3>Jail</h3><div class="st">Part of the ${A.name} arena. The top and bottom gates are ${L?'locked':'open'} and switch in ${tn(jailLeft())}. While locked, whoever is inside stays inside, and shots and blades stop on the bars.${A.tunnels?' The hole in the floor is the way out.':''}</div>`);return true}
+  for(const c of A.cannons||[])if(Math.hypot(x-c[0],y-c[1])<46){info(`<h3>Cannon</h3><div class="st">Part of the ${A.name} arena. Roll near and it pulls you in, turns to your nearest opponent in sight and fires you at them. Knock an enemy in and it fires them at their own side, and the landing hurts.</div>`);return true}
+  for(const t of A.tunnels||[])for(const m of t)if(Math.hypot(x-m[0],y-m[1])<52){info(`<h3>Tunnel</h3><div class="st">Part of the ${A.name} arena. Roll in and you travel under the floor, then shoot out of the hole of the same colour. Nothing can hit you on the way.</div>`);return true}
+  for(const p of A.pools||[])if(Math.hypot(x-p.x,y-p.y)<p.R+8){info(`<h3>Whirlpool</h3><div class="st">Part of the ${A.name} arena. It swings you round and down the drain, crashing into anyone else in there, then shoots you out of the blue hole${p.out.length>1?' on the far side':''}. A fast shot across the rim rolls straight over.</div>`);return true}
   for(const[qx,qy]of A.pads||[])if(Math.hypot(x-qx,y-qy)<52){
     info(`<h3>Boost pad</h3><div class="st">Part of the ${A.name} arena. No skill made it. Roll over it roughly the way the chevrons point and you launch 60% faster. Rolling against it does nothing.</div>`);return true}
-  for(const path of A.rails?arenaRails():[])for(let d=0;d<=path.len;d+=16){const q=railAt(path,d);
-    if(Math.hypot(x-q.x,y-q.y)<30){info(`<h3>Pinball rail</h3><div class="st">Part of the ${A.name} arena. No skill made it. Cross the start of a track and the rail sucks you in and carries you, untouchable, to the other end, where you launch off.${G.arenaId==='railyard'?' Every track here runs both ways.':''}</div>`);return true}}
+  for(const path of arenaPaths())if(path.k==='rail')for(let d=0;d<=path.len;d+=16){const q=railAt(path,d);if(Math.hypot(x-q.x,y-q.y)<26){info(`<h3>Pinball rail</h3><div class="st">Part of the ${A.name} arena. Cross either end and it carries you, untouchable, to the other, where you launch off.${A.swing?` The numbered tracks swing to the faint lane in ${tn(swingLeft())}.`:''}</div>`);return true}}
   for(const[a,b]of A.pins||[])if(Math.hypot(x-a,y-b)<30){
     info(`<h3>Brass pin</h3><div class="st">Part of the ${A.name} arena. Pachinko pins knock orbs sideways. Bounce off them to charge Bounce skills.</div>`);return true}
   for(const[a,b]of A.slings||[])if(Math.hypot(x-a,y-b)<44){
     info(`<h3>Slingshot</h3><div class="st">Part of the ${A.name} arena. Like the triangles above a pinball flipper: touch it and it kicks you hard in the direction it points.</div>`);return true}
   for(const[a,b]of A.spinners||[])if(Math.hypot(x-a,y-b)<44){
     info(`<h3>Spinner</h3><div class="st">Part of the ${A.name} arena. Roll through the blade to spin it: you speed up and charge Bounce skills.</div>`);return true}
-  for(const[a,b]of A.saucers||[])if(Math.hypot(x-a,y-b)<46){
-    info(`<h3>Pocket</h3><div class="st">Part of the ${A.name} arena. A slow orb drops in, heals a little, charges Bounce skills and gets kicked back out the way the dot points. Too fast and you roll straight over it.</div>`);return true}
   if(A.drops)for(let i=0;i<A.drops.length;i++){const[a,b]=A.drops[i];if(Math.hypot(x-a,y-b)<38){
     info(`<h3>Drop target</h3><div class="st">Part of the ${A.name} arena. ${G.drops[i]?'Hit it to drop it.':'It is down.'} Drop all three in a bank to heal and reset the bank.</div>`);return true}}
   for(const[a,b]of A.posts||[])if(Math.hypot(x-a,y-b)<(A.pr||24)+16){
     info(`<h3>${A.boost?'Bumper':'Post'}</h3><div class="st">Part of the ${A.name} arena. No skill made it. ${A.boost?'It launches orbs that hit it.':'Bounce off it to charge Bounce skills.'}</div>`);return true}
+  if(A.plats&&floorAt(x,y).h>0){info(`<h3>Raised ground</h3><div class="st">Part of the ${A.name} arena. Solid from the side. Roll up a ramp to get on top. Crashes need both of you on the same level, but blades and shots reach. Drop off the edge and your next crash hits 35% harder.</div>`);return true}
   if(G.ice){info(`<h3>Ice floor</h3><div class="st">Spawned by ${isP(G.ice)?'you':'an enemy'} with Let It Go.</div>`+skillBox('letitgo',1,1));return true}
   if(G.rubberAll>0){info(`<h3>Rubber arena</h3><div class="st">Spawned by ${ownerTxt(G.rubberBy)} with Gear V.</div>`+skillBox('gear5',skillLv(G.rubberBy,'gear5')||1,1));return true}
   return false}
@@ -2585,10 +2696,10 @@ function drawAimUnder(){if(!BM()||G.state!=='fight')return;const p=G.active;if(!
   const au=G.aimU||mpSeen();if(G.phase==='aim'&&au)drawArrow(p,au.a,au.p,trace(p,au.a,1,{stop:1,bounces:0}),!isHero(p));
   else if(G.phase==='foeAim'){const e=G.queue[0];if(e&&!e.dead&&e.plan){const f=foeAimNow(e);drawArrow(e,f.a,f.p,trace(e,f.a,1,{stop:1,bounces:0}),1)}}}
 function drawAim(){if(!BM()||!G||G.state!=='fight')return;const p=G.active,t=G.time,soon=beforeYou();if(!p)return;
-  for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);miniBadge(e.letter,x,y,go?'#ff7a6a':'#f6e7c4')}
+  for(const e of team('enemy'))if(!e.clone&&!(e.eaten>0)&&!buried(e)){const r=px(e.r),x=px(e.x)+r-1,y=px(e.y)-r+1,go=soon.has(e);miniBadge(e.letter,x,y,go?'#ff7a6a':'#f6e7c4')}
   if(G.phase==='aim'){if(MP.on&&(!mpMine(p)||!G.aimU)){circ(px(p.x),px(p.y),px(p.r)+5+Math.sin(t*5)*2,isHero(p)?heroCol(p):FOE,2,4);return}
     const u=G.aimU;if(!u){const k=(t*1.1)%1.6,X=px(p.x),Y=px(p.y);circ(X,Y,px(p.r)+5+Math.sin(t*5)*2,heroCol(p),2,4);if(G.turn===1&&G.wave<3){const yy=Y+Math.min(1,k)*34;ctx.fillStyle=INK;ctx.fillRect(X-5,yy+18|0,11,11);ctx.fillStyle='#fff6e6';ctx.fillRect(X-3,yy+20|0,7,7);text('DRAG BACK, LET GO',PW/2,Y-px(p.r)-22,'#f6e7c4')}return}
-    const tr=trace(p,u.a,1,{stop:1,bounces:0});if(tr.hit)circ(px(tr.hit.x),px(tr.hit.y),px(tr.hit.r)+4,'#ffd34d',2,4);
+    const tr=trace(p,u.a,1,{stop:1,bounces:0});drawWays(tr);if(tr.hit)circ(px(tr.hit.x),px(tr.hit.y),px(tr.hit.r)+4,'#ffd34d',2,4);
     if(wDef(p).stance==='held')circ(px(p.x),px(p.y),reachOf(p)*S,heroCol(p),1,4)}
   else if(G.phase==='foeAim'){const e=G.queue[0];if(!e||e.dead||!e.plan)return;const{k,a}=foeAimNow(e),tr=trace(e,a,1,{stop:1,bounces:0});if(k>.7&&tr.hit)circ(px(tr.hit.x),px(tr.hit.y),px(tr.hit.r)+5,'#ff5a4a',2,4);
     if(e.plan.arm){onHi();iconCard(e.plan.arm,clamp(px(e.x),16,PW-16),clamp(px(e.y)-px(e.r)-22,16,PH-20),22,CORAL)}}}
@@ -2635,8 +2746,8 @@ function line(x1,y1,x2,y2,w,color){const n=Math.max(1,Math.ceil(Math.hypot(x2-x1
 function circ(x,y,r,color,w=1,dash=0){const n=Math.ceil(r*6.3/Math.max(1,w));ctx.fillStyle=color;for(let i=0;i<n;i++){if(dash&&Math.floor(i/dash)%2)continue;const a=i/n*6.283;ctx.fillRect(Math.round(x+Math.cos(a)*r-w/2),Math.round(y+Math.sin(a)*r-w/2),w,w)}}
 const ditherC={};function disc(x,y,r,color){r=Math.round(r);const k=r+color;let c=ditherC[k];if(!c){const[a,q]=mk(r*2,r*2);q.fillStyle=color;for(let j=0;j<r*2;j++)for(let i=j%2;i<r*2;i+=2)if(Math.hypot(i-r,j-r)<r)q.fillRect(i,j,1,1);c=ditherC[k]=a}ctx.drawImage(c,Math.round(x-r),Math.round(y-r))}
 /* floors */
-const TH={open:['#8a5a3a','#7b4e32','#6a412a','#a8744a'],posts:['#5d8a48','#527c41','#476d3a','#7fa85a'],bumpers:['#7fb4cc','#72a6c0','#6596b2','#b4dce8'],ring:['#6d6070','#62566a','#54495c','#8c7d8e'],spikes:['#5c3a3a','#503233','#42292c','#e2742a'],pinball:['#3a2a4a','#332544','#2a1e3a','#7a5fc4'],circuit:['#2e3a42','#28333b','#1f282e','#5ac8ff'],railyard:['#4a3a2c','#423426','#382c20','#c48a4a'],cellblock:['#33383e','#2c3138','#22262c','#9ab0c4'],pachinko:['#4a2440','#3f1f37','#331a2e','#e8b84a'],slings:['#2c3a4a','#263342','#1f2a38','#ff9c5a'],targets:['#3a4a2c','#334226','#2a3820','#e8e05a'],scoop:['#24404a','#1f3742','#1a2e38','#5ae8d8']},floorC={};
-function floor(id){if(floorC[id])return floorC[id];const[c,x]=mk(PW,PH),t=TH[id],A=ARENAS[id];let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,f=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)};
+const TH={open:['#8a5a3a','#7b4e32','#6a412a','#a8744a'],posts:['#5d8a48','#527c41','#476d3a','#7fa85a'],bumpers:['#7fb4cc','#72a6c0','#6596b2','#b4dce8'],ring:['#6d6070','#62566a','#54495c','#8c7d8e'],spikes:['#5c3a3a','#503233','#42292c','#e2742a'],pinball:['#3a2a4a','#332544','#2a1e3a','#7a5fc4'],circuit:['#2e3a42','#28333b','#1f282e','#5ac8ff'],railyard:['#4a3a2c','#423426','#382c20','#c48a4a'],cellblock:['#33383e','#2c3138','#22262c','#9ab0c4'],pachinko:['#4a2440','#3f1f37','#331a2e','#e8b84a'],slings:['#2c3a4a','#263342','#1f2a38','#ff9c5a'],targets:['#3a4a2c','#334226','#2a3820','#e8e05a'],scoop:['#5a6f7c','#516673','#42545f','#8fb0c0'],warren:['#6b4c34','#60442e','#4f3826','#a87c50'],whirl:['#2c6a72','#286068','#20505a','#7fd6dc'],summit:['#5f9a4c','#558c44','#467538','#9ccb6a'],marble:['#b08455','#a67a4c','#8c643c','#d8ab74']},floorC={},/* which drawn floor an arena borrows */STY={scoop:'open',marble:'open',summit:'posts'};
+function floor(key){if(floorC[key])return floorC[key];let id=ab(key);const[c,x]=mk(PW,PH),t=TH[id],A=ARENAS[key],art=id;id=STY[id]||id;let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,f=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)};
   f(0,0,PW,PH,t[0]);
   if(id==='open'){for(let j=0,k=0;j<PH;j+=18,k++){f(0,j,PW,18,k%2?t[1]:t[0]);f(0,j+17,PW,1,t[2]);for(let i=(k%3)*38+8;i<PW;i+=112){f(i,j,1,17,t[2]);f(i+2,j+3,1,1,t[2])}for(let q=0;q<7;q++)f(r()*PW|0,j+3+(r()*11|0),8+(r()*22|0),1,t[2])}}
   else if(id==='posts'){for(let j=0;j<PH;j+=16)for(let i=0;i<PW;i+=16)if((i+j)/16%2)f(i,j,16,16,t[1]);for(let q=0;q<260;q++){const a=r()*PW|0,b=r()*PH|0;f(a,b,1,3,t[2]);f(a+2,b+1,1,2,t[3])}for(let q=0;q<22;q++){const a=r()*PW|0,b=r()*PH|0;f(a-1,b,3,1,'#fff0c4');f(a,b-1,1,3,'#fff0c4');f(a,b,1,1,'#f2b73a')}}
@@ -2644,11 +2755,11 @@ function floor(id){if(floorC[id])return floorC[id];const[c,x]=mk(PW,PH),t=TH[id]
   else{for(let j=0,k=0;j<PH;j+=20,k++)for(let i=-(k%2)*16;i<PW;i+=32){f(i,j,32,20,r()<.35?t[1]:t[0]);f(i,j+19,32,1,t[2]);f(i+31,j,1,20,t[2])}if(id==='spikes')for(let q=0;q<9;q++){let a=r()*PW,b=r()*PH;for(let i=0;i<44;i++){f(a|0,b|0,2,1,i%5?'#a3402a':t[3]);a+=r()*2-.6;b+=r()*2-.7}}}
   // centre emblem
   const X=PW/2|0,Y=PH/2|0,cc=(rad,w,k)=>{x.fillStyle=k;const n=rad*7|0;for(let i=0;i<n;i++){const a=i/n*6.283;x.fillRect(Math.round(X+Math.cos(a)*rad-w/2),Math.round(Y+Math.sin(a)*rad-w/2),w,w)}};cc(62,3,t[2]);cc(54,1,t[2]);cc(22,2,t[2]);for(let i=0;i<8;i++){const a=i*.785;for(let q=26;q<50;q++)f(Math.round(X+Math.cos(a)*q),Math.round(Y+Math.sin(a)*q),i%2?1:2,i%2?1:2,t[2])}
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';if(floorArt[id]&&floorArt[id].complete)x.drawImage(floorArt[id],0,0,PW,PH);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';if(floorArt[art]&&floorArt[art].complete)x.drawImage(floorArt[art],0,0,PW,PH);
   const n=px(A.inset||0);if(n){f(0,0,PW,n,INK);f(0,PH-n,PW,n,INK);f(0,0,n,PH,INK);f(PW-n,0,n,PH,INK);x.fillStyle='#8c7d8e';x.fillRect(n-4,n-4,PW-2*n+8,4);x.fillRect(n-4,PH-n,PW-2*n+8,4);x.fillRect(n-4,n,4,PH-2*n);x.fillRect(PW-n,n,4,PH-2*n)}
   if(A.spikes)for(let i=3;i<Math.max(PW,PH);i+=8)for(let q=0;q<5;q++){const w=Math.max(1,5-q),k=q>2?'#ffe9c4':'#b9a48c';f(i-(w>>1),q,w,1,k);f(i-(w>>1),PH-1-q,w,1,k);f(q,i-(w>>1),1,w,k);f(PW-1-q,i-(w>>1),1,w,k)}
   for(const[a,b]of A.posts||[]){const R=px(A.pr),ax=px(a),by=px(b);if(A.boost&&elemArt.bumper&&elemArt.bumper.complete){x.imageSmoothingEnabled=true;x.drawImage(elemArt.bumper,ax-R-3,by-R-3,(R+3)*2,(R+3)*2);continue}if(!A.boost&&elemArt.post&&elemArt.post.complete){x.drawImage(elemArt.post,ax-R-3,by-R-3,(R+3)*2,(R+3)*2);continue}for(let j=-R;j<=R+4;j++)for(let i=-R;i<=R;i++){const d=Math.hypot(i,j),d2=Math.hypot(i,j-4);if(d<=R)f(ax+i,by+j,1,1,d>R-1.2?INK:A.boost?(d>R*.62?'#e2483c':d>R*.36?'#fff6e6':'#e2483c'):(Math.hypot(i+4,j+5)<R*.6?'#d8cdb8':'#a89a84'));else if(d2<=R)f(ax+i,by+j,1,1,INK)}}
-  if((floorArt[id]&&!floorArt[id].complete)||(elemArt.post&&!elemArt.post.complete)||(elemArt.bumper&&!elemArt.bumper.complete))return c;return floorC[id]=c}
+  if((floorArt[art]&&!floorArt[art].complete)||(elemArt.post&&!elemArt.post.complete)||(elemArt.bumper&&!elemArt.bumper.complete))return c;return floorC[key]=c}
 function blit(im,x,y,rot,sc=1,flip){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rot);ctx.scale(sc,flip?-sc:sc);ctx.drawImage(im,-im.width/2,-im.height/2);ctx.restore()}
 /* the same on the sharp canvas */
 function blitHi(im,x,y,rot,sc=1,flip){onHi();hi.save();hi.translate(x,y);hi.rotate(rot);hi.scale(sc,flip?-sc:sc);hi.imageSmoothingEnabled=true;hi.imageSmoothingQuality='high';hi.drawImage(im,-im.width/2,-im.height/2);hi.restore();hi.globalAlpha=1}
@@ -2673,30 +2784,79 @@ function litPic(im){let o=litC.get(im);if(o)return o;const N=512,P=24,[t,tx]=mk(
   const[l,lx]=layer();lx.drawImage(b,0,0);lx.globalCompositeOperation='source-atop';let g=lx.createLinearGradient(N*.2,0,N*.75,N);g.addColorStop(0,'rgba(255,226,150,.26)');g.addColorStop(.42,'rgba(255,226,150,0)');g.addColorStop(1,'rgba(58,34,60,.32)');lx.fillStyle=g;lx.fillRect(0,0,N,N);
   const[c,x]=layer();for(let i=0;i<12;i++)x.drawImage(sil,Math.cos(i*.5236)*6.4,Math.sin(i*.5236)*6.4);x.drawImage(l,0,0);
   o={lit:c,size:N/s/im.width,cx:(x0+w/2)/im.width-.5,cy:(y1+1)/im.height-.5-N/s/im.width*(.5-P/N)};litC.set(im,o);return o}
-/* pinball rails (31 Dec 2026, Joshua): the OLD look restored — wooden sleepers under twin steel rails \u2014
-   but rendered HD: drawn once per arena at HK x resolution and stamped down with smoothing, so the lines stay
-   crisp instead of chunky. No entry/exit indicators at all. Looks only, no rules here. */
-const railArtC={};
-function railArt(){if(railArtC[G.arenaId])return railArtC[G.arenaId];const[c,x]=mk(PW*HK,PH*HK);x.scale(HK,HK);x.lineCap='round';
-  const seg=(x1,y1,x2,y2,w,k)=>{x.strokeStyle=k;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
-  for(const path of arenaRails()){
-    for(let d=0;d<=path.len;d+=26){const q=railAt(path,d),X=q.x*S,Y=q.y*S,ux=-q.ty*7,uy=q.tx*7;
-      seg(X-ux,Y-uy+3,X+ux,Y+uy+3,3,'#17120f66');
-      seg(X-ux,Y-uy,X+ux,Y+uy,3.4,'#5a4632');
-      seg(X-ux,Y-uy-1,X+ux,Y+uy-1,1,'#7a5f42');
-      seg(X-ux*.55,Y-uy*.55+.6,X+ux*.55,Y+uy*.55+.6,.7,'#42301f')}
-    for(const off of[-7,7])for(let d=0;d<path.len;d+=10){const a=railAt(path,d),b=railAt(path,Math.min(path.len,d+10));
-      const ax=(a.x-a.ty*off)*S,ay=(a.y+a.tx*off)*S,bx=(b.x-b.ty*off)*S,by=(b.y+b.tx*off)*S;
-      seg(ax,ay,bx,by,3.2,INK);seg(ax,ay,bx,by,1.9,'#8a94a6');seg(ax,ay-.8,bx,by-.8,.9,'#eef3fb')}}
-  return railArtC[G.arenaId]={c}}
-function drawRails(){if(!G.arena.rails)return;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(railArt().c,0,0,PW,PH);ctx.restore()}
-/* how far a riding orb is drawn above its floor spot: it settles in at both ends of the track */
-function railRide(e){if(!e.rail)return 0;const p=arenaRails()[e.rail.r];if(!p||!isFinite(e.rail.s))return 9;return Math.round(9*clamp(Math.min(e.rail.s,p.len-e.rail.s)/24,0,1))}
+/* ---------- drawing the machines (1 Jan 2027) ----------
+   Drawn on the sharp canvas with the effects' pens. What never moves is baked once per layout. Looks only, no rules here. */
+const railArtC={},bakeC={};
+function bake(key,f){const k=G.arenaId+key;if(bakeC[k]&&bakeC[k].width===PW*HK)return bakeC[k];const[c,x]=mk(PW*HK,PH*HK);x.imageSmoothingEnabled=true;x.scale(S*HK,S*HK);f(x);return bakeC[k]=c}
+const stamp=(g,c)=>g.drawImage(c,0,0,W,H);
+/* wooden sleepers under twin steel rails (the old look Joshua had restored). k<1 draws the footprint of the lane it swings to */
+function track(g,path,ghost){const pts=d=>railAt(path,d);g.lineCap='round';
+  if(ghost){g.save();g.globalAlpha=.3;for(let d=8;d<path.len;d+=26){const q=pts(d);vLine(g,q.x+q.ty*9,q.y-q.tx*9,q.x-q.ty*9,q.y+q.tx*9,4,'#fff6e6')}g.restore();return}
+  for(let d=0;d<=path.len;d+=26){const q=pts(d),x=q.ty*13,y=-q.tx*13;vLine(g,q.x-x+3,q.y-y+9,q.x+x+3,q.y+y+9,7,'rgba(15,10,8,.34)');vLine(g,q.x-x,q.y-y,q.x+x,q.y+y,8.4,INK);vLine(g,q.x-x,q.y-y,q.x+x,q.y+y,5.4,'#7a5a3a');vLine(g,q.x-x,q.y-y-1.4,q.x+x,q.y+y-1.4,1.5,'#a8825a')}
+  for(const off of[-10.5,10.5])for(const[w,c,o]of[[6.4,INK,0],[3.8,'#8a94a6',0],[1.5,'#f4f8ff',-1.3]]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();for(let d=0;;d+=7){const q=pts(Math.min(d,path.len));g[d?'lineTo':'moveTo'](q.x-q.ty*off,q.y+q.tx*off+o);if(d>=path.len)break}g.stroke()}}
+function drawRails(g){const A=G.arena;if(!A.rails)return;const f=railFlip(),k=seg(G.time-(G.flipT??-9),0,.45);
+  if(A.swing&&k<1){/* mid swing: every point slides from the old lane to the new one */for(const r of A.rails){if(!r.b){track(g,railPath(r.a));continue}const[a,b]=f?[railPath(r.a),railPath(r.b)]:[railPath(r.b),railPath(r.a)],P=[];for(let i=0;i<=10;i++){const p=railAt(a,a.len*i/10),q=railAt(b,b.len*i/10),z=eb(k);P.push([p.x+(q.x-p.x)*z,p.y+(q.y-p.y)*z])}track(g,railPathRaw(P))}return}
+  stamp(g,bake('r'+f,x=>{if(A.swing)for(const r of A.rails)if(r.b)track(x,railPath(f?r.a:r.b),1);for(const r of A.rails)track(x,railPath(f&&r.b?r.b:r.a))}));
+  if(A.swing){const n=swingLeft();for(const r of A.rails)if(r.b){const p=railPath(f?r.a:r.b),q=railAt(p,p.len*.5),hot=n===1;g.save();g.globalAlpha=hot?.75+.25*Math.sin(G.time*7):.7;dot(g,q.x,q.y,13);ink(g,hot?'#ff8a3a':'#3a4152',2.4,INK);g.fillStyle='#fff6e6';g.font=`700 17px ${JF}`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,q.x,q.y+1);g.restore()}}}
+/* the same curve without the cache, for a lane that is moving */
+const railPathRaw=P=>{const p=railPath(P);delete railCache[P.flat().join(',')];return p};
+/* tunnels: a faint line under the floor, a hole at each end, a mound with whoever is inside */
+function hole(g,m,o,col,w=0){const[x,y,a]=m;g.save();g.translate(x,y);if(a==null){oval(g,2,5,31,31);g.fillStyle='rgba(0,0,0,.35)';g.fill();dot(g,0,0,29);ink(g,mixC(col,'#2a1620',.25),2.6,INK);dot(g,0,0,25);g.fillStyle=mixC(col,'#ffffff',.3);g.fill();dot(g,0,1,22);const q=g.createRadialGradient(0,5,2,0,0,22);q.addColorStop(0,'#050308');q.addColorStop(1,'#241828');g.fillStyle=q;g.fill();g.restore();return}
+  g.rotate(a);const arch=(r,d)=>{g.beginPath();g.moveTo(-8,-r);g.lineTo(d-r*.45,-r);g.bezierCurveTo(d+r*.35,-r,d+r*.35,r,d-r*.45,r);g.lineTo(-8,r);g.closePath()};
+  g.save();g.translate(Math.sin(a)*5+3*Math.cos(a),Math.cos(a)*6);arch(44,25);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.restore();
+  arch(43,24);ink(g,mixC(col,'#2a1620',.3),2.6,INK);arch(39,21);g.fillStyle=col;g.fill();g.save();g.clip();g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-8,-39,60,8);g.restore();
+  for(const s of[-34,0,34]){if(!s)continue;dot(g,6,s,2.6);g.fillStyle=INK;g.fill()}
+  arch(31,14);const q=g.createLinearGradient(-8,0,26,0);q.addColorStop(0,'#030205');q.addColorStop(1,'#2a1c30');ink(g,q,2,INK);g.restore()}
+function pipeLine(g,p,col){g.save();g.lineCap='round';for(const[w,c,al]of[[40,'#000',.13],[30,col,.13]]){g.globalAlpha=al;g.lineWidth=w;g.strokeStyle=c;g.beginPath();p.S.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}g.globalAlpha=.42;g.strokeStyle=col;g.lineWidth=2.6;g.setLineDash([3,11]);for(const s of[-15,15]){g.beginPath();for(let d=0;d<=p.len;d+=10){const q=railAt(p,d);g[d?'lineTo':'moveTo'](q.x-q.ty*s,q.y+q.tx*s)}g.stroke()}g.restore()}
+const faceOf=e=>{const im=(isHero(e)||e.clone&&e.char!=null)&&e.char!=null?charImg(e.char):e.sprite!=null?enemyImg(e.sprite):null;return im&&im.complete&&im.width?litPic(im):null};
+function face(g,e,x,y,z,a=0){const f=faceOf(e);g.save();g.translate(x,y);g.rotate(a);if(f)g.drawImage(f.lit,-z/2,-z/2,z,z);else{dot(g,0,0,z*.4);ink(g,isP(e)?'#a7dd5e':'#ee6a4a',2)}g.restore()}
+const buried=e=>{if(!e.rail)return false;if(e.rail.k==='cannon')return e.rail.t>.14;const p=arenaPaths()[e.rail.r];return!!(p&&p.under)};
+function drawBuried(g){for(const e of[...G.enemies,...G.clones,...G.heroes]){if(e.dead||!e.rail||e.rail.k==='cannon'||!buried(e))continue;const p=arenaPaths()[e.rail.r],q=railAt(p,e.rail.s),w=Math.sin(G.time*38)*1.6;
+  for(let i=1;i<5;i++){const t=railAt(p,e.rail.s-e.rail.d*i*17);if(e.rail.d>0?e.rail.s>i*17:e.rail.s<p.len-i*17){dot(g,t.x,t.y,17-i*3);g.fillStyle=`rgba(0,0,0,${.22-i*.04})`;g.fill()}}
+  oval(g,q.x+3,q.y+10,27,18);g.fillStyle='rgba(0,0,0,.36)';g.fill();dot(g,q.x+w,q.y,23);ink(g,mixC(p.col,'#2a1620',.55),2.6,INK);g.save();dot(g,q.x+w,q.y,20);g.clip();face(g,e,q.x+w,q.y,46,G.time*9*e.rail.d);g.fillStyle='rgba(20,10,30,.28)';g.fillRect(q.x-30,q.y-30,60,60);g.restore();g.globalAlpha=.7;oval(g,q.x+w-6,q.y-10,8,4,-.5);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.globalAlpha=1}}
+/* whirlpools */
+function poolArt(g,p){const{x,y,R}=p;oval(g,x+4,y+8,R+9,R+9);g.fillStyle='rgba(0,0,0,.3)';g.fill();dot(g,x,y,R+8);ink(g,'#c89a5e',2.8,INK);dot(g,x,y,R+5);g.strokeStyle='#f0cf96';g.lineWidth=2.4;g.stroke();dot(g,x,y,R);const q=g.createRadialGradient(x,y,6,x,y,R);q.addColorStop(0,'#04131f');q.addColorStop(.2,'#0c3f63');q.addColorStop(.6,'#1f86b8');q.addColorStop(1,'#5fcdea');ink(g,q,1.6,INK)}
+function poolFx(g,p){const{x,y,R}=p,t=G.time,busy=units().some(e=>e.pool&&G.arena.pools[e.pool.i]===p),w=busy?4.2:1.5;g.save();dot(g,x,y,R);g.clip();swirl(g,x,y,R*1.04,5,2.6,t*w,'rgba(225,248,255,.5)',R*.05);swirl(g,x,y,R*.9,5,2.6,t*w+.55,'rgba(12,70,115,.45)',R*.07);for(let i=0;i<9;i++){const h=(t*.28+i/9)%1,a=i*2.4+t*w*.7+h*5,d=R*(1-h);dot(g,x+Math.cos(a)*d,y+Math.sin(a)*d,1.2+2.2*(1-h));g.fillStyle='rgba(255,255,255,.75)';g.fill()}g.restore();dot(g,x,y,Math.max(13,R*.15));ink(g,'#02070d',2.4,'#bfeaff')}
+/* cannons: a turntable, and a barrel that looks about until somebody drops in */
+function cannon(g,c,i){const[x,y]=c,C=(G.canA||[])[i]||{a:0,f:-9},E=units().find(e=>e.rail&&e.rail.k==='cannon'&&e.rail.i===i),t=G.time,rec=seg(t-C.f,0,.07)*(1-seg(t-C.f,.07,.5))*(t-C.f<.5?1:0),a=C.a+(E?0:Math.sin(t*.9+i*2)*.28*seg(t-C.f,.5,1.4)),k=E?E.rail.t:0,jx=k>.3?Math.sin(t*70)*1.7:0,fat=1+(k>.3?.07*Math.sin(t*22)+.1*seg(k,.3,.95):0);
+  oval(g,x+4,y+8,37,36);g.fillStyle='rgba(0,0,0,.36)';g.fill();vRing(g,x,y,44,'rgba(255,211,77,.3)',2,7,t*14);dot(g,x,y,35);ink(g,'#4b5468',2.8,INK);dot(g,x,y,31);g.strokeStyle='#8c97ae';g.lineWidth=2.4;g.stroke();for(let j=0;j<8;j++){const b=j*TAU/8+a*.5;dot(g,x+Math.cos(b)*27,y+Math.sin(b)*27,2.4);g.fillStyle='#c9d2e2';g.fill()}
+  g.save();g.translate(x+jx,y);g.rotate(a);g.translate(-rec*13,0);const tube=(p,f)=>{g.beginPath();g.moveTo(-20,-17*f);g.quadraticCurveTo(-31,0,-20,17*f);g.lineTo(34+p,15);g.lineTo(34+p,-15);g.closePath()};
+  tube(0,fat);ink(g,E&&k>.3?mixC('#c8432f','#ffd34d',.35+.35*Math.sin(t*22)):'#c8432f',2.8,INK);g.save();tube(0,fat);g.clip();g.fillStyle='rgba(255,255,255,.34)';g.fillRect(-34,-13*fat,80,6);g.fillStyle='rgba(50,0,20,.3)';g.fillRect(-34,7,80,14);g.restore();
+  for(const[q,w]of[[-9,6],[12,5]]){g.beginPath();g.rect(q,-18*fat,w,36*fat);ink(g,'#f2b73a',1.6,INK)}g.beginPath();g.rect(30,-19,9,38);ink(g,'#f2b73a',2.4,INK);oval(g,39,0,4.4,14);ink(g,'#140a12',1.6,INK);
+  if(E&&k<=.34){const q=1-seg(k,0,.34);face(g,E,39-26*(1-q),0,18+44*q,-a+k*16)}
+  g.restore();
+  if(E&&k>.2){const s=TAU*seg(k,.2,.95);g.lineWidth=5;g.strokeStyle=INK;g.beginPath();g.arc(x,y,41,-Math.PI/2,-Math.PI/2+TAU);g.stroke();g.lineWidth=3;g.strokeStyle='#ffd34d';g.beginPath();g.arc(x,y,41,-Math.PI/2,-Math.PI/2+s);g.stroke()}
+  if(rec>0)star(g,x+Math.cos(a)*56,y+Math.sin(a)*56,30*rec+8,9,vR((C.f*60)|0),'#ffb03a',i)}
+/* raised ground: a lit top over a dark side, and planked ramps up to it */
+function platArt(g){const grass=ab(G.arenaId)==='summit',T=grass?['#9ccb6a','#86b858','#c8ea94','#6e4f34','#523a26']:['#cdbf9f','#bcad8c','#f3e8cc','#7c6a50','#5b4c38'];
+  const P=G.arena.plats;for(const p of P){for(const b of[[p.x1,p.y1,p.x2,p.y2]]){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(b[0]+8,b[1]+10,b[2]-b[0]+6,b[3]-b[1]+18)}for(const[a,b,c,d,u]of p.ramps){const q=UP[u];poly(g,u==='u'||u==='d'?[[c,q[1]<0?d:b],[c+14,q[1]<0?b+14:d+14],[c,q[1]<0?b:d]]:[[q[0]<0?c:a,d],[q[0]<0?a:c,d+16],[q[0]<0?a:c,d]]);g.fill()}}
+  for(const p of P)for(const[a,b,c,d,u]of p.ramps){const q=UP[u],X0=q[0]<0?c:a,Y0=q[1]<0?d:b,G0=g.createLinearGradient(X0,Y0,q[0]?(q[0]<0?a:c):X0,q[1]?(q[1]<0?b:d):Y0);G0.addColorStop(0,mixC(T[4],'#a08050',.45));G0.addColorStop(1,T[2]);
+    if(q[0]){/* the south side of a sideways ramp shows its wedge */poly(g,[[X0,d],[q[0]<0?a:c,d],[q[0]<0?a:c,d+13]]);ink(g,T[3],2,INK)}
+    g.beginPath();g.rect(a,b,c-a,d-b);ink(g,G0,2.4,INK);g.save();g.beginPath();g.rect(a,b,c-a,d-b);g.clip();const L=q[0]?c-a:d-b;
+    for(let i=14;i<L;i+=14){g.fillStyle='rgba(40,20,10,.2)';if(q[0])g.fillRect(q[0]<0?c-i:a+i,b,2.4,d-b);else g.fillRect(a,q[1]<0?d-i:b+i,c-a,2.4)}
+    const mxx=(a+c)/2,my=(b+d)/2;g.strokeStyle='rgba(255,255,255,.72)';g.lineWidth=6;g.lineCap='round';g.lineJoin='round';for(const o of[-16,6]){const x=mxx+q[0]*o,y=my+q[1]*o;g.beginPath();g.moveTo(x-q[1]*17-q[0]*6,y-q[0]*17-q[1]*6);g.lineTo(x+q[0]*9,y+q[1]*9);g.lineTo(x+q[1]*17-q[0]*6,y+q[0]*17-q[1]*6);g.stroke()}
+    /* kerbs grow taller towards the top */for(const s of[0,1]){const w=7;if(q[0]){const y=s?d-w*.5:b+w*.5;poly(g,[[X0,y],[q[0]<0?a:c,y-w*.6],[q[0]<0?a:c,y+w*.6]])}else{const x=s?c-w*.5:a+w*.5;poly(g,[[x,Y0],[x-w*.6,q[1]<0?b:d],[x+w*.6,q[1]<0?b:d]])}g.fillStyle=T[4];g.fill()}g.restore()}
+  for(const p of P){const w=p.x2-p.x1,h=p.y2-p.y1;const south=p.ramps.find(r=>r[4]==='u');g.beginPath();g.rect(p.x1,p.y2-2,w,18);if(!south)ink(g,T[3],2.6,INK);else{g.save();g.beginPath();g.rect(p.x1-4,p.y2-4,south[0]-p.x1+4,26);g.rect(south[2],p.y2-4,p.x2-south[2]+4,26);g.clip();g.beginPath();g.rect(p.x1,p.y2-2,w,18);ink(g,T[3],2.6,INK);g.restore()}
+    g.save();g.beginPath();g.rect(p.x1,p.y1,w,h);ink(g,T[0],2.8,INK);g.clip();const R=vR((p.x1+p.y1)|0);for(let i=0;i<w/24;i++)for(let j=0;j<h/24;j++)if((i+j)%2){g.fillStyle=T[1];g.fillRect(p.x1+i*24,p.y1+j*24,24,24)}for(let i=0;i<26;i++){g.fillStyle=i%3?T[2]:T[1];g.fillRect(p.x1+R()*w,p.y1+R()*h,grass?2:7,grass?6:2)}
+    g.strokeStyle=T[2];g.lineWidth=7;g.strokeRect(p.x1+1,p.y1+1,w-2,h-2);g.restore();
+    /* open the rim where a ramp meets the top */for(const[a,b,c,d,u]of p.ramps){g.fillStyle=T[2];if(u==='u')g.fillRect(a+4,p.y2-5,c-a-8,9);if(u==='d')g.fillRect(a+4,p.y1-4,c-a-8,9);if(u==='l')g.fillRect(p.x2-5,b+4,9,d-b-8);if(u==='r')g.fillRect(p.x1-4,b+4,9,d-b-8)}}}
+function drawMachines(){const A=G.arena;if(!(A.rails||A.tunnels||A.pools||A.cannons||A.plats))return;vPen(g=>{const P=arenaPaths();
+  stamp(g,bake('s',x=>{for(const p of P)if(p.under)pipeLine(x,p,p.col);for(const p of A.pools||[])poolArt(x,p);if(A.plats)platArt(x);for(const p of P)if(p.under)p.ends.forEach((m,i)=>{if(!(p.drain&&!i))hole(x,m,p.ends[1-i],p.col)})}));
+  for(const p of A.pools||[])poolFx(g,p);drawBuried(g);(A.cannons||[]).forEach((c,i)=>cannon(g,c,i))});}
+/* rails go over what is on the floor */
+const drawTracks=()=>{if(G.arena.rails)vPen(drawRails)};
+/* how far a ball is drawn above its floor spot, and how small it looks down in a whirlpool */
+function lift(e){let y=9*zOf(e);if(e.rail&&e.rail.r!=null&&!buried(e)){const p=arenaPaths()[e.rail.r];if(p)y+=9*clamp(Math.min(e.rail.s,p.len-e.rail.s)/24,0,1)}return Math.round(y)}
+const sunk=e=>{if(!e.pool)return 1;const p=(G.arena.pools||[])[e.pool.i];return p?.62+.38*clamp(Math.hypot(e.x-p.x,e.y-p.y)/p.R,0,1):1};
+/* your aim line shows every way out, so a tunnel or cannon shot can be planned */
+function drawWays(tr){if(!tr.via.length)return;vPen(g=>{const t=G.time;tr.via.slice(0,3).forEach((v,i)=>{g.globalAlpha=1-i*.28;
+  if(v.r!=null){const p=arenaPaths()[v.r];for(let d=10;d<p.len;d+=22){const q=railAt(p,d);dot(g,q.x,q.y,2.6);ink(g,'#ffd34d',1.2,INK)}}
+  const q=20+4*Math.sin(t*7),X=v.x+Math.cos(v.a)*q,Y=v.y+Math.sin(v.a)*q;vRing(g,v.x0,v.y0,24,'#ffd34d',3,6,t*16);g.save();g.translate(X,Y);g.rotate(v.a);poly(g,[[-16,-7],[6,-7],[6,-18],[30,0],[6,18],[6,7],[-16,7]]);ink(g,'#ffb03a',2.8,INK);g.restore()})})}
 const tintC=new Map();function tinted(im,col){const key=im.src.slice(-40)+col;let o=tintC.get(key);if(o)return o;const[c,x]=mk(im.width,im.height);x.imageSmoothingEnabled=true;x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,im.width,im.height);tintC.set(key,c);return c}
 /* the small number on a hero and letter on an enemy: just the character on a small dark patch */
 const miniBadge=(t,x,y,c)=>text(t,x+1,y+1,c);
 function drawSphere(e){
-  if(e.dead||e.eaten>0)return;const hid=e.hid>0;if(hid)ctx.globalAlpha=.3+.12*Math.sin(G.time*14);const X=px(e.x),Y0=px(e.y),Y=Y0-(e.choke>0?12:0)-railRide(e),r=Math.round(e.r*S),p=isP(e),t=G.time;
+  if(e.dead||e.eaten>0||buried(e))return;const hid=e.hid>0;if(hid)ctx.globalAlpha=.3+.12*Math.sin(G.time*14);const X=px(e.x),Y0=px(e.y),Y=Y0-(e.choke>0?12:0)-lift(e),r=Math.round(e.r*S*sunk(e)),p=isP(e),t=G.time;
   ctx.fillStyle='#17120f66';for(let j=0;j<5;j++)ctx.fillRect(X-r+3+j*2,Y0+r-1+j,(r-3-j*2)*2,1);
   // one transformation aura at a time, strongest first
   const au=e.rubber>0?'#ffffff':e.kaioken>0?'#ff5a4a':e.bankai>0?'#ff9ec4':e.phoenix>0?'#5ac8ff':e.ssj?'#ffd34d':skillLv(e,'ultrainstinct')?'#dfe8f2':null;if(au)vPen(g=>bodyUnder(g,e,e.x,Y/S,au));
@@ -2734,9 +2894,10 @@ const solC={};function solid(r,c){const k=r+c;if(solC[k])return solC[k];const[a,
 /* the arena itself changes: rubber, ice, stopped time */
 /* designed arena elements, drawn on the floor under the orbs */
 function drawArenaFx(){const A=G.arena,t=G.time;
-  if(A.jail){const j=A.jail,L=jailLocked();
-    ctx.fillStyle='rgba(0,0,0,.38)';for(const[a,b,c,d]of jailWalls())ctx.fillRect(px(a)+3,px(b)+5,px(c-a),px(d-b));
-    for(const[a,b,c,d]of jailWalls()){const ja=elemArt.jail;
+  drawMachines();
+  for(const j of A.jails||[]){const L=jailLocked(j);
+    ctx.fillStyle='rgba(0,0,0,.38)';for(const[a,b,c,d]of jailWalls(j))ctx.fillRect(px(a)+3,px(b)+5,px(c-a),px(d-b));
+    for(const[a,b,c,d]of jailWalls(j)){const ja=elemArt.jail;
       if(ja&&ja.complete&&ja.width){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
         const horiz=(c-a)>=(d-b),len=px(horiz?c-a:d-b),th=px(horiz?d-b:c-a),seg=Math.max(1,Math.round(th*ja.width/ja.height));
         ctx.translate(px((a+c)/2),px((b+d)/2));if(!horiz)ctx.rotate(Math.PI/2);
@@ -2752,7 +2913,7 @@ function drawArenaFx(){const A=G.arena,t=G.time;
         for(let x=px(j.gx1);x<px(j.gx2);x+=seg)ctx.drawImage(elemArt.gate,x,px(gy)-seg/2,seg,seg);
         ctx.restore()}}
     if(!L)for(const gy of[j.y1,j.y2]){ctx.fillStyle='#8fe05a';ctx.fillRect(px(j.gx1),px(gy)-2,px(j.gx2-j.gx1),4)}
-    text((L?'LOCKED ':'OPEN ')+jailLeft(),px((j.x1+j.x2)/2),px((j.y1+j.y2)/2),L?'#ff8a78':'#8fe05a',2)}
+    text((L?'LOCKED ':'OPEN ')+jailLeft(),px((j.x1+j.x2)/2),px((j.y1+j.y2)/2+(A.tunnels?56:0)),L?'#ff8a78':'#8fe05a',2)}
   G.spinFx=G.spinFx.filter(q=>(q.t+=1/60)<.8);
   const shad=(X,Y,r)=>{ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(X+4,Y+6,r,r*.82,0,0,6.283);ctx.fill()};
   for(const[a,b]of A.pins||[]){const X=px(a),Y=px(b);shad(X,Y,px(9));
@@ -2777,16 +2938,6 @@ function drawArenaFx(){const A=G.arena,t=G.time;
     ctx.fillStyle='#8a8620';ctx.beginPath();ctx.arc(X,Y+2,px(5),0,6.283);ctx.fill();
     ctx.fillStyle='#e8e05a';ctx.beginPath();ctx.arc(X,Y-1,px(5),0,6.283);ctx.fill();
     ctx.fillStyle='#fff6e6';ctx.beginPath();ctx.arc(X-1.5,Y-2.5,1.8,0,6.283);ctx.fill()}
-  for(const[a,b,aa]of A.saucers||[]){const X=px(a),Y=px(b);shad(X,Y,px(31));
-    ctx.fillStyle='#0d2a30';ctx.beginPath();ctx.arc(X,Y+3,px(30),0,6.283);ctx.fill();
-    ctx.fillStyle=INK;ctx.beginPath();ctx.arc(X,Y,px(30),0,6.283);ctx.fill();
-    ctx.fillStyle='#1d4a54';ctx.beginPath();ctx.arc(X,Y,px(27),0,6.283);ctx.fill();
-    ctx.fillStyle='#12333a';ctx.beginPath();ctx.arc(X,Y+2,px(23),0,6.283);ctx.fill();
-    ctx.fillStyle='#081c20';ctx.beginPath();ctx.arc(X,Y+4,px(17),0,6.283);ctx.fill();
-    ctx.strokeStyle='#5ae8d8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,Y,px(27),3.4,5.9);ctx.stroke();
-    ctx.strokeStyle='rgba(90,232,216,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y+2,px(23),0.3,2.6);ctx.stroke();
-    ctx.fillStyle='#5ae8d8';const tx2=X+Math.cos(aa)*px(18),ty2=Y+Math.sin(aa)*px(18);ctx.beginPath();ctx.arc(tx2,ty2,4,0,6.283);ctx.fill();
-    ctx.fillStyle='#d8fff8';ctx.beginPath();ctx.arc(tx2-1,ty2-1,1.6,0,6.283);ctx.fill()}
   if(A.drops)for(let i=0;i<A.drops.length;i++){const[a,b]=A.drops[i],X=px(a),Y=px(b),up=G.drops[i];shad(X,Y,px(16));
     ctx.fillStyle='#6a6428';ctx.beginPath();ctx.arc(X,Y+3,px(15),0,6.283);ctx.fill();
     ctx.fillStyle=INK;ctx.beginPath();ctx.arc(X,Y,px(16),0,6.283);ctx.fill();
@@ -2796,7 +2947,6 @@ function drawArenaFx(){const A=G.arena,t=G.time;
       ctx.fillStyle='#ff8a76';ctx.beginPath();ctx.arc(X-2,Y-3,px(3.4),0,6.283);ctx.fill();
       ctx.fillStyle='#fff6e6';ctx.beginPath();ctx.arc(X,Y-1,px(3),0,6.283);ctx.fill()}
     else{ctx.fillStyle='#33301e';ctx.beginPath();ctx.arc(X,Y+1,px(9),0,6.283);ctx.fill()}}
-  drawRails();
   for(const[qx,qy,qa]of A.pads||[]){const X=qx*S,Y=qy*S;
     ctx.save();ctx.translate(X+4,Y+6);ctx.rotate(qa);ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(-25,-18,50,36);ctx.restore();
     ctx.save();ctx.translate(X,Y);ctx.rotate(qa);
@@ -2805,7 +2955,8 @@ function drawArenaFx(){const A=G.arena,t=G.time;
     for(let i=0;i<3;i++){const k=(t*2.2+i/3)%1,cx=-16+k*30,al=.35+.65*Math.sin(k*Math.PI);
       ctx.globalAlpha=al;ctx.fillStyle='#5df07a';
       for(let j=-10;j<=10;j+=3)ctx.fillRect(Math.round(cx-Math.abs(j)*.8),j-1,6,3)}
-    ctx.globalAlpha=1;ctx.restore()}}
+    ctx.globalAlpha=1;ctx.restore()}
+  drawTracks()}
 /* who fired what: a hero's own colour, or red for an enemy, everywhere */
 const CORAL='#e0654c',PAPER='#ffffff',DARK='#0d0f18',sideK=e=>isP(e)?heroCol(e):CORAL,JF='SS,sans-serif';if(document.fonts)document.fonts.load('600 20px SS');
 /* a skill's own icon in a small card, the same everywhere in the arena. Drawn on the sharp layer */
@@ -2848,7 +2999,7 @@ function draw(){
   ctx.drawImage(floor(G.arenaId||'open'),0,0);
   drawArenaFx();drawUnder();
   drawAimUnder();layoutSigns();flush();for(const e of[...G.enemies,...G.clones,...G.heroes]){if(!(e.dart>0)){const q=Math.ceil((Math.max(reachOf(e)*1.4,e.r*1.5+40)+20)*S),x=clamp(px(e.x)-q,0,PW-1),y=clamp(px(e.y)-q,0,PH-1);FR=[x,y,Math.min(PW,px(e.x)+q)-x,Math.min(PH,px(e.y)+q)-y];if(FR[2]<1||FR[3]<1)FR=null}drawSphere(e);FR=null}
-  for(const e of G.enemies)if(e.boss&&!e.dead&&e.wpA!=null){const X=(e.x+Math.cos(e.wpA)*e.r)*S,Y=(e.y+Math.sin(e.wpA)*e.r)*S;
+  for(const e of G.enemies)if(e.boss&&!e.dead&&e.wpA!=null&&!buried(e)){const X=(e.x+Math.cos(e.wpA)*e.r)*S,Y=(e.y+Math.sin(e.wpA)*e.r)*S;
     circ(X,Y,10,INK,4);circ(X,Y,9,'#ffd34d',3);disc(X,Y,4,'#fff6e6')}
   drawOver();
   drawTexts();
@@ -3068,7 +3219,7 @@ const mpRand=(n,A)=>Array.from({length:n},()=>A[Math.floor(Math.random()*A.lengt
 function mpCreate(name,tv){const last=store.get('mpLast'),db=mpDb();if(!db)return mpHome('Firebase did not load. Check your connection and refresh.');
   if(last&&last.made)db.ref('battleRooms/'+last.code).once('value').then(s=>{const r=s.val();if(r&&!r.conns)s.ref.remove()}).catch(()=>{});
   const code=mpRand(5,'ABCDEFGHJKMNPQRSTUVWXYZ23456789'),me='p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789');mpLobby('<h2>Making your room</h2>');
-  db.ref('battleRooms/'+code).set({v:4,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
+  db.ref('battleRooms/'+code).set({v:5,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
 function mpJoin(name,code){code=String(code).trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return mpHome('Enter the 5-letter room code.');const last=store.get('mpLast');
   mpEnter(last&&last.code===code&&!last.tv?{...last,name}:{code,me:'p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789'),name,tv:false})}
 /* the one way in, for a new guest, the host, a refresh and a rejoin */
@@ -3077,7 +3228,7 @@ function mpEnter(S){const db=mpDb();if(!db)return mpHome('Firebase did not load.
   MP.ref=db.ref('battleRooms/'+S.code);const code=S.code,ok=()=>MP.on&&MP.code===code;
   setTimeout(()=>{if(ok()&&!MP.seated)mpFail('Firebase is not answering. Check your connection and try again.')},15000);
   MP.ref.once('value').then(s=>{const r=s.val();if(!ok())return;if(!r||!r.lead||!r.conns&&Date.now()-r.ts>36e5*6){if(r)s.ref.remove();mpSess.set(null);return mpFail('No room with code '+esc(code)+'.')}
-    if(r.v!==4)return mpFail('That room runs another version of the game. Refresh both devices.');
+    if(r.v!==5)return mpFail('That room runs another version of the game. Refresh both devices.');
     const mine=(r.players||{})[S.me];if(!mine&&!S.tv&&Object.values(r.players||{}).filter(p=>!p.tv).length>=(r.mode==='pvp'?4:8))return mpFail('That room is full.');
     MP.mode=r.mode||'pve';MP.clock=r.clock==null?60:r.clock;mpSess.set({code,me:S.me,name:S.name,tv:!!S.tv,made:!!S.made});
     MP.seat={name:S.name,tv:!!S.tv,side:'heroes',ts:mine&&mine.ts||Date.now()};
@@ -3314,10 +3465,10 @@ function ffaSetup(P,starts){const n=P.ids.length;
   G.heroes=P.ids.flatMap((_,s)=>[0,1].map(j=>{const[idx,dmg,len]=starts[j*2],c=P.slots[s*2+j].c;return newEntity({team:'p'+s,pl:s,hero:s*2+j,char:c,r:31,baseR:31,hp:BAL.hp,maxhp:BAL.hp,weapon:Object.assign(makeWeapon(0,1,idx),{dmg,len})})}));
   G.player=G.active=G.heroes[0];G.seat=null;seatLoad(viewSeat())}
 /* a new arena each round. G.wave climbs four at a time and sets the strength of cards, skills and slots */
-function ffaRound(){seedR(G.seed+'/arenas');const A=shuffle(Object.keys(ARENAS)),V=G.pv;V.out=[];for(const p of V.P){p.dmg=0;p.ko=0;p.kw=0;p.done=0}for(const h of G.heroes)h.lastBy=null;spawnWave({enemies:[],arena:A[(V.round-1)%A.length],pay:1,boss:null,hard:false})}
+function ffaRound(){seedR(G.seed+'/arenas');const A=shuffle(Object.keys(AVARS)).map(arenaVar),V=G.pv;V.out=[];for(const p of V.P){p.dmg=0;p.ko=0;p.kw=0;p.done=0}for(const h of G.heroes)h.lastBy=null;spawnWave({enemies:[],arena:A[(V.round-1)%A.length],pay:1,boss:null,hard:false})}
 /* where the pairs start. Corners and the first turn move round every round */
 function ffaForm(turns){const V=G.pv,n=V.n,spots=n===2?[[[.3,.86],[.7,.86]],[[.7,.14],[.3,.14]]]:n===3?[[[.36,.87],[.64,.87]],[[.13,.36],[.25,.15]],[[.75,.15],[.87,.36]]]:[[[.13,.7],[.3,.87]],[[.3,.13],[.13,.3]],[[.87,.3],[.7,.13]],[[.7,.87],[.87,.7]]];
-  G.heroes.forEach(h=>{const j=h.hero%2,k=(h.pl+V.round-1)%n,[x,y]=spots[k][j];Object.assign(h,{x:x*W,y:y*H,vx:0,vy:0});h.angle=Math.atan2(H/2-h.y,W/2-h.x);keepIn(h);clearOf(h);if(turns)h.at=Math.max(0,h.at-h.hero*70)+(j?2*n-1-k:k)*BAL.heroDelay/(2*n)+50})}
+  G.heroes.forEach(h=>{const j=h.hero%2,k=(h.pl+V.round-1)%n,[x,y]=spots[k][j];Object.assign(h,{x:x*W,y:y*H,vx:0,vy:0,z:0});h.angle=Math.atan2(H/2-h.y,W/2-h.x);keepIn(h);clearOf(h);if(turns)h.at=Math.max(0,h.at-h.hero*70)+(j?2*n-1-k:k)*BAL.heroDelay/(2*n)+50})}
 /* a knockout pays at once. Fire, spikes and a player's own mishaps count for whoever hit that hero last this round. Clones pay nothing */
 /* the leader is whoever has most points, once someone has fewer. A knockout on them pays double */
 const pvTop=()=>Math.max(...G.pv.P.map(p=>p.pts)),pvLeads=s=>{const t=pvTop();return G.pv.P[s].pts===t&&G.pv.P.some(p=>p.pts<t)};
@@ -3332,7 +3483,7 @@ function ffaEnd(){const V=G.pv,when=s=>{const o=V.out.find(q=>q[0]===s);return o
   for(const h of G.heroes){h.maxhp+=Math.round(BAL.pvHp*(isLegend(h)?BAL.legHp:1));h.away=false;h.vx=h.vy=0;if(simming){h.hp=h.maxhp;h.dead=false}}
   V.P.forEach((P,s)=>asP(s,()=>{if(!last)G.points+=wp[s]+back[s];G.picksLeft=BAL.picks;G.pickNo=G.rerolls=0;G.luck=0;G.relicPick=null;if(!last)G.loot=makeLoot();P.done=0}));
   L={sel:0,rep:null,tab:'loot',hero:null};renderBuild();
-  if(!simming)setTimeout(()=>{if(G&&G.pv&&G.state!=='fight'){G.clones=[];for(const h of G.heroes)Object.assign(h,{hp:h.maxhp,dead:false,rail:null,r:h.baseR});ffaForm();mpScreen(true)}},0)}
+  if(!simming)setTimeout(()=>{if(G&&G.pv&&G.state!=='fight'){G.clones=[];for(const h of G.heroes)Object.assign(h,{hp:h.maxhp,dead:false,rail:null,pool:null,z:0,r:h.baseR});ffaForm();mpScreen(true)}},0)}
 waveClear=(f=>()=>G.pv?ffaEnd():f())(waveClear);
 /* one pick used. With none left this player is ready; the next round starts when all are */
 function ffaPicked(){if(G.picksLeft>0)G.loot=makeLoot();else G.pv.P[G.seat].done=1;if(simming){while(G.forkQ.length)chooseFork('a');return}if(MP.on)mpScreen(true)}
@@ -3399,9 +3550,6 @@ if(q.has('auto')){newRun();if(q.has('wave')){G.wave=+q.get('wave');spawnWave()}
   if(q.has('elemtest')){const out={arena:G.arenaId};const h=G.heroes[0];for(const e of[...G.heroes.slice(1),...G.enemies]){e.x=40;e.y=40;e.vx=e.vy=0}
     if(G.arena.pads){const[qx,qy,qa]=G.arena.pads[0];h.x=qx-Math.cos(qa)*120;h.y=qy-Math.sin(qa)*120;h.vx=Math.cos(qa)*600;h.vy=Math.sin(qa)*600;G.mover=h;G.phase='roll';
       let peak=0;for(let i=0;i<90;i++){tick(STEP);peak=Math.max(peak,Math.hypot(h.vx,h.vy))}out.pad={from:600,peak:Math.round(peak)}}
-    if(G.arena.rails){const path=arenaRails()[0],en=railAt(path,0);h.x=en.x-en.tx*130;h.y=en.y-en.ty*130;h.vx=en.tx*700;h.vy=en.ty*700;h.rail=null;h.railCd=0;G.mover=h;G.phase='roll';
-      let rode=false,exitV=0;for(let i=0;i<360;i++){tick(STEP);if(h.rail)rode=true;if(rode&&!h.rail){exitV=Math.round(Math.hypot(h.vx,h.vy));break}}
-      out.rail={rode,exitV,x:Math.round(h.x),y:Math.round(h.y),len:Math.round(path.len)}}
     out.errs=window.__errs;window.__elem=out;document.title='ELEM '+JSON.stringify(out)}
   if(q.has('demo')){for(const s of['gear5','sharingan','infinity','haki'])addSkill(G.player,s,2);G.player.weapon=makeWeapon(3,3);calcSets(G.player);G.rubberAll=9;G.rubberBy=G.player;G.rubberDmg=8;G.player.rubber=9;renderBuild()}
   if(q.has('sim')){simming=true;for(let i=0;i<+q.get('sim')*60&&G.state==='fight';i++)tick(STEP);simming=false;renderBuild();renderEnemies();if(G.state==='loot')showLoot()}
