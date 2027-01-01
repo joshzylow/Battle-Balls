@@ -571,53 +571,54 @@ posts:{name:'Garden',tip:'Four posts, a wall, and launch pads',posts:[[160,210],
 bumpers:{name:'Ice rink',tip:'Bumpers launch you',posts:[[280,200],[150,430],[410,430]],pr:28,boost:1.35},
 ring:{name:'Pit',tip:'Small arena, more crashes',inset:70},
 spikes:{name:'Volcano',tip:'Fast wall hits hurt',spikes:1},
-pinball:{name:'Pinball Parlour',tip:'Rails swing to a new lane every 3 turns',pr:24,boost:1.35,v:[
-  {posts:[[280,334],[180,262],[380,406]],rails:pair([[92,545],[66,420],[70,280],[110,165],[200,104],[330,88]],[[92,545],[100,440],[170,352],[290,262],[400,200],[470,110]]),tunnels:[wall(215)],spinners:[[280,170],[280,498]]},
-  {posts:[[280,334],[120,262],[440,406]],rails:[{a:LOOP}],tunnels:[wall(420),wall(300)],cannons:[[472,290],[88,378]],pads:[[440,520,U],[120,148,D]]},
-  {posts:[[190,334],[370,334]],rails:both([[200,535],[130,440],[90,334],[130,228],[200,133]],[[200,535],[262,440],[290,334],[262,228],[200,133]]),cannons:[[280,334]],tunnels:[wall(110)],pins:two([[280,225]])}]},
-circuit:{name:'Boost Circuit',tip:'Pads and swinging rails, one fast loop',pr:22,v:[
-  {posts:[[150,334],[410,334]],cover:[[280,334,3,1]],pads:[[175,505,RT],[455,405,U],[385,163,L],[105,263,D]],rails:pair([[90,500],[62,350],[85,195],[165,110],[285,86]],[[90,500],[170,430],[240,410],[330,440],[470,520]]),tunnels:[drop],spinners:[[280,235],[280,433]]},
-  {posts:[[280,334]],pads:[[110,400,U],[450,268,D],[250,150,RT],[310,518,L]],tunnels:[drop,wall(110)],rails:pair([[170,450],[120,334],[170,218],[280,180]],[[170,450],[220,380],[210,290],[280,180]]),spinners:[[205,334],[355,334]]}]},
-railyard:{name:'Rail Yard',tip:'Junctions switch the tracks every 3 turns',v:[
-  {cover:[[280,334,1,1]],rails:both([[110,545],[190,440],[280,334],[370,228],[450,123]],[[110,545],[190,440],[215,334],[190,228],[110,123]]),cannons:[[280,190],[280,478]],tunnels:[wall(334)]},
-  {cover:[[130,334,2,1],[430,334,2,1]],rails:[...pair([[80,540],[150,455],[280,425],[410,455],[480,540]],[[80,540],[60,420],[90,300],[190,240],[300,210]]),{a:[[280,500],[330,420],[230,334],[330,248],[280,168]]}],tunnels:[wall(150)],spinners:[[250,370],[310,298]]},
-  {pads:[[280,520,U],[280,148,D]],rails:[{a:LOOP},...pair([[60,470],[50,330],[70,200],[150,110]],[[60,470],[150,400],[230,300],[220,110]])],cannons:[[280,334]]}]},
+pinball:{name:'Pinball Parlour',tip:'Rails, bumpers and tunnels',pr:24,boost:1.35,v:[
+  {posts:[[280,225],[215,330],[345,330]],rails:both([[78,520],[56,400],[56,270],[96,165],[190,118]],[[78,520],[118,440],[140,350],[140,260],[96,165]]),slings:[[190,478,-.6],[370,478,Math.PI+.6]],spinners:[[280,420]],tunnels:[drop]},
+  {posts:[[280,334],[120,300],[440,368]],rails:[{a:LOOP}],cannons:[[440,470],[120,198]],tunnels:[drop]},
+  {posts:[[280,195],[280,473]],rails:both([[200,540],[130,440],[90,334],[130,228],[200,128]],[[200,540],[186,440],[180,334],[186,228],[200,128]]),cannons:[[280,334]],tunnels:[drop]}]},
+/* the floor picture is a race track: lane centres x 96 and 465, y 138 and 530. Pads stand in the lane and all point the same way round, everything else stays on the infield */
+circuit:{name:'Boost Circuit',tip:'Every pad points the same way round the track',pr:22,v:[
+  {pads:[[96,410,U],[96,258,U],[280,138,RT],[465,258,D],[465,410,D],[280,530,L]],posts:[[180,222],[380,222],[180,446],[380,446]],cannons:[[280,334]]},
+  {pads:[[96,258,D],[96,410,D],[465,258,U],[465,410,U]],spinners:[[280,138],[280,530]],posts:[[172,212],[388,212],[172,456],[388,456]],pools:[{x:280,y:334,R:84,out:[[280,0,D],[280,668,U]]}]}]},
+railyard:{name:'Rail Yard',tip:'Tracks that carry you across the yard',v:[
+  {cover:[[280,334,1,1]],rails:both([[110,545],[90,440],[85,334],[90,228],[110,123]],[[110,545],[150,440],[205,334],[150,228],[110,123]]),cannons:[[280,200],[280,468]],tunnels:[drop]},
+  {cover:[[170,440,2,1],[390,228,2,1]],rails:[{a:[[70,540],[70,400],[70,268],[70,128]]},{a:[[490,540],[490,400],[490,268],[490,128]]},{a:[[280,520],[335,425],[280,334],[225,243],[280,148]]}],spinners:[[175,334],[385,334]],tunnels:[drop]},
+  {cover:[[120,290,2,1],[440,378,2,1]],rails:[{a:LOOP}],cannons:[[280,334]],tunnels:[drop]}]},
 pachinko:{name:'Pachinko Parlour',tip:'Brass pins all round a whirlpool',v:[
   {pins:two([[170,190],[390,190],[280,200],[105,275],[455,275],[50,210],[510,210]]),tunnels:[wall(334)],pools:[{x:280,y:334,R:92,out:[[280,0,D],[280,668,U]]}]},
-  {pins:two([[170,190],[390,190],[280,235],[115,275],[445,275],[280,334]]).slice(0,11),cannons:[[185,334],[375,334]],tunnels:[wall(150)],spinners:[[280,150],[280,518]]}]},
+  {pins:two([[170,210],[390,210],[280,235],[90,270],[470,270],[280,334]]).slice(0,11),cannons:[[185,334],[375,334]],tunnels:[wall(334)],spinners:[[280,150],[280,518]]}]},
 slings:{name:'Slingshot Alley',tip:'Slingshots kick you sideways into the tunnels',pr:24,boost:1.3,v:[
   {slings:[[150,470,-.7],[410,198,2.4416],[410,470,-2.4416],[150,198,.7]],posts:[[280,334]],tunnels:[wall(334),drop],pins:two([[60,240],[500,240],[280,215]])},
-  {slings:[[120,334,RT],[440,334,L],[280,230,U],[280,438,D]],tunnels:[wall(180),wall(488)],cannons:[[280,334]],rails:pair([[90,540],[140,450],[280,500],[420,450],[470,540]],[[90,540],[60,430],[120,400],[60,250],[110,130]])}]},
+  {slings:[[120,334,RT],[440,334,L],[280,210,D],[280,458,U]],tunnels:[wall(180),wall(488)],cannons:[[280,334]],pins:two([[170,230],[390,230]])}]},
 targets:{name:'Drop Target Range',tip:'Drop a whole bank of targets for a heal',pr:22,v:[
-  {drops:[[120,274],[120,334],[120,394],[440,394],[440,334],[440,274]],spinners:[[200,180],[360,488]],cannons:[[280,420],[280,248]],tunnels:[wall(160)],pads:[[195,400,U],[365,268,D]]},
-  {drops:[[180,250],[280,250],[380,250],[380,418],[280,418],[180,418]],spinners:[[90,334],[470,334]],cannons:[[280,334]],tunnels:[wall(150),wall(518)]}]},
+  {drops:[[90,274],[90,334],[90,394],[470,394],[470,334],[470,274]],pads:[[195,334,L],[365,334,RT]],cannons:[[280,210],[280,458]],tunnels:[wall(160,160)]},
+  {drops:[[180,235],[280,235],[380,235],[380,433],[280,433],[180,433]],spinners:[[90,334],[470,334]],cannons:[[280,334]],tunnels:[wall(150),wall(518)]}]},
 scoop:{name:'Cannon Deck',tip:'Cannons swallow you, turn and fire',v:[
-  {cannons:[[130,240],[430,428]],pins:two([[280,262],[235,300],[325,300]]),pads:[[280,520,U],[280,148,D]],tunnels:[wall(420)]},
-  {cannons:[[90,334],[280,334],[470,334]],cover:[[185,430,1,1],[375,238,1,1]],tunnels:[drop],pads:[[90,470,U],[470,198,D]]},
-  {cannons:[[280,190],[280,478]],rails:pair([[100,540],[70,420],[90,300],[200,290],[240,230]],[[100,540],[140,450],[280,334],[400,300],[480,200]]),tunnels:[wall(130)]}]},
+  {cannons:[[110,334],[450,334]],pins:ring(280,334,70,Math.PI/8,8),pads:[[280,500,U],[280,168,D]],tunnels:[wall(180),wall(488)]},
+  {cannons:[[90,334],[280,334],[470,334]],pins:[[185,300],[185,368],[375,300],[375,368]],tunnels:[drop],pads:[[90,470,U],[470,198,D]]},
+  {cannons:[[280,200],[280,468]],rails:pair([[100,540],[80,430],[88,300],[140,222],[212,200]]),spinners:[[280,334]],tunnels:[drop]}]},
 warren:{name:'Mole Works',tip:'Holes in the walls lead somewhere else',v:[
   {tunnels:[wall(150),wall(518),drop],cover:[[160,334,2,1],[400,334,2,1]],cannons:[[280,334]]},
   {tunnels:[[[140,455,null],[420,213,null]],[[420,455,null],[140,213,null]],wall(334)],posts:[[280,334]],pr:26,spinners:[[280,210],[280,458]]},
   {tunnels:[[[0,230,RT],[0,500,RT]],[[560,438,L],[560,168,L]],[[140,0,D],[420,668,U]]],slings:[[190,334,RT],[370,334,L]],cannons:[[280,200],[280,468]]}]},
 whirl:{name:'Whirlpool Bay',tip:'Circle the drain, drop in, shoot out of a wall',v:[
-  {pools:[{x:165,y:250,R:88,out:[[560,200,L]]},{x:395,y:418,R:88,out:[[0,468,RT]]}],cannons:[[280,334]],tunnels:[wall(100)]},
-  {pools:[{x:280,y:334,R:142,out:[[280,0,D],[280,668,U]]}],cannons:[[66,150],[494,518]],tunnels:[wall(400)]},
-  {pools:[{x:130,y:400,R:74,out:[[420,0,D]]},{x:430,y:268,R:74,out:[[140,668,U]]}],cannons:[[280,334]],tunnels:[wall(150)]}]},
+  {pools:[{x:155,y:240,R:88,out:[[560,240,L]]},{x:405,y:428,R:88,out:[[0,428,RT]]}],cannons:[[280,334]],tunnels:[drop]},
+  {pools:[{x:280,y:334,R:142,out:[[280,0,D],[280,668,U]]}],cannons:[[66,150],[494,518]],tunnels:[wall(334)]},
+  {pools:[{x:130,y:334,R:78,out:[[130,0,D]]},{x:430,y:334,R:78,out:[[430,668,U]]}],cannons:[[280,200],[280,468]],tunnels:[wall(150)]}]},
 summit:{name:'High Ground',tip:'Roll up a ramp, drop off the edge for a harder crash',v:[
-  {plats:[{x1:175,y1:272,x2:385,y2:396,ramps:[[210,396,350,484,'u'],[210,184,350,272,'d']]}],tunnels:[wall(240)],cannons:[[90,450],[470,218]],pins:two([[90,310]])},
-  {plats:[{x1:52,y1:272,x2:192,y2:396,ramps:[[62,396,182,480,'u'],[62,188,182,272,'d']]},{x1:368,y1:272,x2:508,y2:396,ramps:[[378,396,498,480,'u'],[378,188,498,272,'d']]}],rails:both([[280,500],[225,420],[335,334],[225,248],[280,168]]).slice(0,1),tunnels:[wall(120)]},
-  {plats:[{x1:70,y1:390,x2:220,y2:490,ramps:[[220,393,304,487,'l']]},{x1:340,y1:178,x2:490,y2:278,ramps:[[256,181,340,275,'r']]}],tunnels:[wall(330)],cannons:[[150,228],[410,440]]},
+  {plats:[{x1:175,y1:272,x2:385,y2:396,ramps:[[210,396,350,484,'u'],[210,184,350,272,'d']]}],tunnels:[wall(240)],cannons:[[90,450],[470,218]]},
+  {plats:[{x1:52,y1:272,x2:192,y2:396,ramps:[[62,396,182,480,'u'],[62,188,182,272,'d']]},{x1:368,y1:272,x2:508,y2:396,ramps:[[378,396,498,480,'u'],[378,188,498,272,'d']]}],rails:[{a:[[280,510],[306,420],[280,334],[254,248],[280,158]]}],tunnels:[drop]},
+  {plats:[{x1:70,y1:390,x2:220,y2:490,ramps:[[220,393,304,487,'l']]},{x1:340,y1:178,x2:490,y2:278,ramps:[[256,181,340,275,'r']]}],tunnels:[wall(334)],cannons:[[150,228],[410,440]]},
   {plats:[{x1:195,y1:249,x2:365,y2:419,ramps:[[365,274,450,394,'l'],[110,274,195,394,'r'],[220,419,340,504,'u'],[220,164,340,249,'d']]}],cannons:[[280,334]],tunnels:[wall(150)]}]},
 marble:{name:'Marble Run',tip:'Rails, ramps, tunnels and a whirlpool together',v:[
-  {pools:[{x:280,y:334,R:84,out:[[280,0,D],[280,668,U]]}],rails:pair([[90,545],[62,420],[70,290],[110,170],[200,110]],[[90,545],[130,450],[280,470],[430,450],[480,330]]),tunnels:[wall(240)],pins:two([[170,250],[390,250]])},
+  {pools:[{x:280,y:334,R:84,out:[[280,0,D],[280,668,U]]}],rails:both([[78,540],[56,420],[56,250],[96,165],[190,118]],[[78,540],[112,440],[125,334],[116,240],[96,165]]),pins:[[225,210],[335,210],[225,458],[335,458]]},
   {plats:[{x1:205,y1:264,x2:355,y2:404,ramps:[[218,404,342,492,'u'],[218,176,342,264,'d']]}],cannons:[[110,250],[450,418]],tunnels:[wall(150)]},
-  {rails:[{a:LOOP}],pools:[{x:110,y:210,R:72,out:[[560,560,L]]},{x:450,y:458,R:72,out:[[0,108,RT]]}],tunnels:[wall(334)]},
-  {plats:[{x1:60,y1:264,x2:190,y2:404,ramps:[[66,404,184,490,'u'],[66,178,184,264,'d']]}],pools:[{x:400,y:334,R:92,out:[[280,0,D],[280,668,U]]}],tunnels:[wall(130)],spinners:[[400,190],[400,478]]}]},
+  {rails:[{a:LOOP}],pools:[{x:98,y:215,R:72,out:[[560,560,L]]},{x:462,y:453,R:72,out:[[0,108,RT]]}],spinners:[[280,334]]},
+  {plats:[{x1:60,y1:264,x2:190,y2:404,ramps:[[66,404,184,490,'u'],[66,178,184,264,'d']]}],pools:[{x:400,y:334,R:92,out:[[400,0,D],[400,668,U]]}],spinners:[[400,180],[400,488]]}]},
 /* Cellblock (31 Dec 2026, Joshua): gates open 3 turns, shut 3, from G.turns so multiplayer agrees.
    Heaven/Hell zones + Afterlife arena deleted at Joshua's instruction, do not re-add. */
 cellblock:{name:'Cellblock',tip:'The jail gates lock and unlock every 3 turns',v:[
   {jails:[{x1:180,y1:236,x2:380,y2:432,gx1:212,gx2:348}],spinners:[[90,334],[470,334]]},
-  {jails:[{x1:170,y1:236,x2:390,y2:432,gx1:212,gx2:348}],tunnels:[[[222,334,null],[70,210,null]],[[338,334,null],[490,458,null]]]},
+  {jails:[{x1:170,y1:236,x2:390,y2:432,gx1:212,gx2:348}],tunnels:[[[222,334,null],[70,128,null]],[[338,334,null],[490,540,null]]]},
   {jails:[{x1:40,y1:246,x2:226,y2:422,gx1:70,gx2:196},{x1:334,y1:246,x2:520,y2:422,gx1:364,gx2:490,p:3}],cannons:[[280,334]]}]}};
 const kx=W/560,ky=H/668,pt=([x,y,...r])=>[x*kx,y*ky,...r],box=o=>({...o,x1:o.x1*kx,x2:o.x2*kx,y1:o.y1*ky,y2:o.y2*ky});
 const flip={u:'u',d:'d',l:'r',r:'l'},ma=a=>a==null?null:Math.PI-a;
@@ -2212,8 +2213,8 @@ function turnOrder(n=8){const L=units().map(e=>({e,at:e.at,k:e.acts||0})),out=[]
 /* enemies that act before your next turn */
 function beforeYou(){const L=turnOrder(12),out=new Set();let i=(G.phase==='aim'||G.phase==='foeAim')?1:0;for(;i<L.length&&!isHero(L[i].e);i++)out.add(L[i].e);return out}
 /* stone cover that is part of the arena in bounce mode. [x, y, cells wide, cells high] */
-const COVER={open:[[150,330,3,1],[410,330,3,1]],posts:[[280,334,2,1]],bumpers:[[90,300,1,2],[470,300,1,2]],ring:[],spikes:[[190,250,1,3],[370,420,1,3]],};for(const k in COVER)COVER[k]=COVER[k].map(([x,y,...r])=>[x*W/560,y*H/668,...r]);/* written for 560 x 668. Designed arenas carry their own cover */
-const BARENA={open:'two walls to hide behind',posts:'posts, a wall, and launch pads',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt',pinball:'rails swing to a new lane every 3 turns',circuit:'pads and swinging rails, one fast loop',railyard:'junctions switch the tracks every 3 turns',cellblock:'jail gates that lock every 3 turns',pachinko:'brass pins round a whirlpool or two cannons',slings:'slingshots kick you into the tunnels',targets:'drop a bank of targets for a heal',scoop:'cannons swallow you, turn and fire',warren:'holes in the walls lead somewhere else',whirl:'circle the drain, then shoot out of a wall',summit:'ramps up, and a harder crash off the edge',marble:'rails, ramps, tunnels and a whirlpool'};
+const COVER={open:[[150,334,3,1],[410,334,3,1]],posts:[[280,334,2,1]],bumpers:[[90,300,1,2],[470,300,1,2]],ring:[],spikes:[[120,334,1,3],[440,334,1,3]],};for(const k in COVER)COVER[k]=COVER[k].map(([x,y,...r])=>[x*W/560,y*H/668,...r]);/* written for 560 x 668. Designed arenas carry their own cover */
+const BARENA={open:'two walls to hide behind',posts:'posts, a wall, and launch pads',bumpers:'bumpers launch you',ring:'small, with nowhere to hide',spikes:'fast wall hits hurt',pinball:'rails, bumpers and tunnels',circuit:'every pad points the same way round the track',railyard:'tracks that carry you across the yard',cellblock:'jail gates that lock every 3 turns',pachinko:'brass pins round a whirlpool or two cannons',slings:'slingshots kick you into the tunnels',targets:'drop a bank of targets for a heal',scoop:'cannons swallow you, turn and fire',warren:'holes in the walls lead somewhere else',whirl:'circle the drain, then shoot out of a wall',summit:'ramps up, and a harder crash off the edge',marble:'rails, ramps, tunnels and a whirlpool'};
 const STONE={team:'none',dead:false,id:0};
 /* ---------- arena machines: rails, tunnels, cannons, whirlpools, raised ground (1 Jan 2027, Josh) ----------
    A ball inside one has e.rail, which every rule already treats as out of reach: no crash, blade or shot connects.
@@ -2652,7 +2653,7 @@ for(const J of A.jails||[])if(x>J.x1-20&&x<J.x2+20&&y>J.y1-20&&y<J.y2+20&&!(A.ca
   for(const p of A.pools||[])if(Math.hypot(x-p.x,y-p.y)<p.R+8){info(`<h3>Whirlpool</h3><div class="st">Part of the ${A.name} arena. It swings you round and down the drain, crashing into anyone else in there, then shoots you out of the blue hole${p.out.length>1?' on the far side':''}. A fast shot across the rim rolls straight over.</div>`);return true}
   for(const[qx,qy]of A.pads||[])if(Math.hypot(x-qx,y-qy)<52){
     info(`<h3>Boost pad</h3><div class="st">Part of the ${A.name} arena. No skill made it. Roll over it roughly the way the chevrons point and you launch 60% faster. Rolling against it does nothing.</div>`);return true}
-  for(const path of arenaPaths())if(path.k==='rail')for(let d=0;d<=path.len;d+=16){const q=railAt(path,d);if(Math.hypot(x-q.x,y-q.y)<26){info(`<h3>Pinball rail</h3><div class="st">Part of the ${A.name} arena. Cross either end and it carries you, untouchable, to the other, where you launch off.${A.swing?` The numbered tracks swing to the faint lane in ${tn(swingLeft())}.`:''}</div>`);return true}}
+  for(const path of arenaPaths())if(path.k==='rail')for(let d=0;d<=path.len;d+=16){const q=railAt(path,d);if(Math.hypot(x-q.x,y-q.y)<26){info(`<h3>Pinball rail</h3><div class="st">Part of the ${A.name} arena. Cross either end and it carries you, untouchable, to the other, where you launch off.${A.swing?` The tracks swing to the empty gravel bed in ${tn(swingLeft())}.`:''}</div>`);return true}}
   for(const[a,b]of A.pins||[])if(Math.hypot(x-a,y-b)<30){
     info(`<h3>Brass pin</h3><div class="st">Part of the ${A.name} arena. Pachinko pins knock orbs sideways. Bounce off them to charge Bounce skills.</div>`);return true}
   for(const[a,b]of A.slings||[])if(Math.hypot(x-a,y-b)<44){
@@ -2762,7 +2763,7 @@ function floor(key){if(floorC[key])return floorC[key];let id=ab(key);const[c,x]=
   else if(id==='bumpers'){for(let q=0;q<46;q++){let a=r()*PW,b=r()*PH;const d=r()<.5?1:-1;for(let i=0;i<18+r()*26;i++){f(a|0,b|0,1,1,q%3?t[2]:t[3]);a+=1;b+=r()<.5?d*.7:0}}for(let q=0;q<60;q++)f(r()*PW|0,r()*PH|0,2,1,t[3])}
   else{for(let j=0,k=0;j<PH;j+=20,k++)for(let i=-(k%2)*16;i<PW;i+=32){f(i,j,32,20,r()<.35?t[1]:t[0]);f(i,j+19,32,1,t[2]);f(i+31,j,1,20,t[2])}if(id==='spikes')for(let q=0;q<9;q++){let a=r()*PW,b=r()*PH;for(let i=0;i<44;i++){f(a|0,b|0,2,1,i%5?'#a3402a':t[3]);a+=r()*2-.6;b+=r()*2-.7}}}
   // centre emblem
-  const X=PW/2|0,Y=PH/2|0,cc=(rad,w,k)=>{x.fillStyle=k;const n=rad*7|0;for(let i=0;i<n;i++){const a=i/n*6.283;x.fillRect(Math.round(X+Math.cos(a)*rad-w/2),Math.round(Y+Math.sin(a)*rad-w/2),w,w)}};cc(62,3,t[2]);cc(54,1,t[2]);cc(22,2,t[2]);for(let i=0;i<8;i++){const a=i*.785;for(let q=26;q<50;q++)f(Math.round(X+Math.cos(a)*q),Math.round(Y+Math.sin(a)*q),i%2?1:2,i%2?1:2,t[2])}
+  if(AVARS[ab(key)].length<2){const X=PW/2|0,Y=PH/2|0,cc=(rad,w,k)=>{x.fillStyle=k;const n=rad*7|0;for(let i=0;i<n;i++){const a=i/n*6.283;x.fillRect(Math.round(X+Math.cos(a)*rad-w/2),Math.round(Y+Math.sin(a)*rad-w/2),w,w)}};cc(62,3,t[2]);cc(54,1,t[2]);cc(22,2,t[2]);for(let i=0;i<8;i++){const a=i*.785;for(let q=26;q<50;q++)f(Math.round(X+Math.cos(a)*q),Math.round(Y+Math.sin(a)*q),i%2?1:2,i%2?1:2,t[2])}}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';if(floorArt[art]&&floorArt[art].complete)x.drawImage(floorArt[art],0,0,PW,PH);
   const n=px(A.inset||0);if(n){f(0,0,PW,n,INK);f(0,PH-n,PW,n,INK);f(0,0,n,PH,INK);f(PW-n,0,n,PH,INK);x.fillStyle='#8c7d8e';x.fillRect(n-4,n-4,PW-2*n+8,4);x.fillRect(n-4,PH-n,PW-2*n+8,4);x.fillRect(n-4,n,4,PH-2*n);x.fillRect(PW-n,n,4,PH-2*n)}
   if(A.spikes)for(let i=3;i<Math.max(PW,PH);i+=8)for(let q=0;q<5;q++){const w=Math.max(1,5-q),k=q>2?'#ffe9c4':'#b9a48c';f(i-(w>>1),q,w,1,k);f(i-(w>>1),PH-1-q,w,1,k);f(q,i-(w>>1),1,w,k);f(PW-1-q,i-(w>>1),1,w,k)}
@@ -2798,15 +2799,22 @@ const railArtC={},bakeC={};
 const ELEMS=['cbase','cbarrel','pgrass','pstone','rampu','rampd','rampl','rampr'];
 function bake(key,f){const k=G.arenaId+key;if(bakeC[k]&&bakeC[k].width===PW*HK)return bakeC[k];const[c,x]=mk(PW*HK,PH*HK);x.imageSmoothingEnabled=true;x.scale(S*HK,S*HK);f(x);return ELEMS.every(n=>elemArt[n].complete)?bakeC[k]=c:c}
 const stamp=(g,c)=>g.drawImage(c,0,0,W,H);
-/* wooden sleepers under twin steel rails (the old look Joshua had restored). k<1 draws the footprint of the lane it swings to */
-function track(g,path,ghost){const pts=d=>railAt(path,d);g.lineCap='round';
-  if(ghost){g.save();g.globalAlpha=.3;for(let d=8;d<path.len;d+=26){const q=pts(d);vLine(g,q.x+q.ty*9,q.y-q.tx*9,q.x-q.ty*9,q.y+q.tx*9,4,'#fff6e6')}g.restore();return}
+/* what the floor shows under each machine, so nothing floats: a gravel bed along every rail lane (an empty bed is where a swinging rail goes next), a stone ring round cannons, whirlpools and posts, and a lane in front of each boost pad */
+function beds(g){const A=G.arena,r=vR(9);g.lineCap='round';g.lineJoin='round';
+  const lanes=(A.rails||[]).flatMap(r=>r.b?[r.a,r.b]:[r.a]).map(a=>railPath(a)),run=(w,c)=>{g.lineWidth=w;g.strokeStyle=c;g.beginPath();for(const p of lanes)p.S.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+  if(lanes.length){run(50,'rgba(14,10,20,.5)');run(45,ab(G.arenaId)==='railyard'?'#6b5f54':mixC(TH[ab(G.arenaId)][2],'#8d8578',.5));for(const p of lanes)for(let d=0;d<p.len;d+=5){const q=railAt(p,d),o=(r()-.5)*38;dot(g,q.x-q.ty*o,q.y+q.tx*o,1.2+r()*2);g.fillStyle=r()<.5?'rgba(0,0,0,.2)':'rgba(255,255,255,.16)';g.fill()}}
+  const plinth=(x,y,R)=>{dot(g,x,y,R);g.fillStyle='rgba(14,10,20,.26)';g.fill();g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=2;g.stroke()};
+  for(const[x,y]of A.cannons||[])plinth(x,y,52);for(const p of A.pools||[])plinth(p.x,p.y,p.R+20);if(ab(G.arenaId)!=='posts')for(const[x,y]of A.posts||[]){g.strokeStyle='rgba(14,10,20,.26)';g.lineWidth=9;g.beginPath();g.arc(x,y,(A.pr||24)+8,0,TAU);g.stroke()}
+  if(A.pads&&!['circuit','posts'].includes(ab(G.arenaId)))for(const[x,y,a]of A.pads){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='rgba(14,10,20,.22)';g.beginPath();g.rect(-46,-32,140,64);g.fill();g.strokeStyle='rgba(255,255,255,.34)';g.lineWidth=4;for(const o of[52,72]){g.beginPath();g.moveTo(o,-14);g.lineTo(o+12,0);g.lineTo(o,14);g.stroke()}g.restore()}}
+/* wooden sleepers under twin steel rails (the old look Joshua had restored) */
+function track(g,path){const pts=d=>railAt(path,d);g.lineCap='round';
   for(let d=0;d<=path.len;d+=26){const q=pts(d),x=q.ty*13,y=-q.tx*13;vLine(g,q.x-x+3,q.y-y+9,q.x+x+3,q.y+y+9,7,'rgba(15,10,8,.34)');vLine(g,q.x-x,q.y-y,q.x+x,q.y+y,8.4,INK);vLine(g,q.x-x,q.y-y,q.x+x,q.y+y,5.4,'#7a5a3a');vLine(g,q.x-x,q.y-y-1.4,q.x+x,q.y+y-1.4,1.5,'#a8825a')}
   for(const off of[-10.5,10.5])for(const[w,c,o]of[[6.4,INK,0],[3.8,'#8a94a6',0],[1.5,'#f4f8ff',-1.3]]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();for(let d=0;;d+=7){const q=pts(Math.min(d,path.len));g[d?'lineTo':'moveTo'](q.x-q.ty*off,q.y+q.tx*off+o);if(d>=path.len)break}g.stroke()}}
 function drawRails(g){const A=G.arena;if(!A.rails)return;const f=railFlip(),k=seg(G.time-(G.flipT??-9),0,.45);
   if(A.swing&&k<1){/* mid swing: every point slides from the old lane to the new one */for(const r of A.rails){if(!r.b){track(g,railPath(r.a));continue}const[a,b]=f?[railPath(r.a),railPath(r.b)]:[railPath(r.b),railPath(r.a)],P=[];for(let i=0;i<=10;i++){const p=railAt(a,a.len*i/10),q=railAt(b,b.len*i/10),z=eb(k);P.push([p.x+(q.x-p.x)*z,p.y+(q.y-p.y)*z])}track(g,railPathRaw(P))}return}
-  stamp(g,bake('r'+f,x=>{if(A.swing)for(const r of A.rails)if(r.b)track(x,railPath(f?r.a:r.b),1);for(const r of A.rails)track(x,railPath(f&&r.b?r.b:r.a))}));
-  if(A.swing){const n=swingLeft();for(const r of A.rails)if(r.b){const p=railPath(f?r.a:r.b),q=railAt(p,p.len*.5),hot=n===1;g.save();g.globalAlpha=hot?.75+.25*Math.sin(G.time*7):.7;dot(g,q.x,q.y,13);ink(g,hot?'#ff8a3a':'#3a4152',2.4,INK);g.fillStyle='#fff6e6';g.font=`700 17px ${JF}`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,q.x,q.y+1);g.restore()}}}
+  stamp(g,bake('r'+f,x=>{for(const r of A.rails)track(x,railPath(f&&r.b?r.b:r.a))}));
+  /* last turn before a swing: arrows run along the empty bed it is about to take */
+  if(A.swing&&swingLeft()===1)for(const r of A.rails)if(r.b){const p=railPath(f?r.a:r.b);g.save();g.lineCap='round';g.strokeStyle='#ffb03a';g.lineWidth=4.5;for(let d=(G.time*40)%44+8;d<p.len-8;d+=44){const q=railAt(p,d);g.globalAlpha=.85*Math.sin(Math.PI*d/p.len);g.beginPath();g.moveTo(q.x-q.tx*6-q.ty*9,q.y-q.ty*6+q.tx*9);g.lineTo(q.x+q.tx*4,q.y+q.ty*4);g.lineTo(q.x-q.tx*6+q.ty*9,q.y-q.ty*6-q.tx*9);g.stroke()}g.restore()}}
 /* the same curve without the cache, for a lane that is moving */
 const railPathRaw=P=>{const p=railPath(P);delete railCache[P.flat().join(',')];return p};
 /* tunnels: a hole at each end. The route is never drawn (Josh), only the see-through orb on its way */
@@ -2845,9 +2853,9 @@ function platArt(g){const P=G.arena.plats,k=ab(G.arenaId)==='summit'?'pgrass':'p
   for(const p of P){for(const b of[[p.x1,p.y1,p.x2,p.y2]]){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(b[0]+8,b[1]+10,b[2]-b[0]+6,b[3]-b[1]+18)}for(const[a,b,c,d,u]of p.ramps){const q=UP[u];poly(g,u==='u'||u==='d'?[[c,q[1]<0?d:b],[c+14,q[1]<0?b+14:d+14],[c,q[1]<0?b:d]]:[[q[0]<0?c:a,d],[q[0]<0?a:c,d+16],[q[0]<0?a:c,d]]);g.fill()}}
   for(const p of P){slab(g,k,p.x1,p.y1,p.x2,p.y2);for(const[a,b,c,d,u]of p.ramps){const im=elemArt['ramp'+u],w=im.width,h=im.height,hh=(d-b)*h/352;
     if(u==='u')g.drawImage(im,0,c0,w,h-c0,a,b-o,c-a,d-b+o);else if(u==='d')g.drawImage(im,0,0,w,h-c0,a,b,c-a,d-b+o);
-    else if(u==='l')g.drawImage(im,c0,0,w-c0,h,a-o,b,c-a+o,hh);else g.drawImage(im,0,0,w-c0,h,a,b,c-a+o,hh)}}}
+    else{const k=17/(c-a);g.save();if(u==='l'){g.transform(1,k,0,1,a,b);g.drawImage(im,c0,0,w-c0,h,-o,0,c-a+o,hh)}else{g.transform(1,-k,0,1,c,b);g.drawImage(im,0,0,w-c0,h,a-c,0,c-a+o,hh)}g.restore()}}}}
 function drawMachines(){const A=G.arena;if(!(A.rails||A.tunnels||A.pools||A.cannons||A.plats))return;vPen(g=>{const P=arenaPaths();
-  stamp(g,bake('s',x=>{for(const p of A.pools||[])poolArt(x,p);if(A.plats)platArt(x);for(const p of P)if(p.under)p.ends.forEach((m,i)=>{if(!(p.drain&&!i))hole(x,m,p.ends[1-i],p.col)})}));
+  stamp(g,bake('s',x=>{beds(x);for(const p of A.pools||[])poolArt(x,p);if(A.plats)platArt(x);for(const p of P)if(p.under)p.ends.forEach((m,i)=>{if(!(p.drain&&!i))hole(x,m,p.ends[1-i],p.col)})}));
   for(const p of A.pools||[])poolFx(g,p);drawBuried(g);(A.cannons||[]).forEach((c,i)=>cannon(g,c,i))});}
 /* rails go over what is on the floor */
 const drawTracks=()=>{if(G.arena.rails)vPen(drawRails)};
@@ -3224,7 +3232,7 @@ const mpRand=(n,A)=>Array.from({length:n},()=>A[Math.floor(Math.random()*A.lengt
 function mpCreate(name,tv){const last=store.get('mpLast'),db=mpDb();if(!db)return mpHome('Firebase did not load. Check your connection and refresh.');
   if(last&&last.made)db.ref('battleRooms/'+last.code).once('value').then(s=>{const r=s.val();if(r&&!r.conns)s.ref.remove()}).catch(()=>{});
   const code=mpRand(5,'ABCDEFGHJKMNPQRSTUVWXYZ23456789'),me='p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789');mpLobby('<h2>Making your room</h2>');
-  db.ref('battleRooms/'+code).set({v:5,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
+  db.ref('battleRooms/'+code).set({v:6,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
 function mpJoin(name,code){code=String(code).trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return mpHome('Enter the 5-letter room code.');const last=store.get('mpLast');
   mpEnter(last&&last.code===code&&!last.tv?{...last,name}:{code,me:'p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789'),name,tv:false})}
 /* the one way in, for a new guest, the host, a refresh and a rejoin */
@@ -3233,7 +3241,7 @@ function mpEnter(S){const db=mpDb();if(!db)return mpHome('Firebase did not load.
   MP.ref=db.ref('battleRooms/'+S.code);const code=S.code,ok=()=>MP.on&&MP.code===code;
   setTimeout(()=>{if(ok()&&!MP.seated)mpFail('Firebase is not answering. Check your connection and try again.')},15000);
   MP.ref.once('value').then(s=>{const r=s.val();if(!ok())return;if(!r||!r.lead||!r.conns&&Date.now()-r.ts>36e5*6){if(r)s.ref.remove();mpSess.set(null);return mpFail('No room with code '+esc(code)+'.')}
-    if(r.v!==5)return mpFail('That room runs another version of the game. Refresh both devices.');
+    if(r.v!==6)return mpFail('That room runs another version of the game. Refresh both devices.');
     const mine=(r.players||{})[S.me];if(!mine&&!S.tv&&Object.values(r.players||{}).filter(p=>!p.tv).length>=(r.mode==='pvp'?4:8))return mpFail('That room is full.');
     MP.mode=r.mode||'pve';MP.clock=r.clock==null?60:r.clock;mpSess.set({code,me:S.me,name:S.name,tv:!!S.tv,made:!!S.made});
     MP.seat={name:S.name,tv:!!S.tv,side:'heroes',ts:mine&&mine.ts||Date.now()};
