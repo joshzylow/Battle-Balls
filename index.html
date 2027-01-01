@@ -636,6 +636,10 @@ for(const id in DEF){const{v,...base}=DEF[id];AVARS[id]=[];(v||[{}]).forEach((q,
 })();
 /* one of an arena's layouts, by the fight's own dice */
 const arenaVar=id=>choice(AVARS[id]);
+/* which way a wall hole shoots you out, in degrees off straight ahead: tunnels first, then whirlpool exits, in layout order.
+   Found by src/exits.js, which looks for the tilt that stays clear of other holes and whirlpools for longest (Josh: no endless loops). Written down, not worked out live, so every phone agrees */
+const EXITS={pinball:[40,22],'pinball~2':[-40,-40],'pinball~3':[22,22],'circuit~2':[34,34],railyard:[34,34],'railyard~2':[46,46],'railyard~3':[-22,-22],pachinko:[28,28,52,52],'pachinko~2':[34,34],slings:[40,40,28,28],'slings~2':[28,28,-28,-28],targets:[34,-34],'targets~2':[22,22,-22,-22],scoop:[28,28,-28,-28],'scoop~2':[22,22],'scoop~3':[-22,-22],warren:[22,22,-22,-22,52,52],'warren~2':[0,0,0,0,28,28],'warren~3':[-22,-22,-22,-22,-52,-52],whirl:[-52,-52,22,22],'whirl~2':[52,52,28,28],'whirl~3':[-22,-22,-28,-28],summit:[-22,-22],'summit~2':[22,22],'summit~3':[-22,-22],'summit~4':[22,22],marble:[22,34],'marble~2':[-52,-52],'marble~3':[-28,-28],'marble~4':[22,-22]};
+for(const id in ARENAS){const A=ARENAS[id],m=/m$/.test(id),b=m?id.replace(/~?m$/,''):id,T=EXITS[b]||[];[...(A.tunnels||[]).flat(),...(A.pools||[]).flatMap(p=>p.out)].forEach((q,i)=>{if(q[2]!=null)q[3]=q[2]+(T[i]||0)*(m?-1:1)*Math.PI/180})}
 /* combos: every skill that gives a theme works with every skill that wants it. The text is what the loot screen tells the player */
 const COMBOS=[
 {give:['deathnote'],want:['serious'],txt:()=>'The heart attack sets up a harder Serious Punch'},
@@ -2240,7 +2244,16 @@ const TUNC=['#ffb03a','#5ad1ff','#ff8ad8','#a7e05a'],POOLC='#3fb8e8';
 const holeDir=(m,o)=>{const a=m[2]==null?Math.atan2(o[1]-m[1],o[0]-m[0]):m[2];return[Math.cos(a),Math.sin(a)]};
 function arenaPaths(f=railFlip()){const key=G.arenaId+f;if(pathC[key])return pathC[key];const A=G.arena,L=[];
   for(const r of A.rails||[])L.push({k:'rail',...railPath(f&&r.b?r.b:r.a)});
-  const pipe=(p,q,o)=>{const a=holeDir(p,q),b=holeDir(q,p),n=70;L.push({k:'tunnel',under:1,...o,ends:[p,q],...railPath([p,[p[0]+a[0]*n,p[1]+a[1]*n],[q[0]+b[0]*n,q[1]+b[1]*n],q].map(v=>v.slice(0,2)))})};
+  /* nobody sees the route, only the see-through orb on it, so it may wander: S-bend, loop, snake, swirl. A drain always spirals out of its whirlpool */
+  const pipe=(p,q,o)=>{const a=holeDir(p,q),b=holeDir(q,p),n=p[2]==null?0:70,A0=[p[0]+a[0]*n,p[1]+a[1]*n],B0=[q[0]+b[0]*70,q[1]+b[1]*70],dx=B0[0]-A0[0],dy=B0[1]-A0[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,P=[p],h=L.length+[...G.arenaId].reduce((v,c)=>v+c.charCodeAt(0),0),w=h&4?1:-1,
+      on=(t,k)=>P.push([A0[0]+dx*t-uy*k*w,A0[1]+dy*t+ux*k*w]),curl=(x,y,r0,r1,a0,turns)=>{const m=Math.ceil(turns*10);for(let i=0;i<=m;i++){const r=r0+(r1-r0)*i/m,z=a0+w*i/m*turns*TAU;P.push([x+Math.cos(z)*r,y+Math.sin(z)*r])}},mx=A0[0]+dx/2,my=A0[1]+dy/2,th=Math.atan2(uy,ux);
+    if(o.drain)curl(p[0],p[1],14,115,th,1.5);
+    else{if(n)P.push(A0);if(l<160)on(.5,60);
+      else if(h%4===0)for(let i=1;i<8;i++)on(i/8,Math.sin(i/8*TAU)*130);
+      else if(h%4===1){on(.22,20);curl(mx,my,95,95,th+Math.PI,1.5)}
+      else if(h%4===2)for(let i=1;i<14;i++)on(i/14,Math.sin(i/14*TAU*2)*85);
+      else{on(.15,40);curl(mx,my,150,30,th+Math.PI,1.75)}}
+    P.push(B0,q);L.push({k:'tunnel',under:1,...o,ends:[p,q],...railPath(P.map((v,i)=>i&&i<P.length-1?[clamp(v[0],34,W-34),clamp(v[1],34,H-34)]:v.slice(0,2)))})};
   (A.tunnels||[]).forEach((t,i)=>pipe(t[0],t[1],{col:TUNC[i%4]}));
   (A.pools||[]).forEach((p,i)=>p.out.forEach((o,j)=>pipe([p.x,p.y,null],o,{col:i?'#a7e05a':POOLC,drain:1,pool:i,out:j})));
   return pathC[key]=L}
@@ -2278,15 +2291,15 @@ const poolOut=(i,y)=>{const o=G.arena.pools[i].out;return o.length>1&&y<G.arena.
 function cannonAim(e,x,y,mine=acting(e)){const L=(mine?opponents(e):team(e.team).filter(o=>o!==e)).filter(o=>!o.dead&&!o.rail&&!(o.hid>0)),P={x,y},z=floorAt(x,y).h,
   open=o=>{if(!clear(P,o))return false;if(G.arena.plats&&z<.5){const n=Math.ceil(dist(P,o)/16);for(let i=1;i<n;i++)if(floorAt(x+(o.x-x)*i/n,y+(o.y-y)*i/n).h>.5)return false}return true};
   const o=nearest(P,L.filter(open))||nearest(P,L);return o?{a:Math.atan2(o.y-y,o.x-x),o}:{a:Math.atan2(H/2-y,W/2-x||.01),o:null}}
-const RIDES=4,canRide=e=>!(e.railCd>G.time)&&(e.rides||0)<RIDES&&!(e.air>0)&&!(e.eaten>0);
+const RIDES=4,SHUT=2,canRide=e=>!(e.railCd>G.time)&&(e.rides||0)<RIDES&&!(e.air>0)&&!(e.eaten>0);
 /* a rolling orb over a pad, going roughly the pad's way, is launched x1.6 (soft cap applies) */
 function arenaStep(e,dt){const A=G.arena,sp=Math.hypot(e.vx,e.vy);if(e.dead)return;
   /* crossing an entry while moving is enough: no angle or speed gating (Joshua). railCd after an exit stops instant recapture */
-  if(sp>40&&canRide(e)){const g=gateAt(e.x-e.vx*dt,e.y-e.vy*dt,e.x,e.y,e.vx/sp,e.vy/sp,e.r,zOf(e));
-    if(g&&!(g.k==='cannon'&&units().some(o=>o.rail&&o.rail.k==='cannon'&&o.rail.i===g.i))){e.rides=(e.rides||0)+1;if(g.k!=='rail'&&!e.clone&&acting(e))charge(e,'Bounce',null);
+  if(sp>40&&canRide(e)){const g=gateAt(e.x-e.vx*dt,e.y-e.vy*dt,e.x,e.y,e.vx/sp,e.vy/sp,e.r,zOf(e),e.shutT>G.time?new Set([e.shut]):null);/* what just carried you stays shut behind you for a moment */
+    if(g&&!(g.k==='cannon'&&units().some(o=>o.rail&&o.rail.k==='cannon'&&o.rail.i===g.i))){e.rides=(e.rides||0)+1;e.shut=g.k==='cannon'?'':g.id;if(g.k!=='rail'&&!e.clone&&acting(e))charge(e,'Bounce',null);
       if(g.k==='cannon'){const[x,y]=A.cannons[g.i];e.rail={k:'cannon',i:g.i,t:0,v:sp};e.x=x;e.y=y;e.vx=e.vy=0;sfx('suck');burst(x,y,'#d8cdb8',10,120);return}
       if(g.k==='pool'){const p=A.pools[g.i];e.pool={i:g.i,o:poolOut(g.i,e.y),w:(e.x-p.x)*e.vy-(e.y-p.y)*e.vx<0?-1:1,v:clamp(sp,360,640),t:0};sfx('splash');return}
-      const p=arenaPaths()[g.r];e.rail={r:g.r,d:g.d,s:g.d>0?0:p.len,v:p.under?Math.min(540,p.len/.7):Math.max(560,Math.min(sp,820)),q:sp,a:Math.atan2(e.vy,e.vx)};
+      const p=arenaPaths()[g.r];e.rail={r:g.r,d:g.d,s:g.d>0?0:p.len,v:p.under?Math.max(Math.min(540,p.len/.7),p.len/1.5):Math.max(560,Math.min(sp,820)),q:sp,a:Math.atan2(e.vy,e.vx)};
       const q=railAt(p,e.rail.s);e.x=q.x;e.y=q.y;sfx(p.under?'suck':'rail');burst(q.x,q.y,p.col||'#ffd34d',10,150);return}}
   /* a cannon's mouth pulls at anything rolling past it */
   if(A.cannons&&sp>40&&sp<900&&canRide(e))for(const[x,y]of A.cannons){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<92&&d>1&&Math.abs(floorAt(x,y).h-zOf(e))<.5){e.vx+=dx/d*2300*dt;e.vy+=dy/d*2300*dt}}
@@ -2307,9 +2320,9 @@ function arenaStep(e,dt){const A=G.arena,sp=Math.hypot(e.vx,e.vy);if(e.dead)retu
 /* ---- inside ---- */
 const LATE=()=>G.phT-(G.rideT||0);/* time spent in a machine does not count towards the late braking of a shot */
 /* out of a path at its far end, heading a at speed v */
-function rideOut(e,p,d,v,a){const q=railAt(p,d>0?p.len:0);let tx=q.tx*d,ty=q.ty*d;if(p.under){const m=p.ends[d>0?1:0],c=m[2]==null?a:m[2];tx=Math.cos(c);ty=Math.sin(c);const k=m[2]==null?0:e.r+2;q.x=m[0]+tx*k;q.y=m[1]+ty*k}
+function rideOut(e,p,d,v,a){const q=railAt(p,d>0?p.len:0);let tx=q.tx*d,ty=q.ty*d;if(p.under){const m=p.ends[d>0?1:0],c=m[2]==null?a:m[3];tx=Math.cos(c);ty=Math.sin(c);const k=m[2]==null?0:e.r+2;q.x=m[0]+Math.cos(m[2]??0)*k;q.y=m[1]+Math.sin(m[2]??0)*k}
   return{x:q.x,y:q.y,tx,ty}}
-function leave(e,x,y,a,v,cd){e.rail=null;e.pool=null;e.x=x;e.y=y;e.vx=Math.cos(a)*v;e.vy=Math.sin(a)*v;e.railCd=G.time+cd;e.free=Math.max(e.free||0,.35);e.z=floorAt(x,y).h;keepIn(e)}
+function leave(e,x,y,a,v,cd){e.rail=null;e.pool=null;e.x=x;e.y=y;e.vx=Math.cos(a)*v;e.vy=Math.sin(a)*v;e.railCd=G.time+cd;e.shutT=G.time+SHUT;e.free=Math.max(e.free||0,.35);e.z=floorAt(x,y).h;keepIn(e)}
 function stepRail(e,dt){const R=e.rail;if(e===G.mover)G.rideT=(G.rideT||0)+dt;
   if(R.k==='cannon'){const c=(G.arena.cannons||[])[R.i];if(!c){e.rail=null;return}const C=G.canA[R.i]||(G.canA[R.i]={a:0,f:-9}),am=cannonAim(e,c[0],c[1]);R.t+=dt;e.x=c[0];e.y=c[1];
     if(R.t>.2)C.a+=clamp(angDiff(C.a,am.a),-9*dt,9*dt);if(R.t<.95)return;
@@ -2325,14 +2338,14 @@ function stepRail(e,dt){const R=e.rail;if(e===G.mover)G.rideT=(G.rideT||0)+dt;
 function stepPool(e,dt){const P=e.pool,p=(G.arena.pools||[])[P.i];if(!p){e.pool=null;return}if(e===G.mover)G.rideT=(G.rideT||0)+dt;P.t+=dt;
   let dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>p.R+16){e.pool=null;e.railCd=G.time+.3;return}const k=1-d/p.R,v=P.v*(1+.45*k);
   let a=Math.atan2(dy,dx)+P.w*Math.min(15,v/Math.max(d,12))*dt;d-=p.R*(.55+.85*k)*dt;
-  if(d<14||P.t>3){const r=drainOf(P.i,P.o),L=arenaPaths()[r];e.pool=null;e.rail={r,d:1,s:0,v:Math.min(560,L.len/.6),q:v,a:0};e.x=p.x;e.y=p.y;sfx('suck');burst(p.x,p.y,'#bfeaff',16,190);return}
+  if(d<14||P.t>3){const r=drainOf(P.i,P.o),L=arenaPaths()[r];e.pool=null;e.rail={r,d:1,s:0,v:Math.max(Math.min(560,L.len/.6),L.len/1.3),q:v,a:0};e.x=p.x;e.y=p.y;sfx('suck');burst(p.x,p.y,'#bfeaff',16,190);return}
   e.x=p.x+Math.cos(a)*d;e.y=p.y+Math.sin(a)*d;e.vx=-Math.sin(a)*P.w*v;e.vy=Math.cos(a)*P.w*v;
   if(!simming&&Math.random()<.5)G.parts.push({x:e.x+fx(-10,10),y:e.y+fx(-10,10),vx:-e.vx*.15,vy:-e.vy*.15,t:0,life:.4,color:'#dff6ff',r:1})}
 /* a turn that is called off must not leave anyone in a pipe */
 function evict(e){if(e.rail&&e.rail.r!=null){const p=arenaPaths()[e.rail.r];if(p){const o=rideOut(e,p,e.rail.d,0,0);e.x=o.x;e.y=o.y}}else if(e.rail&&e.rail.k==='cannon'){e.y+=e.r+34}e.rail=null;e.pool=null;e.z=floorAt(e.x,e.y).h;keepIn(e)}
 function startBounceWave(){for(const[x,y,w,h]of G.arena.cover||COVER[G.arenaId]||[]){const cells=[];for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.push([i-(w-1)/2,j-(h-1)/2]);G.props.push({kind:'block',stone:1,owner:STONE,cells,x,y,t:1e9,fall:0,lv:1,hue:5})}
   G.heroes.forEach((h,i)=>{h.x=W*(.25+.25*i);h.y=H-90;h.at=i*70-(Object.keys(h.skills).some(id=>perksOf(id)&&(perksOf(id)[1]===PERK_FAST&&perkOn(h,id,2)||id==='bluekaio'&&perkOn(h,id,1)))?50:0)});
-  for(const e of[...G.heroes,...G.enemies]){e.vx=e.vy=0;e.skip=e.weak=e.pushN=e.acts=0;e.shift=null;e.force=null;e.cut=0;e.rail=e.pool=null;e.z=e.dive=e.rides=0;e.railCd=0;e.padCd=0;clearOf(e)}
+  for(const e of[...G.heroes,...G.enemies]){e.vx=e.vy=0;e.skip=e.weak=e.pushN=e.acts=0;e.shift=null;e.force=null;e.cut=0;e.rail=e.pool=null;e.z=e.dive=e.rides=0;e.railCd=e.shutT=0;e.padCd=0;clearOf(e)}
   /* pushed clear of the machines, enemies can land on each other: ease them apart */
   for(let k=0;k<20;k++){let m=0;for(const a of G.enemies)for(const b of G.enemies)if(a!==b){const d=dist(a,b)||1,o=a.r+b.r+2-d;if(o>0){m=1;const c=a.id<b.id?-1:1,nx=d>1?(a.x-b.x)/d:c,ny=d>1?(a.y-b.y)/d:0;a.x+=nx*o*.55;a.y+=ny*o*.55;keepIn(a)}}for(const a of G.enemies)clearOf(a);if(!m)break}
   for(const e of[...G.heroes,...G.enemies])e.z=floorAt(e.x,e.y).h;
@@ -2420,7 +2433,7 @@ function playerTurn(h){G.side=h.team;G.active=h;G.turn++;G.mover=null;G.chain=nu
 const SHOT=()=>BAL.v0;
 function powerOf(e,p){return clamp(p,.12,1)*(e.weak?.5:1)*(G.slow&&G.slow.team!==e.team?.4:1)}
 /* fire an orb. ang is where it goes, p is 0 to 1 */
-function shootOrb(e,ang,p){for(const u of[...units(),...G.clones])u.rides=0;{const c=Math.cos(ang),q=Math.sin(ang);if(gateAt(e.x,e.y,e.x,e.y,c,q,e.r,zOf(e)))e.railCd=G.time+.3}for(const pr of G.props)if(pr.kind==='sentry')pr.shots=0;e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.shotV=v;e.luffyN=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,isP(e)?'#d8f0a0':'#ff9a8a',12,200);
+function shootOrb(e,ang,p){for(const u of[...units(),...G.clones])u.rides=u.shutT=0;{const c=Math.cos(ang),q=Math.sin(ang);if(gateAt(e.x,e.y,e.x,e.y,c,q,e.r,zOf(e)))e.railCd=G.time+.3}for(const pr of G.props)if(pr.kind==='sentry')pr.shots=0;e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.shotV=v;e.luffyN=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,isP(e)?'#d8f0a0':'#ff9a8a',12,200);
   const id=e.armed;e.armed=null;if(id&&skillLv(e,id)&&cdReady(e,id)){if(SKILL[id].every){setCd(e,id);triggerSkill(e,id)}else e.force=id}
   for(const c of team(e.team))if(c.clone&&c.master===e.id&&!(c.stun>0)){const t=nearest(c,opponents(c));if(t){const a=Math.atan2(t.y-c.y,t.x-c.x);c.vx=Math.cos(a)*v*.85;c.vy=Math.sin(a)*v*.85;c.fireT=.2;c.hitCd={}}}
   setPhase('roll')}
@@ -2810,9 +2823,9 @@ function drawRails(g){const A=G.arena;if(!A.rails)return;const f=railFlip(),k=se
 const railPathRaw=P=>{const p=railPath(P);delete railCache[P.flat().join(',')];return p};
 /* tunnels: a hole at each end. The route is never drawn (Josh), only the see-through orb on its way */
 function hole(g,m,o,col,w=0){const[x,y,a]=m;g.save();g.translate(x,y);if(a==null){oval(g,2,5,31,31);g.fillStyle='rgba(0,0,0,.35)';g.fill();dot(g,0,0,29);ink(g,mixC(col,'#2a1620',.25),2.6,INK);dot(g,0,0,25);g.fillStyle=mixC(col,'#ffffff',.3);g.fill();dot(g,0,1,22);const q=g.createRadialGradient(0,5,2,0,0,22);q.addColorStop(0,'#050308');q.addColorStop(1,'#241828');g.fillStyle=q;g.fill();g.restore();return}
-  g.rotate(a);const arch=(r,d)=>{g.beginPath();g.moveTo(-8,-r);g.lineTo(d-r*.45,-r);g.bezierCurveTo(d+r*.35,-r,d+r*.35,r,d-r*.45,r);g.lineTo(-8,r);g.closePath()};
+  g.rotate(m[3]??a);const arch=(r,d)=>{g.beginPath();g.moveTo(-48,-r);g.lineTo(d-r*.45,-r);g.bezierCurveTo(d+r*.35,-r,d+r*.35,r,d-r*.45,r);g.lineTo(-48,r);g.closePath()};
   g.save();g.translate(Math.sin(a)*5+3*Math.cos(a),Math.cos(a)*6);arch(44,25);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.restore();
-  arch(43,24);ink(g,mixC(col,'#2a1620',.3),2.6,INK);arch(39,21);g.fillStyle=col;g.fill();g.save();g.clip();g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-8,-39,60,8);g.restore();
+  arch(43,24);ink(g,mixC(col,'#2a1620',.3),2.6,INK);arch(39,21);g.fillStyle=col;g.fill();g.save();g.clip();g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-48,-39,100,8);g.restore();
   for(const s of[-34,0,34]){if(!s)continue;dot(g,6,s,2.6);g.fillStyle=INK;g.fill()}
   arch(31,14);const q=g.createLinearGradient(-8,0,26,0);q.addColorStop(0,'#030205');q.addColorStop(1,'#2a1c30');ink(g,q,2,INK);g.restore()}
 const faceOf=e=>{const im=(isHero(e)||e.clone&&e.char!=null)&&e.char!=null?charImg(e.char):e.sprite!=null?enemyImg(e.sprite):null;return im&&im.complete&&im.width?litPic(im):null};
@@ -3181,7 +3194,7 @@ const mpRand=(n,A)=>Array.from({length:n},()=>A[Math.floor(Math.random()*A.lengt
 function mpCreate(name,tv){const last=store.get('mpLast'),db=mpDb();if(!db)return mpHome('Firebase did not load. Check your connection and refresh.');
   if(last&&last.made)db.ref('battleRooms/'+last.code).once('value').then(s=>{const r=s.val();if(r&&!r.conns)s.ref.remove()}).catch(()=>{});
   const code=mpRand(5,'ABCDEFGHJKMNPQRSTUVWXYZ23456789'),me='p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789');mpLobby('<h2>Making your room</h2>');
-  db.ref('battleRooms/'+code).set({v:6,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
+  db.ref('battleRooms/'+code).set({v:7,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
 function mpJoin(name,code){code=String(code).trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return mpHome('Enter the 5-letter room code.');const last=store.get('mpLast');
   mpEnter(last&&last.code===code&&!last.tv?{...last,name}:{code,me:'p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789'),name,tv:false})}
 /* the one way in, for a new guest, the host, a refresh and a rejoin */
@@ -3190,7 +3203,7 @@ function mpEnter(S){const db=mpDb();if(!db)return mpHome('Firebase did not load.
   MP.ref=db.ref('battleRooms/'+S.code);const code=S.code,ok=()=>MP.on&&MP.code===code;
   setTimeout(()=>{if(ok()&&!MP.seated)mpFail('Firebase is not answering. Check your connection and try again.')},15000);
   MP.ref.once('value').then(s=>{const r=s.val();if(!ok())return;if(!r||!r.lead||!r.conns&&Date.now()-r.ts>36e5*6){if(r)s.ref.remove();mpSess.set(null);return mpFail('No room with code '+esc(code)+'.')}
-    if(r.v!==6)return mpFail('That room runs another version of the game. Refresh both devices.');
+    if(r.v!==7)return mpFail('That room runs another version of the game. Refresh both devices.');
     const mine=(r.players||{})[S.me];if(!mine&&!S.tv&&Object.values(r.players||{}).filter(p=>!p.tv).length>=(r.mode==='pvp'?4:8))return mpFail('That room is full.');
     MP.mode=r.mode||'pve';MP.clock=r.clock==null?60:r.clock;mpSess.set({code,me:S.me,name:S.name,tv:!!S.tv,made:!!S.made});
     MP.seat={name:S.name,tv:!!S.tv,side:'heroes',ts:mine&&mine.ts||Date.now()};
