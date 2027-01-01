@@ -545,7 +545,7 @@ FUSIONS.forEach(f=>SKILL[f.id]=f);
 const FUSE_OF=Object.fromEntries(FUSIONS.flatMap(f=>[[f.from[0],[f.from[1],f]],[f.from[1],[f.from[0],f]]]));
 const SETS={Collide:['Collide skills need 1 fewer','Collisions hit 50% harder'],Bounce:['Each bounce speeds you up','Bounce skills need 1 fewer'],Active:['Cooldowns run 25% faster','Active skills heal 3% when they fire'],Passive:['Passives gain +1 level','Passives gain +2 levels'],Tag:['Tag skills need 1 fewer tag','Tags also heal 4%']};
 const BOSSES=[
-{id:'time',name:'Frieza',every:9,tip:'Freezes you when its bar fills. Each of your turns, one random relic is switched off.',arena:'open',sprite:12},
+{id:'time',name:'Frieza',every:9,tip:'Freezes you when its bar fills. Each of your turns, one random relic is switched off.',arena:'spikes',sprite:12},
 {id:'gravity',name:'Madara',every:8,tip:'Drags you in and crushes when its bar fills, then shuffles your relics.',arena:'ring',sprite:13},
 {id:'domain',name:'Sukuna',every:9,tip:'Opens a burning domain under you.',arena:'posts',sprite:14},
 {id:'rubber',name:'Sephiroth',every:9,tip:'Turns the walls to rubber and throws a giant fist.',arena:'bumpers',sprite:15}];
@@ -1608,11 +1608,18 @@ function rollRarity(wave,luck=0){
   let x=R()*ws.reduce((a,b)=>a+b,0),tier=0;for(let i=0;i<ws.length;i++){x-=ws[i];if(x<=0){tier=i;break}}
   return Math.min(9,tier+luck);
 }
+/* Which arena a fight gets. Nothing comes back within the last 10 picks (about 5 waves), the plain dojo is rare, and waves 1 and 2 stay simple.
+   Worked out from the run's seed alone, so saves and rooms need nothing extra. */
+const CALM=['posts','bumpers','pachinko','targets','slings'],MACH=['posts','bumpers','ring','spikes','pinball','circuit','railyard','pachinko','slings','targets','scoop','warren','whirl','summit','marble'];
+function arenaPick(wave,hard){const keep=R,slot=w=>w<3?w-1:2*w-4,end=slot(wave)+(wave>2&&hard?1:0),L=[];
+  seedR(G.seed+'/arenas');for(let i=0;i<=end;i++){const w=i<2?i+1:(i>>1)+2,a=R(),b=R(),old=L.slice(-10);
+    const P=(w<3?CALM:[...MACH,...(w>=6?['cellblock']:[]),...(w>=6&&a<.25?['open']:[])]).filter(x=>!old.includes(x));L.push(P[b*P.length|0])}
+  R=keep;return L[end]}
 function genFight(wave,hard){
   const bm=BM(),boss=wave%5===0?BOSSES[(wave/5-1)%BOSSES.length]:null,count=bm?clamp(4+Math.floor((wave-1)/2)-(boss?1:0),4,7):!boss&&wave>=4&&R()<BAL.third?BAL.maxFoes:2,enemies=[];
   /* two opponents, sometimes three. Waves get harder through strength: each one carries the health and damage a bigger crowd used to share */
   const crowd=clamp(3+(wave-1)/2,3,5)/(bm?Math.min(count,BAL.bCrowd):count),sHp=Math.pow(Math.max(1,crowd),BAL.foeHp),sDmg=Math.pow(Math.max(1,crowd),BAL.foeDmg);
-  const arena=boss?boss.arena:wave<3?'open':arenaVar(choice(['open','posts','bumpers','ring','spikes','pinball','circuit','railyard','pachinko','slings','targets','scoop','warren','whirl','summit','marble',...(wave>=6?['cellblock']:[])]));
+  const arena=boss?boss.arena:arenaVar(arenaPick(wave,hard));
   for(let i=0;i<count;i++){
     const elite=!!boss&&i===0,kind=bm&&!elite&&wave>=6&&i===count-1&&count>4?'dasher':elite?'elite':wave>=4&&i===0?'tank':wave>=3&&i===count-1&&(count>2||R()<.5)?'dasher':'normal';
     const hpBase=BAL.enemyHp(wave)*(kind==='tank'?1.8:kind==='dasher'?.6:elite?BAL.eliteHp*(1+BAL.bossGrow*clamp(wave-5,0,20)):1)*(hard?BAL.hardHp:1)*sHp;
@@ -2234,7 +2241,7 @@ function arenaPaths(f=railFlip()){const key=G.arenaId+f;if(pathC[key])return pat
   for(const r of A.rails||[])L.push({k:'rail',...railPath(f&&r.b?r.b:r.a)});
   const pipe=(p,q,o)=>{const a=holeDir(p,q),b=holeDir(q,p),n=70;L.push({k:'tunnel',under:1,...o,ends:[p,q],...railPath([p,[p[0]+a[0]*n,p[1]+a[1]*n],[q[0]+b[0]*n,q[1]+b[1]*n],q].map(v=>v.slice(0,2)))})};
   (A.tunnels||[]).forEach((t,i)=>pipe(t[0],t[1],{col:TUNC[i%4]}));
-  (A.pools||[]).forEach((p,i)=>p.out.forEach((o,j)=>pipe([p.x,p.y,null],o,{col:POOLC,drain:1,pool:i,out:j})));
+  (A.pools||[]).forEach((p,i)=>p.out.forEach((o,j)=>pipe([p.x,p.y,null],o,{col:i?'#a7e05a':POOLC,drain:1,pool:i,out:j})));
   return pathC[key]=L}
 /* ---- height ---- */
 const UP={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},inBox=(x,y,b)=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];
@@ -2746,7 +2753,7 @@ function line(x1,y1,x2,y2,w,color){const n=Math.max(1,Math.ceil(Math.hypot(x2-x1
 function circ(x,y,r,color,w=1,dash=0){const n=Math.ceil(r*6.3/Math.max(1,w));ctx.fillStyle=color;for(let i=0;i<n;i++){if(dash&&Math.floor(i/dash)%2)continue;const a=i/n*6.283;ctx.fillRect(Math.round(x+Math.cos(a)*r-w/2),Math.round(y+Math.sin(a)*r-w/2),w,w)}}
 const ditherC={};function disc(x,y,r,color){r=Math.round(r);const k=r+color;let c=ditherC[k];if(!c){const[a,q]=mk(r*2,r*2);q.fillStyle=color;for(let j=0;j<r*2;j++)for(let i=j%2;i<r*2;i+=2)if(Math.hypot(i-r,j-r)<r)q.fillRect(i,j,1,1);c=ditherC[k]=a}ctx.drawImage(c,Math.round(x-r),Math.round(y-r))}
 /* floors */
-const TH={open:['#8a5a3a','#7b4e32','#6a412a','#a8744a'],posts:['#5d8a48','#527c41','#476d3a','#7fa85a'],bumpers:['#7fb4cc','#72a6c0','#6596b2','#b4dce8'],ring:['#6d6070','#62566a','#54495c','#8c7d8e'],spikes:['#5c3a3a','#503233','#42292c','#e2742a'],pinball:['#3a2a4a','#332544','#2a1e3a','#7a5fc4'],circuit:['#2e3a42','#28333b','#1f282e','#5ac8ff'],railyard:['#4a3a2c','#423426','#382c20','#c48a4a'],cellblock:['#33383e','#2c3138','#22262c','#9ab0c4'],pachinko:['#4a2440','#3f1f37','#331a2e','#e8b84a'],slings:['#2c3a4a','#263342','#1f2a38','#ff9c5a'],targets:['#3a4a2c','#334226','#2a3820','#e8e05a'],scoop:['#5a6f7c','#516673','#42545f','#8fb0c0'],warren:['#6b4c34','#60442e','#4f3826','#a87c50'],whirl:['#2c6a72','#286068','#20505a','#7fd6dc'],summit:['#5f9a4c','#558c44','#467538','#9ccb6a'],marble:['#b08455','#a67a4c','#8c643c','#d8ab74']},floorC={},/* which drawn floor an arena borrows */STY={scoop:'open',marble:'open',summit:'posts'};
+const TH={open:['#8a5a3a','#7b4e32','#6a412a','#a8744a'],posts:['#5d8a48','#527c41','#476d3a','#7fa85a'],bumpers:['#7fb4cc','#72a6c0','#6596b2','#b4dce8'],ring:['#6d6070','#62566a','#54495c','#8c7d8e'],spikes:['#5c3a3a','#503233','#42292c','#e2742a'],pinball:['#3a2a4a','#332544','#2a1e3a','#7a5fc4'],circuit:['#2e3a42','#28333b','#1f282e','#5ac8ff'],railyard:['#4a3a2c','#423426','#382c20','#c48a4a'],cellblock:['#33383e','#2c3138','#22262c','#9ab0c4'],pachinko:['#4a2440','#3f1f37','#331a2e','#e8b84a'],slings:['#2c3a4a','#263342','#1f2a38','#ff9c5a'],targets:['#3a4a2c','#334226','#2a3820','#e8e05a'],scoop:['#5a6f7c','#516673','#42545f','#8fb0c0'],warren:['#6b4c34','#60442e','#4f3826','#a87c50'],whirl:['#2c6a72','#286068','#20505a','#7fd6dc'],summit:['#5f9a4c','#558c44','#467538','#9ccb6a'],marble:['#b9b3cf','#aea7c6','#948cb0','#dcd7ec']},floorC={},/* which drawn floor an arena borrows */STY={scoop:'open',summit:'posts'};
 function floor(key){if(floorC[key])return floorC[key];let id=ab(key);const[c,x]=mk(PW,PH),t=TH[id],A=ARENAS[key],art=id;id=STY[id]||id;let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,f=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)};
   f(0,0,PW,PH,t[0]);
   if(id==='open'){for(let j=0,k=0;j<PH;j+=18,k++){f(0,j,PW,18,k%2?t[1]:t[0]);f(0,j+17,PW,1,t[2]);for(let i=(k%3)*38+8;i<PW;i+=112){f(i,j,1,17,t[2]);f(i+2,j+3,1,1,t[2])}for(let q=0;q<7;q++)f(r()*PW|0,j+3+(r()*11|0),8+(r()*22|0),1,t[2])}}
@@ -2800,23 +2807,23 @@ function drawRails(g){const A=G.arena;if(!A.rails)return;const f=railFlip(),k=se
   if(A.swing){const n=swingLeft();for(const r of A.rails)if(r.b){const p=railPath(f?r.a:r.b),q=railAt(p,p.len*.5),hot=n===1;g.save();g.globalAlpha=hot?.75+.25*Math.sin(G.time*7):.7;dot(g,q.x,q.y,13);ink(g,hot?'#ff8a3a':'#3a4152',2.4,INK);g.fillStyle='#fff6e6';g.font=`700 17px ${JF}`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,q.x,q.y+1);g.restore()}}}
 /* the same curve without the cache, for a lane that is moving */
 const railPathRaw=P=>{const p=railPath(P);delete railCache[P.flat().join(',')];return p};
-/* tunnels: a faint line under the floor, a hole at each end, a mound with whoever is inside */
+/* tunnels: a hole at each end. The route is never drawn (Josh), only the see-through orb on its way */
 function hole(g,m,o,col,w=0){const[x,y,a]=m;g.save();g.translate(x,y);if(a==null){oval(g,2,5,31,31);g.fillStyle='rgba(0,0,0,.35)';g.fill();dot(g,0,0,29);ink(g,mixC(col,'#2a1620',.25),2.6,INK);dot(g,0,0,25);g.fillStyle=mixC(col,'#ffffff',.3);g.fill();dot(g,0,1,22);const q=g.createRadialGradient(0,5,2,0,0,22);q.addColorStop(0,'#050308');q.addColorStop(1,'#241828');g.fillStyle=q;g.fill();g.restore();return}
   g.rotate(a);const arch=(r,d)=>{g.beginPath();g.moveTo(-8,-r);g.lineTo(d-r*.45,-r);g.bezierCurveTo(d+r*.35,-r,d+r*.35,r,d-r*.45,r);g.lineTo(-8,r);g.closePath()};
   g.save();g.translate(Math.sin(a)*5+3*Math.cos(a),Math.cos(a)*6);arch(44,25);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.restore();
   arch(43,24);ink(g,mixC(col,'#2a1620',.3),2.6,INK);arch(39,21);g.fillStyle=col;g.fill();g.save();g.clip();g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-8,-39,60,8);g.restore();
   for(const s of[-34,0,34]){if(!s)continue;dot(g,6,s,2.6);g.fillStyle=INK;g.fill()}
   arch(31,14);const q=g.createLinearGradient(-8,0,26,0);q.addColorStop(0,'#030205');q.addColorStop(1,'#2a1c30');ink(g,q,2,INK);g.restore()}
-function pipeLine(g,p,col){g.save();g.lineCap='round';for(const[w,c,al]of[[40,'#000',.13],[30,col,.13]]){g.globalAlpha=al;g.lineWidth=w;g.strokeStyle=c;g.beginPath();p.S.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}g.globalAlpha=.42;g.strokeStyle=col;g.lineWidth=2.6;g.setLineDash([3,11]);for(const s of[-15,15]){g.beginPath();for(let d=0;d<=p.len;d+=10){const q=railAt(p,d);g[d?'lineTo':'moveTo'](q.x-q.ty*s,q.y+q.tx*s)}g.stroke()}g.restore()}
 const faceOf=e=>{const im=(isHero(e)||e.clone&&e.char!=null)&&e.char!=null?charImg(e.char):e.sprite!=null?enemyImg(e.sprite):null;return im&&im.complete&&im.width?litPic(im):null};
 function face(g,e,x,y,z,a=0){const f=faceOf(e);g.save();g.translate(x,y);g.rotate(a);if(f)g.drawImage(f.lit,-z/2,-z/2,z,z);else{dot(g,0,0,z*.4);ink(g,isP(e)?'#a7dd5e':'#ee6a4a',2)}g.restore()}
 const buried=e=>{if(!e.rail)return false;if(e.rail.k==='cannon')return e.rail.t>.14;const p=arenaPaths()[e.rail.r];return!!(p&&p.under)};
 function drawBuried(g){for(const e of[...G.enemies,...G.clones,...G.heroes]){if(e.dead||!e.rail||e.rail.k==='cannon'||!buried(e))continue;const p=arenaPaths()[e.rail.r],q=railAt(p,e.rail.s),w=Math.sin(G.time*38)*1.6;
-  for(let i=1;i<5;i++){const t=railAt(p,e.rail.s-e.rail.d*i*17);if(e.rail.d>0?e.rail.s>i*17:e.rail.s<p.len-i*17){dot(g,t.x,t.y,17-i*3);g.fillStyle=`rgba(0,0,0,${.22-i*.04})`;g.fill()}}
-  oval(g,q.x+3,q.y+10,27,18);g.fillStyle='rgba(0,0,0,.36)';g.fill();dot(g,q.x+w,q.y,23);ink(g,mixC(p.col,'#2a1620',.55),2.6,INK);g.save();dot(g,q.x+w,q.y,20);g.clip();face(g,e,q.x+w,q.y,46,G.time*9*e.rail.d);g.fillStyle='rgba(20,10,30,.28)';g.fillRect(q.x-30,q.y-30,60,60);g.restore();g.globalAlpha=.7;oval(g,q.x+w-6,q.y-10,8,4,-.5);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.globalAlpha=1}}
+  /* a see-through orb with two fainter copies behind it */
+  for(let i=2;i>=0;i--){const d=e.rail.s-e.rail.d*i*20;if(d<0||d>p.len)continue;const t=i?railAt(p,d):q;g.save();g.globalAlpha=[.68,.28,.13][i];face(g,e,t.x+(i?0:w),t.y,50-i*6,G.time*9*e.rail.d);g.restore()}
+  g.save();g.globalAlpha=.45;dot(g,q.x+w,q.y,27);g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke();g.restore()}}
 /* whirlpools */
 function poolArt(g,p){const{x,y,R}=p;oval(g,x+4,y+8,R+9,R+9);g.fillStyle='rgba(0,0,0,.3)';g.fill();dot(g,x,y,R+8);ink(g,'#c89a5e',2.8,INK);dot(g,x,y,R+5);g.strokeStyle='#f0cf96';g.lineWidth=2.4;g.stroke();dot(g,x,y,R);const q=g.createRadialGradient(x,y,6,x,y,R);q.addColorStop(0,'#04131f');q.addColorStop(.2,'#0c3f63');q.addColorStop(.6,'#1f86b8');q.addColorStop(1,'#5fcdea');ink(g,q,1.6,INK)}
-function poolFx(g,p){const{x,y,R}=p,t=G.time,busy=units().some(e=>e.pool&&G.arena.pools[e.pool.i]===p),w=busy?4.2:1.5;g.save();dot(g,x,y,R);g.clip();swirl(g,x,y,R*1.04,5,2.6,t*w,'rgba(225,248,255,.5)',R*.05);swirl(g,x,y,R*.9,5,2.6,t*w+.55,'rgba(12,70,115,.45)',R*.07);for(let i=0;i<9;i++){const h=(t*.28+i/9)%1,a=i*2.4+t*w*.7+h*5,d=R*(1-h);dot(g,x+Math.cos(a)*d,y+Math.sin(a)*d,1.2+2.2*(1-h));g.fillStyle='rgba(255,255,255,.75)';g.fill()}g.restore();dot(g,x,y,Math.max(13,R*.15));ink(g,'#02070d',2.4,'#bfeaff')}
+function poolFx(g,p){const{x,y,R}=p,t=G.time,busy=units().some(e=>e.pool&&G.arena.pools[e.pool.i]===p),w=busy?4.2:1.5;g.save();dot(g,x,y,R);g.clip();swirl(g,x,y,R*1.04,5,2.6,t*w,'rgba(225,248,255,.5)',R*.05);swirl(g,x,y,R*.9,5,2.6,t*w+.55,'rgba(12,70,115,.45)',R*.07);for(let i=0;i<9;i++){const h=(t*.28+i/9)%1,a=i*2.4+t*w*.7+h*5,d=R*(1-h);dot(g,x+Math.cos(a)*d,y+Math.sin(a)*d,1.2+2.2*(1-h));g.fillStyle='rgba(255,255,255,.75)';g.fill()}g.restore();dot(g,x,y,Math.max(13,R*.15));ink(g,'#02070d',3.4,G.arena.pools.length>1?(G.arena.pools.indexOf(p)?'#a7e05a':'#8fdcff'):'#bfeaff')}
 /* cannons: a turntable, and a barrel that looks about until somebody drops in */
 function cannon(g,c,i){const[x,y]=c,C=(G.canA||[])[i]||{a:0,f:-9},E=units().find(e=>e.rail&&e.rail.k==='cannon'&&e.rail.i===i),t=G.time,rec=seg(t-C.f,0,.07)*(1-seg(t-C.f,.07,.5))*(t-C.f<.5?1:0),a=C.a+(E?0:Math.sin(t*.9+i*2)*.28*seg(t-C.f,.5,1.4)),k=E?E.rail.t:0,jx=k>.3?Math.sin(t*70)*1.7:0,fat=1+(k>.3?.07*Math.sin(t*22)+.1*seg(k,.3,.95):0);
   oval(g,x+4,y+8,37,36);g.fillStyle='rgba(0,0,0,.36)';g.fill();vRing(g,x,y,44,'rgba(255,211,77,.3)',2,7,t*14);dot(g,x,y,35);ink(g,'#4b5468',2.8,INK);dot(g,x,y,31);g.strokeStyle='#8c97ae';g.lineWidth=2.4;g.stroke();for(let j=0;j<8;j++){const b=j*TAU/8+a*.5;dot(g,x+Math.cos(b)*27,y+Math.sin(b)*27,2.4);g.fillStyle='#c9d2e2';g.fill()}
@@ -2841,7 +2848,7 @@ function platArt(g){const grass=ab(G.arenaId)==='summit',T=grass?['#9ccb6a','#86
     g.strokeStyle=T[2];g.lineWidth=7;g.strokeRect(p.x1+1,p.y1+1,w-2,h-2);g.restore();
     /* open the rim where a ramp meets the top */for(const[a,b,c,d,u]of p.ramps){g.fillStyle=T[2];if(u==='u')g.fillRect(a+4,p.y2-5,c-a-8,9);if(u==='d')g.fillRect(a+4,p.y1-4,c-a-8,9);if(u==='l')g.fillRect(p.x2-5,b+4,9,d-b-8);if(u==='r')g.fillRect(p.x1-4,b+4,9,d-b-8)}}}
 function drawMachines(){const A=G.arena;if(!(A.rails||A.tunnels||A.pools||A.cannons||A.plats))return;vPen(g=>{const P=arenaPaths();
-  stamp(g,bake('s',x=>{for(const p of P)if(p.under)pipeLine(x,p,p.col);for(const p of A.pools||[])poolArt(x,p);if(A.plats)platArt(x);for(const p of P)if(p.under)p.ends.forEach((m,i)=>{if(!(p.drain&&!i))hole(x,m,p.ends[1-i],p.col)})}));
+  stamp(g,bake('s',x=>{for(const p of A.pools||[])poolArt(x,p);if(A.plats)platArt(x);for(const p of P)if(p.under)p.ends.forEach((m,i)=>{if(!(p.drain&&!i))hole(x,m,p.ends[1-i],p.col)})}));
   for(const p of A.pools||[])poolFx(g,p);drawBuried(g);(A.cannons||[]).forEach((c,i)=>cannon(g,c,i))});}
 /* rails go over what is on the floor */
 const drawTracks=()=>{if(G.arena.rails)vPen(drawRails)};
@@ -2850,7 +2857,6 @@ function lift(e){let y=9*zOf(e);if(e.rail&&e.rail.r!=null&&!buried(e)){const p=a
 const sunk=e=>{if(!e.pool)return 1;const p=(G.arena.pools||[])[e.pool.i];return p?.62+.38*clamp(Math.hypot(e.x-p.x,e.y-p.y)/p.R,0,1):1};
 /* your aim line shows every way out, so a tunnel or cannon shot can be planned */
 function drawWays(tr){if(!tr.via.length)return;vPen(g=>{const t=G.time;tr.via.slice(0,3).forEach((v,i)=>{g.globalAlpha=1-i*.28;
-  if(v.r!=null){const p=arenaPaths()[v.r];for(let d=10;d<p.len;d+=22){const q=railAt(p,d);dot(g,q.x,q.y,2.6);ink(g,'#ffd34d',1.2,INK)}}
   const q=20+4*Math.sin(t*7),X=v.x+Math.cos(v.a)*q,Y=v.y+Math.sin(v.a)*q;vRing(g,v.x0,v.y0,24,'#ffd34d',3,6,t*16);g.save();g.translate(X,Y);g.rotate(v.a);poly(g,[[-16,-7],[6,-7],[6,-18],[30,0],[6,18],[6,7],[-16,7]]);ink(g,'#ffb03a',2.8,INK);g.restore()})})}
 const tintC=new Map();function tinted(im,col){const key=im.src.slice(-40)+col;let o=tintC.get(key);if(o)return o;const[c,x]=mk(im.width,im.height);x.imageSmoothingEnabled=true;x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,im.width,im.height);tintC.set(key,c);return c}
 /* the small number on a hero and letter on an enemy: just the character on a small dark patch */
@@ -3465,7 +3471,7 @@ function ffaSetup(P,starts){const n=P.ids.length;
   G.heroes=P.ids.flatMap((_,s)=>[0,1].map(j=>{const[idx,dmg,len]=starts[j*2],c=P.slots[s*2+j].c;return newEntity({team:'p'+s,pl:s,hero:s*2+j,char:c,r:31,baseR:31,hp:BAL.hp,maxhp:BAL.hp,weapon:Object.assign(makeWeapon(0,1,idx),{dmg,len})})}));
   G.player=G.active=G.heroes[0];G.seat=null;seatLoad(viewSeat())}
 /* a new arena each round. G.wave climbs four at a time and sets the strength of cards, skills and slots */
-function ffaRound(){seedR(G.seed+'/arenas');const A=shuffle(Object.keys(AVARS)).map(arenaVar),V=G.pv;V.out=[];for(const p of V.P){p.dmg=0;p.ko=0;p.kw=0;p.done=0}for(const h of G.heroes)h.lastBy=null;spawnWave({enemies:[],arena:A[(V.round-1)%A.length],pay:1,boss:null,hard:false})}
+function ffaRound(){seedR(G.seed+'/arenas');const A=shuffle(Object.keys(AVARS).filter(a=>a!=='open')).map(arenaVar),V=G.pv;V.out=[];for(const p of V.P){p.dmg=0;p.ko=0;p.kw=0;p.done=0}for(const h of G.heroes)h.lastBy=null;spawnWave({enemies:[],arena:A[(V.round-1)%A.length],pay:1,boss:null,hard:false})}
 /* where the pairs start. Corners and the first turn move round every round */
 function ffaForm(turns){const V=G.pv,n=V.n,spots=n===2?[[[.3,.86],[.7,.86]],[[.7,.14],[.3,.14]]]:n===3?[[[.36,.87],[.64,.87]],[[.13,.36],[.25,.15]],[[.75,.15],[.87,.36]]]:[[[.13,.7],[.3,.87]],[[.3,.13],[.13,.3]],[[.87,.3],[.7,.13]],[[.7,.87],[.87,.7]]];
   G.heroes.forEach(h=>{const j=h.hero%2,k=(h.pl+V.round-1)%n,[x,y]=spots[k][j];Object.assign(h,{x:x*W,y:y*H,vx:0,vy:0,z:0});h.angle=Math.atan2(H/2-h.y,W/2-h.x);keepIn(h);clearOf(h);if(turns)h.at=Math.max(0,h.at-h.hero*70)+(j?2*n-1-k:k)*BAL.heroDelay/(2*n)+50})}
