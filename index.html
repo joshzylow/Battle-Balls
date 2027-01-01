@@ -2784,7 +2784,7 @@ function blitHi(im,x,y,rot,sc=1,flip){onHi();hi.save();hi.translate(x,y);hi.rota
 function drawWeapon(e){
   const w=wDef(e),im=weaponImgs[e.weapon.icon],p=isP(e);if(!im||!im.complete)return;
   if(w.stance==='held'||w.stance==='aimed'){
-    const len=reachOf(e)*(1+.35*(e.stab||0))*S,s=(len-e.r*S*.55)/42,off=w.stance==='aimed'?-(e.recoil||0)*6:0,mid=len-21*s+off,X=e.x*S,Y=e.y*S,c=Math.cos(e.angle),q=Math.sin(e.angle);
+    const len=reachOf(e)*(1+.35*(e.stab||0))*S,vis=(e.weapon.len+BAL.reach)*(e.bankai>0?1.4:1)*(1+.35*(e.stab||0))*S,s=(vis-e.r*S*.55)/42,off=w.stance==='aimed'?-(e.recoil||0)*6:0,mid=vis-21*s+off,X=e.x*S,Y=e.y*S,c=Math.cos(e.angle),q=Math.sin(e.angle);
     if(w.stance==='held'&&!w.swing&&e.stun<=0||w.swing==='heavy'&&Math.sin(e.swT||0)>.4)vPen(g=>{g.globalAlpha=.62;slash(g,e.x,e.y,len/S,e.angle-.36,.72,9,p?'#fff3cf':'#ff9a8a');g.globalAlpha=.4;slash(g,e.x,e.y,len/S*.8,e.angle-.3,.6,6,p?'#fff3cf':'#ff9a8a')});
     blitHi(im,X+c*mid,Y+q*mid,e.angle,s/6,Math.cos(e.angle)<0)}
   else if(w.stance==='hover'){const h=hoverPos(e);if(e.dart>0)vPen(g=>streak(g,h.x,h.y,Math.atan2(h.y-e.y,h.x-e.x),Math.min(70,dist(h,e)),7,'rgba(255,246,220,.75)'));blitHi(im,h.x*S,h.y*S,0,1/6)}
