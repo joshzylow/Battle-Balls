@@ -3354,7 +3354,7 @@ function ffaIntent(it){const s=G.pv.ids.indexOf(it.by);if(s<0)return;const l=L,r
 /* ---- screens */
 const ffaSeen=()=>G.seed+G.pv.round+G.state;
 function ffaScreen(force){const V=G.pv,me=mySeat(),st=G.state,lf=$('brdLeft');if(lf){const t=MP.left!=null&&st==='loot'?`${MP.left}s left`:'';if(lf.textContent!==t)lf.textContent=t}
-  seatSave();const board=st!=='fight'&&(st==='over'||me<0||MP.seen!==ffaSeen()||ffaReady(me)),k=st==='fight'?'fight':[ffaSeen(),mpStep(),board,board?V.ids.map((_,i)=>+ffaReady(i)).join(''):[G.points]].join();if(k===MP.screen&&!force)return;MP.screen=k;
+  seatSave();const board=st!=='fight'&&(st==='over'||me<0||MP.seen!==ffaSeen()||ffaReady(me)),k=st==='fight'?'fight':[ffaSeen(),mpStep(),board,board?V.ids.map((_,i)=>+ffaReady(i)).join(''):[G.points,G.heroes.map(h=>h.char)]/* a hero card changes when a rival buys that hero */].join();if(k===MP.screen&&!force)return;MP.screen=k;
   for(const o of['startOv','mpOv','pickOv','overOv'])$(o).classList.remove('show');document.body.classList.toggle('tv',MP.tv);if(st==='fight'){$('lootOv').classList.remove('show');return}
   const step=mpStep();if(MP.uiStep!==step){MP.uiStep=step;L={sel:0,rep:null,tab:'loot',hero:null}}if(board){if($('infoOv').classList.contains('show')&&!$('relicMenu'))closeInfo();ffaBoard()}else showLoot()}
 function ffaBoard(){const V=G.pv,me=mySeat(),over=G.state==='over',log=V.log[V.log.length-1],R0=V.P.map((_,i)=>i).sort((a,b)=>V.P[b].pts-V.P[a].pts||V.P[b].wins-V.P[a].wins||V.P[b].all-V.P[a].all),win=R0[0],wait=V.names.filter((_,i)=>!ffaReady(i)),mine=me>=0&&!over&&!ffaReady(me),sh=$('lootSheet');
