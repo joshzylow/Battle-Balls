@@ -24,7 +24,7 @@ img.ch,.tc img,.chr img{object-fit:contain}.ic{width:1.8rem;height:1.8rem;vertic
 .st{color:var(--dim)}.up{color:var(--green)}.down{color:#ff9a8a}.hint,b.hint{color:#ffcf7a}.rar{color:var(--rc)}
 .gl{fill:currentColor;overflow:visible;flex:none;display:block;width:2.2rem;height:2.2rem}
 /* ---------- shared parts: display face for titles, flat tiles for buttons, hairlines for sections ---------- */
-.ex,.sheet h1,.sheet h2,.sheet h3,#battleLabel,.hmeta b,#reveal h2{font-family:EX,SS,sans-serif;font-weight:900;font-style:italic}
+.ex,.sheet h1,.sheet h2,.sheet h3,.hmeta b,#reveal h2{font-family:EX,SS,sans-serif;font-weight:900;font-style:italic}
 .b{border:0;border-radius:0.5rem;background:#f4f5f8;color:#1b1d26;padding:0.7rem 1.2rem;min-height:4.4rem;margin:0;font-size:1.8rem;font-weight:700;line-height:1.05;box-shadow:0 0.3rem 1rem #0005}
 .b b{color:inherit}.b:active{transform:translateY(0.2rem)}.b:disabled{opacity:.5;cursor:default}.b small{display:block;font-size:1.35rem;font-weight:600;color:#565b6b;margin-top:0.1rem}
 /* the one main action: yellow, one big picture, a plain bold label, faint squares behind */
@@ -39,12 +39,11 @@ img.ch,.tc img,.chr img{object-fit:contain}.ic{width:1.8rem;height:1.8rem;vertic
 .wp{flex:none;font-size:1.9rem;line-height:1.1;background:#0d0f18b3;border-radius:2rem;padding:0.6rem 1.4rem;box-shadow:inset 0 0 0 0.15rem #ffffff8c;color:#fff;white-space:nowrap}
 .sec{display:flex;align-items:center;gap:0.8rem;color:#c3c6d2;font-size:1.5rem;line-height:1.1;flex:none}.sec::after{content:'';flex:1;height:0.1rem;background:#ffffff40}
 /* ---------- fight screen ---------- */
-#app{height:100dvh;max-width:56rem;margin:0 auto;padding:0.5rem max(0.6rem,env(safe-area-inset-right)) max(0.5rem,env(safe-area-inset-bottom)) max(0.6rem,env(safe-area-inset-left));display:grid;gap:0.5rem;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr)}
+#app{height:100dvh;max-width:56rem;margin:0 auto;padding:0.5rem max(0.6rem,env(safe-area-inset-right)) max(0.5rem,env(safe-area-inset-bottom)) max(0.6rem,env(safe-area-inset-left));display:grid;gap:0.5rem;grid-template-rows:minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr)}
 #app>*{min-width:0}
-.top{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.7rem;align-items:center;padding:0 0.3rem}
-#battleLabel{font-size:2.2rem;line-height:1;white-space:nowrap}.top .wp{font-size:1.7rem;padding:0.6rem 1.1rem;background:#ffffff14;box-shadow:inset 0 0 0 0.1rem #ffffff66}
-.path{display:flex;gap:0.5rem;align-items:center;justify-content:center}.path i{width:0.8rem;height:0.8rem;background:#ffffff40;transform:rotate(45deg)}.path i.done{background:#fff}.path i.now{background:#ffd98c;width:1.2rem;height:1.2rem;box-shadow:0 0 0.8rem #ffd98c}.path i.boss{width:1.8rem;height:1.8rem;background:none;transform:none;box-shadow:none}.path i.boss img{width:1.8rem;height:1.8rem;display:block}.path i.boss.now{box-shadow:0 0 0 0.2rem #ffd98c}
-.btns{display:flex;gap:0.4rem}.btns .b{padding:0;width:4.4rem;min-height:4.4rem;border-radius:50%;background:#ffffff14;box-shadow:inset 0 0 0 0.13rem #ffffff80;font-size:1.7rem;color:#fff}
+/* turn order with settings and speed on its right. The round buttons are 3.8rem, their press area 4.4rem */
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0.6rem;align-items:center}
+.fb{position:relative;padding:0;width:3.8rem;min-height:3.8rem;height:3.8rem;border-radius:50%;background:#ffffff14;box-shadow:inset 0 0 0 0.13rem #ffffff80;font-size:1.6rem;color:#fff}.fb::after{content:'';position:absolute;inset:-0.3rem}.b.fb .gl{position:static;margin:auto;width:1.9rem;height:1.9rem;display:block}
 #mid{display:grid;place-items:center;container-type:size;min-height:0}
 #arenaWrap{position:relative;margin:0.2rem;background:#000;width:max-content;box-shadow:0 0 0 0.1rem #ffffff80,0 0 2.4rem #000a}
 canvas{display:block;image-rendering:auto;touch-action:none}
@@ -53,7 +52,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 .rst{border:0;background:none;padding:0.6rem 0.2rem 0.6rem 0.4rem;margin:-0.6rem 0;color:#fff;display:flex;gap:0.3rem;align-items:center;font-size:1.45rem;min-height:2.2rem}.rst img{width:1.8rem;height:1.8rem}
 /* turn order: round pictures in the fighter's ring */
 .order{position:relative;height:5rem;overflow:hidden}
-.tc{position:absolute;top:0;width:12.5%;height:5rem;padding:0.4rem 0.3rem 0;background:none;border:0;display:grid;grid-template-rows:3.6rem 0.3rem;gap:0.4rem;justify-items:center;align-content:start;transition:left .3s ease-out,opacity .25s}
+.tc{position:absolute;top:0;width:calc(100%/7);height:5rem;padding:0.4rem 0.3rem 0;background:none;border:0;display:grid;grid-template-rows:3.6rem 0.3rem;gap:0.4rem;justify-items:center;align-content:start;transition:left .3s ease-out,opacity .25s}
 .tc img{width:3.6rem;height:3.6rem;border-radius:50%;padding:0.2rem;background:radial-gradient(#5a2b30,#241118);box-shadow:0 0 0 0.15rem #e0564a}.tc.me img{background:radial-gradient(color-mix(in srgb,var(--hc) 45%,#141724),#141724);box-shadow:0 0 0 0.15rem var(--hc)}
 .tc em{position:absolute;top:auto;bottom:0.7rem;right:calc(50% - 2.2rem);font:700 1.3rem/1.5rem SS;min-width:1.5rem;height:1.5rem;border-radius:0.8rem;text-align:center;padding:0 0.3rem;background:#0d0f18;color:#ff9a8a}.tc.me em{color:var(--hc)}
 .hp{display:block;height:0.3rem;width:3rem;background:#ffffff30;border-radius:0.3rem;overflow:hidden}.hp i{display:block;height:100%;background:#ff6a5a;border-radius:0.3rem}.tc.me .hp i{background:var(--hc)}
@@ -193,6 +192,10 @@ i.ar,i.pl{display:inline-block;flex:none;width:0.9rem;height:1rem;background:#ff
 /* ---------- portrait fight: slim panels, large arena ---------- */
 @media(max-aspect-ratio:5/4){#app{gap:0.3rem;padding-top:0.3rem}#build{gap:0.3rem}.hrow{padding:0.35rem 0.6rem 0.35rem 0;gap:0.3rem 0.7rem}.chr{margin:-0.35rem 0}.chr img{position:absolute;left:-0.6rem;top:-0.8rem;width:6.3rem;height:6.3rem;margin:0}#mine .lab{min-height:2rem}/* the turn order is one slim strip here, so the arena gets the height */#foes .lab,.tc .hp{display:none}.order,.tc{height:3.5rem}.tc{padding-top:0.35rem;grid-template-rows:2.8rem}.tc img{width:2.8rem;height:2.8rem;padding:0.1rem}.tc em{bottom:-0.05rem;right:calc(50% - 2.1rem)}.tc b{top:0.9rem}.tc.on img{box-shadow:0 0 0 0.12rem #0d0f18,0 0 0 0.3rem #fff}}
 @media(max-aspect-ratio:39/76){.hrow{padding:0.55rem 0.6rem 0.55rem 0;gap:0.45rem 0.7rem}.chr{margin:-0.55rem 0}}
+/* ---------- portrait fight: arena first. Press areas stay 4.4rem through ::after ---------- */
+@media(max-aspect-ratio:5/4){#mid{margin:0 -0.4rem}.order,.tc{height:3.8rem}.tc{padding-top:0.5rem}}
+/* very tall phones already fit the widest arena, so only the others get slimmer rows */
+@media(min-aspect-ratio:1/2) and (max-aspect-ratio:5/4){#build{gap:0.25rem}.hrow{padding:0.25rem 0.6rem 0.25rem 0;gap:0.2rem 0.7rem}.chr{margin:-0.25rem 0}.chr img{width:5.8rem;height:5.8rem;left:-0.4rem}#build .slot{grid-template-columns:2.8rem minmax(0,1fr);grid-template-rows:1.4rem 1.4rem}#build .slot .im{width:2.8rem}#build .slot .tag{line-height:1.35rem}#build .slot .ct{font-size:1.4rem;line-height:1.4rem}#build .slot.empty .ct{font-size:1.3rem;line-height:1.3rem}#build .slot::after{inset:-1rem -0.1rem -0.6rem}}
 /* ---------- short phones such as 360x640: every screen must still fit without scrolling ---------- */
 @media(min-aspect-ratio:53/100) and (max-aspect-ratio:1/1){.sheet.fs{padding-top:0.8rem;padding-bottom:1rem}.sheet.fs.ls{gap:0.7rem;--s1:12rem;--s2:18rem}.ls .dp{gap:0.4rem}.sheet .dp>p{font-size:1.5rem;line-height:1.12}.duo #startBtn .gl{width:5.8rem;height:5.8rem}.duo .gl{width:5rem;height:5rem;top:1rem}#infoSheet:has(.how){padding:0.9rem 1.1rem;font-size:1.5rem}#infoSheet:has(.how) .ibx,#infoSheet:has(.how){gap:0.7rem}#infoSheet:has(.how) .bx{font-size:1.48rem;line-height:1.12;padding:0.4rem 0.8rem 0.5rem}#infoSheet:has(.how) .how{gap:0.4rem}.fight{padding:0.7rem 1rem 0.8rem;gap:0.4rem}.el{gap:0.4rem}.cds .tile{height:11.6rem}.cds .tile>img{width:5.6rem;height:5.6rem;margin-top:-0.4rem}.cds .tile>img.ch{width:7.6rem;height:7.6rem;margin-top:-0.4rem}.lrows{gap:0.4rem}.lrow,.hw{height:5.2rem}.pf{height:5.2rem}.ls .big{min-height:5rem!important}.pt3 .tile{height:9.6rem}.pt3 .tile>.ch{width:8.4rem;height:8.4rem}#pickOv .sheet.fs{gap:0.9rem}.orbs{gap:0.8rem;top:0.4rem}.orbs span{width:4.8rem;height:4.8rem}.orbs img.ch{width:4.2rem;height:4.2rem}details.more>summary{min-height:3.4rem}.logo{width:82%;align-self:center}.duo{margin-bottom:1.2rem}.duo .b{height:11.4rem}.cards{gap:0.8rem}.grp{padding:0.9rem}#mpOv .fs{gap:0.8rem}}
  
@@ -203,8 +206,8 @@ i.ar,i.pl{display:inline-block;flex:none;width:0.9rem;height:1rem;background:#ff
 #rowFx{position:absolute;left:50%;bottom:-1rem;transform:translate(-50%,0.8rem);display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0.9rem;background:#0d0f18e6;border-radius:0.3rem 1.2rem 0.3rem 0.3rem;opacity:0;transition:opacity .15s,transform .15s;pointer-events:none;z-index:2}#rowFx.show{opacity:1;transform:translate(-50%,0)}#rowFx img{width:2.5rem;height:2.5rem;opacity:.35;transition:transform .12s}#rowFx img.on{opacity:1;transform:translateY(-0.4rem) scale(1.25)}#rowFx b{color:#ffd98c;font-size:2rem;line-height:1;min-width:5rem;text-align:right}#rowFx b.hop{animation:hop .16s}@keyframes hop{50%{transform:scale(1.35)}}
 /* ---------- landscape windows: arena left, turn order and heroes right ---------- */
 @media(min-aspect-ratio:5/4){html{font-size:clamp(6px,min(100vw / 104,100dvh / 66),42px)}
-#app{max-width:104rem;grid-template-columns:auto 45rem;grid-template-rows:auto auto minmax(0,1fr);justify-content:center;column-gap:1.8rem;row-gap:1.2rem;padding:1.2rem}.top{grid-column:2;grid-row:1;gap:1.2rem}#mid{grid-column:1;grid-row:1/4;width:53rem}.zone{grid-column:2}#mine{align-self:start}#battleLabel{font-size:2.8rem}.top .wp{font-size:2rem}
-.lab,.rst{font-size:1.7rem;min-height:2.6rem}#turnTxt{font-size:1.8rem}.order,.tc{height:7rem}.order{margin:0.5rem 0}.tc{grid-template-rows:5.2rem 0.4rem;padding-top:0.5rem}.tc img{width:5.2rem;height:5.2rem}.tc .hp{width:4.2rem;height:0.4rem}.tc em{font-size:1.6rem;line-height:1.8rem;height:1.8rem;min-width:1.8rem;border-radius:0.9rem;right:calc(50% - 2.9rem)}.tc b{top:2rem;font-size:1.6rem;line-height:1.9rem}
+#app{max-width:104rem;grid-template-columns:auto 45rem;grid-template-rows:auto minmax(0,1fr);justify-content:center;column-gap:1.8rem;row-gap:1.2rem;padding:1.2rem}#mid{grid-column:1;grid-row:1/3;width:53rem}.zone{grid-column:2}#mine{align-self:start}
+.lab,.rst{font-size:1.7rem;min-height:2.6rem}#turnTxt{font-size:1.8rem}.order,.tc{height:7rem}.order{margin:0.5rem 0}.tc{grid-template-rows:4.6rem 0.4rem;padding-top:0.5rem}.tc img{width:4.6rem;height:4.6rem}.fb{width:4.4rem;min-height:4.4rem;height:4.4rem;font-size:1.8rem}.tc .hp{width:4.2rem;height:0.4rem}.tc em{font-size:1.6rem;line-height:1.8rem;height:1.8rem;min-width:1.8rem;border-radius:0.9rem;right:calc(50% - 2.6rem)}.tc b{top:1.7rem;font-size:1.6rem;line-height:1.9rem}
 #build{gap:0.8rem;margin-top:0.4rem}.hrow{grid-template-columns:8.6rem minmax(0,1fr);gap:0.7rem 0.9rem;padding:0.9rem 0.8rem 0.9rem 0}.chr{margin:-0.9rem 0}.chr img{width:11.4rem;height:11.4rem;margin-left:-1.4rem}.hmeta{font-size:1.9rem;line-height:2rem}.hmeta b{font-size:2rem}.cellsrow{gap:0.4rem}
 #build .slot{grid-template-columns:3.9rem minmax(0,1fr);grid-template-rows:1.95rem 1.95rem}#build .slot .im{width:3.9rem}#build .slot .tag{font-size:1.25rem;line-height:1.9rem;padding:0.1rem 0.3rem;letter-spacing:-0.04em;justify-self:start}#build .slot .ct{font-size:1.5rem;line-height:1.9rem}#build .slot.empty .ct{font-size:1.4rem;line-height:1.5rem}.slot .lv{font-size:1.4rem;line-height:1.5rem}#build .slot::after,.rst::after{inset:-0.5rem 0}
 .sheet.fs{width:min(100rem,100%);padding:2rem 2rem 2.4rem}.sheet.wd{width:min(94rem,100%)}.sheet.nar{width:min(64rem,100%)}.sheet.fs.nar>.row:last-child{margin-top:1rem}#infoSheet:has(.how){width:min(80rem,100%)}.ibx:has(.how){grid-template-columns:1fr 1fr}.ibx:has(.how) h3{grid-column:1/-1}.fights{grid-template-columns:1fr 1fr;gap:1.8rem}.fights>:only-child{grid-column:1/-1}.es{padding:0.5rem 0.8rem}.es .dg{display:inline}.es .l1{font-size:1.5rem;flex-wrap:wrap}.ei img{width:2rem;height:2rem}
@@ -217,9 +220,8 @@ i.ar,i.pl{display:inline-block;flex:none;width:0.9rem;height:1rem;background:#ff
 #mpSheet{width:min(64rem,100%)}#mpSheet.mproom{width:min(80rem,100%)}.mplist{grid-template-columns:1fr 1fr}.qr{width:16rem;height:16rem}.mproom .code{font-size:6.4rem}
 #mpSheet.tv{width:min(100rem,100%);gap:1.4rem}.tv .qr{width:26rem;height:26rem}.tv .mpjoin p{font-size:2.6rem;line-height:1.1}.tv .code{font-size:9rem}.tv .mpp{font-size:2.2rem}.tv .mplist{grid-template-columns:repeat(4,1fr)}body.tv .lab{font-size:2rem;min-height:3.4rem}body.tv #turnTxt{font-size:2.6rem}body.tv #foeTip{font-size:2.4rem;color:#fff}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g-run" viewBox="0 0 100 100" overflow="visible"><circle cx="68" cy="36" r="28"/><path d="M53 28a18 18 0 0 1 13-9" stroke="var(--t)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M34 40 4 62l6 8 30-20zM46 62 14 86l6 8 36-26zM30 22 8 38l5 7 17-12z"/></symbol><symbol id="g-multi" viewBox="0 0 100 100" overflow="visible"><circle cx="50" cy="26" r="15"/><path d="M50 46c17 0 25 11 25 28v10H25V74c0-17 8-28 25-28z"/><circle cx="17" cy="36" r="10"/><path d="M19 52c-13 0-19 8-19 20v7h17v-6c0-8 2-14 6-20zM81 52c13 0 19 8 19 20v7H83v-6c0-8-2-14-6-20z"/><circle cx="83" cy="36" r="10"/></symbol><symbol id="g-pick" viewBox="0 0 100 100" overflow="visible"><path d="M4 4h26v10H14v16H4zM96 4H70v10h16v16h10zM4 96h26V86H14V70H4zM96 96H70V86h16V70h10z"/><path d="M25 50 34 41 46 53 68 31 77 40 46 71z"/></symbol><symbol id="g-give" viewBox="0 0 100 100" overflow="visible"><path d="M6 30h38v18H6zM56 30h38v18H56zM12 56h32v38H12zM56 56h32v38H56z"/><path d="M50 28C30 28 20 22 24 12 28 3 44 6 50 28 56 6 72 3 76 12 80 22 70 28 50 28z" fill="none" stroke="currentColor" stroke-width="8"/></symbol><symbol id="g-how" viewBox="0 0 100 100" overflow="visible"><path d="M8 8h84v64H56L36 92V72H8z"/><path d="M38 32a12 12 0 1 1 17 11c-3 1.500-4 3-4 6" stroke="var(--k)" stroke-width="7" fill="none"/><circle cx="51" cy="59" r="4.500" fill="var(--k)"/></symbol><symbol id="g-arc" viewBox="0 0 100 100" overflow="visible"><path d="M6 14c16-4 30-2 41 6v66c-11-8-25-10-41-6zM94 14c-16-4-30-2-41 6v66c11-8 25-10 41-6z"/></symbol><symbol id="g-past" viewBox="0 0 100 100" overflow="visible"><path d="M16 6h68v88L67 82 50 94 33 82 16 94z"/><path d="M30 28h40M30 44h40M30 60h24" stroke="var(--k)" stroke-width="7"/></symbol><symbol id="g-set" viewBox="0 0 100 100" overflow="visible"><path fill-rule="evenodd" d="M41 4h18l3 13 9 5 13-4 9 16-10 9v14l10 9-9 16-13-4-9 5-3 13H41l-3-13-9-5-13 4-9-16 10-9V43L7 34l9-16 13 4 9-5zM50 34a16 16 0 1 0 0 32 16 16 0 0 0 0-32z"/></symbol><symbol id="g-dice" viewBox="0 0 100 100" overflow="visible"><path fill-rule="evenodd" d="M18 8h64a10 10 0 0 1 10 10v64a10 10 0 0 1-10 10H18A10 10 0 0 1 8 82V18A10 10 0 0 1 18 8zM30 22a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM70 62a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM50 42a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></symbol><symbol id="g-skip" viewBox="0 0 100 100" overflow="visible"><path d="M8 14 46 50 8 86zM46 14 80 50 46 86zM80 14h12v72H80z"/></symbol><symbol id="g-fuse" viewBox="0 0 100 100" overflow="visible"><path fill-rule="evenodd" d="M34 20a30 30 0 1 0 16 55A30 30 0 1 0 50 25a30 30 0 0 0-16-5zM50 34a20 20 0 0 1 0 32 20 20 0 0 1 0-32z"/></symbol><symbol id="g-relic" viewBox="0 0 100 100" overflow="visible"><path d="M26 10h48l20 26H6zM6 44h26l14 46zM40 44h20L50 82zM68 44h26L54 90z"/></symbol><symbol id="g-back" viewBox="0 0 24 24" overflow="visible"><path d="M8 3 3 8l5 5V9.500h7a3.500 3.500 0 0 1 0 7H5V19h10a6 6 0 0 0 0-12H8z"/></symbol><symbol id="g-heart" viewBox="0 0 24 24" overflow="visible"><path d="M12 20 3.500 11.500a5 5 0 0 1 8.500-6 5 5 0 0 1 8.500 6z"/></symbol><symbol id="g-up" viewBox="0 0 24 24" overflow="visible"><path d="M12 3l8 9h-5v8H9v-8H4z"/></symbol><symbol id="g-clock" viewBox="0 0 24 24" overflow="visible"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.200 5v4.500l3.500 2-1.100 2-4.800-2.800V7z"/></symbol><symbol id="g-ok" viewBox="0 0 24 24" overflow="visible"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM7.500 11.500 6 13l4.500 4L18 9l-1.500-1.500-6 6.500z"/></symbol><symbol id="g-sword" viewBox="0 0 24 24" overflow="visible"><path d="M20 2 9 13l-3-1-2 2 3 2-4 4 1.500 1.500 4-4 2 3 2-2-1-3L22 4z"/></symbol><symbol id="g-tag" viewBox="0 0 24 24" overflow="visible"><path fill-rule="evenodd" d="M3 3h8l10 10-8 8L3 11zM7.5 5.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol></svg><div id="app">
-<div class="top"><span id="battleLabel">WAVE 1</span><span class="path" id="path"></span><span class="wp" title="War Points"><span id="points">0</span> WP</span><span class="btns"><button class="b" id="speedBtn" aria-label="Speed">x1</button><button class="b" id="pauseBtn" aria-label="Pause and menu"></button></span></div>
 <div id="mid"><div id="arenaWrap"><canvas id="game" width="1008" height="1203"></canvas><div id="rowFx" aria-hidden="true"></div><div id="tut" hidden><span id="tutTxt"></span><button class="b" id="tutSkip">Skip</button></div></div></div>
-<div class="zone" id="foes"><div class="lab"><span>Turn order</span><span id="foeTip">Tap an enemy to read it</span></div><div class="order" id="enemyBuild"></div></div>
+<div class="zone" id="foes"><div class="lab"><span>Turn order</span><span id="foeTip">Tap an enemy to read it</span></div><div class="orow"><div class="order" id="enemyBuild"></div><button class="b fb" id="pauseBtn" aria-label="Settings and menu"></button><button class="b fb" id="speedBtn" aria-label="Game speed">x1</button></div></div>
 <div class="zone" id="mine"><div class="lab"><span id="turnTxt"></span><span id="heroLab"></span></div><div id="build"></div></div>
 <div class="overlay show" id="startOv"><div class="sheet fs"><div class="faces" id="faces"></div><svg class="logo" overflow="visible" viewBox="0 0 354 154" role="img" aria-label="Battle Balls"><path d="M72.6 2.0L100.9 2.0L105.5 11.3L99.4 31.4L92.1 37.8L95.5 44.3L89.4 64.3L76.6 73.6L39.4 73.6ZM80.4 18.5L87.9 18.5L83.6 29.9L75.8 29.9ZM69.5 45.7L77.8 45.7L73.6 57.2L65.0 57.2ZM119.3 2.0L141.2 2.0L141.3 73.6L121.5 73.6L123.1 59.3L113.7 59.3L109.3 73.6L89.6 73.6ZM124.9 20.6L128.0 20.6L124.8 45.0L117.9 45.0ZM147.0 2.0L180.5 2.0L180.7 19.9L170.8 19.9L169.4 73.6L149.6 73.6L154.6 19.9L144.6 19.9ZM183.9 2.0L217.4 2.0L220.6 19.9L210.6 19.9L218.1 73.6L198.3 73.6L194.4 19.9L184.5 19.9ZM220.8 2.0L235.8 2.0L249.9 55.7L266.3 55.7L272.1 73.6L234.8 73.6ZM252.6 2.0L281.4 2.0L288.7 17.8L273.9 17.8L278.8 29.9L291.8 29.9L298.9 45.7L285.1 45.7L290.0 57.9L307.3 57.9L314.6 73.6L276.6 73.6ZM36.2 80.4L80.9 80.4L90.1 89.7L84.6 109.7L74.6 116.2L81.0 122.6L75.4 142.7L58.2 152.0L3.0 152.0ZM52.6 96.8L64.1 96.8L60.1 108.3L48.1 108.3ZM42.0 124.1L54.5 124.1L50.5 135.5L37.6 135.5ZM110.0 80.4L144.7 80.4L153.9 152.0L124.6 152.0L125.0 137.7L110.9 137.7L106.6 152.0L77.3 152.0ZM130.5 113.3L130.1 115.1L129.4 116.9L128.4 118.5L127.1 119.9L125.6 121.1L123.9 121.9L122.2 122.5L120.4 122.6L118.7 122.5L117.2 121.9L115.8 121.1L114.7 119.9L113.9 118.5L113.4 116.9L113.2 115.1L113.4 113.3L113.9 111.5L114.7 109.8L115.8 108.1L117.1 106.7L118.6 105.6L120.2 104.7L121.8 104.2L123.5 104.0L125.1 104.2L126.6 104.7L127.9 105.6L129.0 106.7L129.8 108.1L130.4 109.8L130.6 111.5ZM163.8 80.4L187.5 80.4L189.3 134.1L214.0 134.1L215.9 152.0L160.7 152.0ZM213.9 80.4L237.6 80.4L248.3 134.1L273.0 134.1L277.8 152.0L222.6 152.0ZM275.9 80.4L315.0 80.4L322.5 96.8L294.7 96.8L298.6 107.6L317.5 107.6L334.7 116.9L346.7 142.7L336.4 152.0L287.9 152.0L283.1 135.5L314.3 135.5L310.2 124.8L290.3 124.8L274.1 115.5L266.7 89.7Z" fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="2.7" stroke-linejoin="round"/></svg><p id="bestRun"></p>
 <button class="b go wide big" id="contBtn" hidden><svg class="gl"><use href="#g-skip"/></svg><span class="lb">Continue</span></button><div class="duo"><button class="b go" id="startBtn"><svg class="gl"><use href="#g-run"/></svg><span class="lb">New Run</span></button><button class="b" id="mpBtn"><svg class="gl"><use href="#g-multi"/></svg><span class="lb">Multiplayer</span></button></div>
@@ -870,7 +872,7 @@ function sellRelic(id){if(!G||!relicFree(1)||!has(id))return false;if(mpGuest())
   const v=relicSell(id),l=lvOf(id),bomb=id==='smoke'&&G.state==='fight'&&bossUp();dropRelic(id);G.points+=v;sfx('pick');
   if(bomb){rgSet('off',G.wave);G.rowOff=null;G.rowLock=0;if(G.rowWas){G.relics=G.rowWas;G.rowWas=null}announce('BOSS SKILL OFF','#8fe05a');for(const e of G.enemies)if(!e.dead){burst(e.x,e.y,'#b8c0cc',24,240);if(l>2)loseTurn(e)}}
   rowSave(sv=>{sv.points+=v;const k={maw:'maw',melt:'melt',rarecandy:'candy',secretstuff:'stuff',symbiote:'suit',starpower:'star',d20:'roll'}[id];sv.rg={...sv.rg,...(k?{[k]:0}:{}),...(bomb?{off:G.wave}:{})}});
-  updateTop();renderBuild();if(G.state==='loot'&&!simming){if(MP.on)mpScreen(true);else showLoot()}return true}
+  renderBuild();if(G.state==='loot'&&!simming){if(MP.on)mpScreen(true);else showLoot()}return true}
 /* bosses that attack the row. Madara shuffles it when his bar fills and locks it for two of your shots; the old order comes back when the fight ends */
 function rowShuffle(){if(G.relics.length<2)return;if(!G.rowWas)G.rowWas=[...G.relics];let g=0;const was=G.relics.join();do G.relics=shuffle(G.relics);while(G.relics.join()===was&&g++<8);G.rowLock=2;renderBuild.k='';announce('RELICS SHUFFLED','#ff6a55')}
 const rowBack=()=>{G.rowOff=null;G.rowLock=0;if(G.rowWas){G.relics=[...G.rowWas.filter(has),...G.relics.filter(x=>!G.rowWas.includes(x))];G.rowWas=null;renderBuild.k=''}};
@@ -1602,7 +1604,7 @@ function spawnWave(f){
   G.active=G.heroes[0];G.player=G.heroes[0];
   for(const h of G.heroes){if(h.char===3||h.char===10||h.char===18||h.char===26||Object.keys(h.skills).some(id=>perksOf(id)&&perksOf(id)[0]===PERK_SHIELD&&perkOn(h,id,1))){h.tagShield=1;h.shieldCd=0;h.shieldSrc=h.char===3?'sixeyes':h.char===10?'chief':h.char===18?'guardian':h.char===26?'gandalf':'perk'}}for(const e of[...G.heroes,...G.enemies]){calcSets(e);waveSkills(e);e.revives=reviveCount(e);e.hcx=skillLv(e,'horcrux')||skillLv(e,'darklord')?1:0;startTimers(e)}G.heroes.forEach(keepIn);G.enemies.forEach(keepIn);
   if(BM())startBounceWave();
-  saveRun();updateTop();renderBuild();renderEnemies();
+  saveRun();renderBuild();renderEnemies();
   if(f.arena!=='open'&&!f.boss)announce(ARENAS[f.arena].name.toUpperCase(),'#f6e7c4');
   if(f.boss){announce(f.boss.name.toUpperCase(),'#ff6a55');sfx('boss')}
 }
@@ -1621,7 +1623,7 @@ function tutStart(force){tutStep=(force||!store.get('tut')&&!MP.on)?0:-1;tutShow
 function saveRun(){if(MP.on||!G||G.state==='over')return;store.set('run',{at:G.state,hard:!!(G.fight&&G.fight.hard),luck:G.luck||0,picksLeft:G.picksLeft,pickNo:G.pickNo,rerolls:G.rerolls,seen:G.seen||[],relicPick:G.relicPick,loot:G.state==='loot'?G.loot:null,relics:G.relics,rl:G.rl,rf:G.rf,rp:G.rp||{},rg:G.rg||{},seed:G.seed,wave:G.wave,points:G.points,kills:G.kills,bossesDown:G.bossesDown,won:G.won||0,forkQ:G.forkQ||[],heroes:G.heroes.map(h=>({char:h.char,revived:h.charRevived,maxhp:h.maxhp,weapon:h.weapon,skills:h.skills,forks:h.forks||{}}))})}
 function restoreRun(){const sv=store.get('run');if(!sv||!sv.heroes)return false;newRun();G.rg=sv.rg||{};G.rl=sv.rl||{};G.rf=sv.rf||{};G.rp=sv.rp||{};G.seed=sv.seed;G.wave=sv.wave;G.points=sv.points;/* a save from before the six slots: retired relics and those past the sixth are paid back */{const L=sv.relics||[],ok=L.filter(id=>RELIC[id]);G.relics=ok.filter((id,n)=>finOf(id)==='ghost'||ok.slice(0,n).filter(x=>finOf(x)!=='ghost').length<ROW);G.points+=(L.length-G.relics.length)*Math.round(BAL.relic/2)}if(sv.relicPick)sv.relicPick=sv.relicPick.filter(id=>RELIC[id]);if(sv.relicPick&&!sv.relicPick.length)sv.relicPick=null;G.kills=sv.kills;G.bossesDown=sv.bossesDown;sv.heroes.forEach((sh,i)=>{const h=G.heroes[i];h.char=ACTIVE.includes(sh.char)?sh.char:STARTERS.find(c=>!sv.heroes.some((x,j)=>j<i&&x.char===c)&&!G.heroes.some((x,j)=>j<i&&x.char===c))??STARTERS[i%STARTERS.length];h.charRevived=sh.revived;h.maxhp=sh.maxhp;h.hp=sh.maxhp;h.weapon=sh.weapon;h.skills=sh.skills;h.forks=sh.forks||{}});G.won=sv.won||0;G.forkQ=sv.forkQ||[];
   /* closed in the shop or while choosing a fight: go back there. Closed in a fight: the same fight starts again */
-  if(sv.at==='loot'&&sv.loot){Object.assign(G,{state:'loot',luck:sv.luck,picksLeft:sv.picksLeft,pickNo:sv.pickNo,rerolls:sv.rerolls,seen:sv.seen,relicPick:sv.relicPick,loot:sv.loot});if(G.loot.length>4||G.loot.some(i=>i.type==='relic'&&!RELIC[i.relic])){G.loot=makeLoot()}freshRelics();L={sel:0,rep:null,tab:'loot',hero:null};updateTop();showLoot()}
+  if(sv.at==='loot'&&sv.loot){Object.assign(G,{state:'loot',luck:sv.luck,picksLeft:sv.picksLeft,pickNo:sv.pickNo,rerolls:sv.rerolls,seen:sv.seen,relicPick:sv.relicPick,loot:sv.loot});if(G.loot.length>4||G.loot.some(i=>i.type==='relic'&&!RELIC[i.relic])){G.loot=makeLoot()}freshRelics();L={sel:0,rep:null,tab:'loot',hero:null};showLoot()}
   else if(sv.at==='next'){G.wave--;makeNext();showNext()}
   else if(sv.wave>1){seedR(G.seed+'/next'+G.wave+(sv.hard?'h':'n'));spawnWave(genFight(G.wave,!!sv.hard))}else spawnWave();return true}
 function newRun(daily,chars,pv){
@@ -1865,7 +1867,7 @@ function waveClear(){
   for(const p of G.heroes){p.maxhp+=Math.round(BAL.hpPerWave*(isLegend(p)?BAL.legHp:1));if(simming){p.hp=p.maxhp;p.dead=false}p.away=false;p.vx=p.vy=0}
   G.picksLeft=BAL.picks;G.pickNo=0;L={sel:0,rep:null,tab:'loot',hero:null};G.rerolls=0;G.luck=G.fight.hard||G.fight.boss?1:0;
   if(G.fight.boss){seedR(G.seed+'/relic'+G.wave);G.relicPick=bossRelics()}
-  G.loot=makeLoot();updateTop();renderBuild();
+  G.loot=makeLoot();renderBuild();
   if(!simming)setTimeout(()=>{if(G&&G.state==='loot'){formUp();if(MP.on)mpScreen(true);else showLoot()}},0);
 }
 /* skills already spent on a fusion are never offered again */
@@ -2007,14 +2009,14 @@ function showLoot(){if(FS!=null)return;
   sheet.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{RSel=b.dataset.rl;relicInfo()});
   $('takeBtn').onclick=()=>{const n=L.sel,q=L.rep;if(it.type==='relic'&&!canTake(it.relic,it.fin))return relicInfo();if(chooseLoot(n,q)&&G.state==='loot'){fresh();showLoot()}};
 $('rerollBtn').onclick=()=>{if(reroll()){fresh();showLoot()}};$('skipBtn').onclick=()=>{if(!mpGuest())fresh();skipPick()};$('fuBtn').onclick=()=>{L.tab='fusions';L.fu=null;L.fuH=null;showLoot()};
-  $('lootOv').classList.add('show');updateTop();renderBuild();
+  $('lootOv').classList.add('show');renderBuild();
 }
 /* a boss drops one relic of three, free */
 /* 'wp' takes 50 WP instead */
 /* the shop is dealt before the boss relic is taken, so a card for a relic that is now at its top level is dealt again */
 function freshRelics(){(G.loot||[]).forEach((i,n)=>{if(i.type!=='relic'||!has(i.relic)||lvOf(i.relic)<topOf(i.relic))return;let it,g=0;do it=mkItem('relic');while(g++<40&&(has(it.relic)&&lvOf(it.relic)>=topOf(it.relic)||G.loot.some(o=>itemKey(o)===itemKey(it))));G.loot[n]=it;if(G.seen)G.seen.push(itemKey(it))})}
 function takeRelic(id){if(id==='wp')G.points+=relicSkip();else{if(!canTake(id))return;gainRelic(id);freshRelics();reveal('relic',id+'@'+lvOf(id),2)}G.relicPick=null;sfx('fuse');showLoot()}
-function showRelics(){saveRun();const sheet=$('lootSheet');updateTop();sheet.className='sheet fs';sheet.classList.add('nar');tint(sheet,'#6a5fc0');sheet.innerHTML=`${head(`Wave ${G.wave} won`,'Boss relic',wpTag())}<p>${rowFull()?'Choose one, free. Your row is full, so a new relic needs a slot: sell one first.':'Choose one, free. A copy raises the level of the one you hold.'}</p>${G.relicPick.map(id=>`<button class="rpick" data-r="${id}">${relicBox(RELIC[id],has(id)?lvOf(id)+1:1,'',1)}${has(id)||canTake(id)?'':'<div class="chg no">No free slot</div>'}</button>`).join('')}<div class="acts two"><button class="b" data-r="wp">Take ${relicSkip()} WP instead</button><button class="b" id="reBtn">${gl('relic')}<span>Relics<small>${rowUsed()} of ${ROW}</small></span></button></div>`;$('reBtn').onclick=relicInfo;
+function showRelics(){saveRun();const sheet=$('lootSheet');sheet.className='sheet fs';sheet.classList.add('nar');tint(sheet,'#6a5fc0');sheet.innerHTML=`${head(`Wave ${G.wave} won`,'Boss relic',wpTag())}<p>${rowFull()?'Choose one, free. Your row is full, so a new relic needs a slot: sell one first.':'Choose one, free. A copy raises the level of the one you hold.'}</p>${G.relicPick.map(id=>`<button class="rpick" data-r="${id}">${relicBox(RELIC[id],has(id)?lvOf(id)+1:1,'',1)}${has(id)||canTake(id)?'':'<div class="chg no">No free slot</div>'}</button>`).join('')}<div class="acts two"><button class="b" data-r="wp">Take ${relicSkip()} WP instead</button><button class="b" id="reBtn">${gl('relic')}<span>Relics<small>${rowUsed()} of ${ROW}</small></span></button></div>`;$('reBtn').onclick=relicInfo;
   sheet.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>b.dataset.r==='wp'||canTake(b.dataset.r)?takeRelic(b.dataset.r):relicInfo());$('lootOv').classList.add('show');$('lootOv').scrollTop=0;renderBuild()}
 /* every recipe, closest to ready first */
 function showFusions(){
@@ -2032,7 +2034,7 @@ function showFusions(){
   sheet.querySelectorAll('[data-fh]').forEach(b=>b.onclick=()=>{L.fu=f.id;L.fuH=+b.dataset.fh;showLoot()});
   sheet.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{L.fu=b.dataset.fu;L.fuH=null;showLoot()});
   $('fuAll').onclick=()=>{L.fuAll=!L.fuAll;showLoot()};$('fuBack').onclick=()=>{L.tab='loot';L.rep=null;L.hero=null;showLoot()};/* fusions are bought as shop cards; this screen is recipes only */
-  $('lootOv').classList.add('show');updateTop();renderBuild();
+  $('lootOv').classList.add('show');renderBuild();
 }
 function reroll(){const c=rerollCost();if(G.points<c)return false;G.points-=c;G.rerolls++;if(rmax('d20')>2)rgSet('roll',Math.min(15,rg('roll')+1));G.loot=makeLoot();sfx('pick');return true}
 function chooseLoot(idx,replace){
@@ -2066,7 +2068,7 @@ const kindName=e=>e.boss?e.boss.name:e.clone?'Clone':(e.kind==='tank'?'Tank ':e.
 const DMG_NAME={Weapon:'Weapon hits',Collision:'Crashes',chartag:'Tag skills',crimson:'King Crimson',Boss:'Boss attack'};
 const enemyIds=e=>[...new Set([...Object.keys(e.skills),...((G.wave>=3||e.elite)&&!e.clone?[e.weapon.skill]:[])])];
 function showNext(){if((G.forkQ||[]).length)return showFork();
-  const sheet=$('lootSheet');saveRun();updateTop();sheet.className='sheet fs wd';
+  const sheet=$('lootSheet');saveRun();sheet.className='sheet fs wd';
   tint(sheet,G.next[0].boss?'#b0302c':BLUE);sheet.innerHTML=`${head(`Wave ${G.wave}`,G.next.length>1?'Pick a fight':'Boss fight',wpTag())}<div class="cards fights">${G.next.map((f,i)=>`<div class="fight ${f.hard||f.boss?'hard':''}"><div class="fh"><div><h3>${f.boss?f.boss.name:f.hard?'Hard':'Normal'}</h3><span class="hint">${f.boss?'Better loot':f.hard?`Better loot, +${BAL.hardWP} WP`:'Standard loot'}</span></div><button class="b ${G.next.length>1?'':'go'}" data-f="${i}">Fight</button></div><div class="st">${ARENAS[f.arena].name}: ${(BM()?BARENA[f.arena]:ARENAS[f.arena].tip.toLowerCase())}</div>${f.boss?`<div class="down">${bossTip(f.boss)}</div>`:''}<div class="el">${f.enemies.map((e,n)=>`<button class="es" data-e="${i}-${n}"><img src="${iconOrb(e)}" alt=""><span><b>${kindName(e)}</b><span class="l1"><span>${e.maxhp} hp<span class="dg">, ${e.weapon.dmg} dmg</span></span><span class="ei">${enemyIds(e).slice(0,4).map(id=>`<img src="${iconFor(id)}" alt="${SKILL[id].name}">`).join('')}${enemyIds(e).length>4?'+'+(enemyIds(e).length-4):''}</span></span></span></button>`).join('')}</div></div>`).join('')}</div>`;
   sheet.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>startFight(+b.dataset.f));
   sheet.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const[i,n]=b.dataset.e.split('-');enemyInfo(G.next[i].enemies[n])});$('lootOv').classList.add('show');$('lootOv').scrollTop=0;
@@ -2856,12 +2858,6 @@ function draw(){
 }
 const g2=t=>t.length>17?1:2;
 /* ---------- HUD ---------- */
-function updateTop(){
-  if(!G)return;if(FS!=null)return;$('points').textContent=G.points;$('battleLabel').textContent=G.pv?'ROUND '+G.pv.round:(G.won?'ENDLESS ':'WAVE ')+G.wave;
-  if(G.pv){const h=Array.from({length:PV_ROUNDS},(_,i)=>`<i class="${i+1<G.pv.round?'done':i+1===G.pv.round?'now':''}"></i>`).join('');if(h!==updateTop.h)$('path').innerHTML=updateTop.h=h;return}
-  const st=Math.floor((G.wave-1)/5)*5+1;
-  const h=[0,1,2,3,4].map(i=>`<i class="${st+i<G.wave?'done':st+i===G.wave?'now':''} ${i===4?'boss':''}">${i===4?`<img src="${IC.skull}" alt="Boss">`:''}</i>`).join('');if(h!==updateTop.h)$('path').innerHTML=updateTop.h=h;
-}
 function counterTxt(e,id){if(id==='char')return'on';const s=SKILL[id],cd=e.cds[id]||0;return id==='sharingan'&&cd>0?'on':cd>0?(BM()?'CD '+Math.ceil(cd):Math.ceil(cd)+'s'):BM()&&isTap(id)&&e===G.active&&G.phase==='aim'&&mpMine(e)?(G.arm===id?'ARMED':'TAP'):s.need?`${Math.floor(e.counters[id]||0)}/${needOf(e,id)}`:id==='secondwind'||id==='undying'?(e.revives>0?'x'+e.revives:'used'):id==='horcrux'?(e.hcx>0?'x1':'used'):id==='zenkai'&&e.zen?'+'+e.zen:s.cat==='Passive'?'On':'Ready'}
 const cdPct=(e,id)=>{if(id==='char')return 0;const s=SKILL[id],cd=e.cds[id]||0;return s.cd&&cd>0?Math.min(100,cd/(BM()?cdTurns(e,id):s.cd)*100):0};
 /* the build row is built once per change and then only patched, so a tap is never lost to a redraw */
@@ -2880,10 +2876,11 @@ function renderBuild(){
 }
 /* bounce mode: the turn order strip. One chip per coming turn, keyed by orb and turn number, so chips slide when the order changes */
 const chipEl=new Map();
+const SEATS=7;
 function renderOrder(){const box=$('enemyBuild');if(renderEnemies.k!=='order'){renderEnemies.k='order';box.className='order';box.innerHTML='';chipEl.clear()}
-  const L=turnOrder(8),seen=new Set(),first=new Set();L.forEach(({e,k},i)=>{const me=isHero(e),key=[G.wave,e.id,k,me?'h'+e.char:e.sprite,e.letter].join('/');seen.add(key);let b=chipEl.get(key);
-    if(!b){b=document.createElement('button');b.className='tc '+(me?'me':'foe');b.dataset.id=e.id;b.setAttribute('aria-label',me?heroName(e):kindName(e)+' '+e.letter);if(me)b.style.setProperty('--hc',heroCol(e));b.innerHTML=`<img src="${iconOrb(e)}" alt=""><em>${e.pl!=null?e.pl+1:me?e.hero+1:e.letter}</em><span class="hp"><i></i></span><b></b>`;b.style.left='100%';b.style.transition='none';box.appendChild(b);b.style.left=i*12.5+'%';b.offsetWidth;b.style.transition='';chipEl.set(key,b)}
-    b.style.left=i*12.5+'%';b.classList.toggle('on',i===0);b.querySelector('.hp i').style.width=clamp(e.hp/e.maxhp*100,0,100)+'%';
+  const L=turnOrder(SEATS),seen=new Set(),first=new Set();L.forEach(({e,k},i)=>{const me=isHero(e),key=[G.wave,e.id,k,me?'h'+e.char:e.sprite,e.letter].join('/');seen.add(key);let b=chipEl.get(key);
+    if(!b){b=document.createElement('button');b.className='tc '+(me?'me':'foe');b.dataset.id=e.id;b.setAttribute('aria-label',me?heroName(e):kindName(e)+' '+e.letter);if(me)b.style.setProperty('--hc',heroCol(e));b.innerHTML=`<img src="${iconOrb(e)}" alt=""><em>${e.pl!=null?e.pl+1:me?e.hero+1:e.letter}</em><span class="hp"><i></i></span><b></b>`;b.style.left='100%';b.style.transition='none';box.appendChild(b);b.style.left=i*100/SEATS+'%';b.offsetWidth;b.style.transition='';chipEl.set(key,b)}
+    b.style.left=i*100/SEATS+'%';b.classList.toggle('on',i===0);b.querySelector('.hp i').style.width=clamp(e.hp/e.maxhp*100,0,100)+'%';
     const nx=!first.has(e)&&(i>0||G.phase==='aim'||G.phase==='foeAim');if(i>0)first.add(e);const s=i>0&&nx&&e.shift&&G.time-e.shift.t<1.6?e.shift.d:0;b.classList.toggle('up',s>0);b.classList.toggle('dn',s<0);b.querySelector('b').textContent=s>0?'UP':s<0?'DOWN':''});
   for(const[k,b]of chipEl)if(!seen.has(k)){chipEl.delete(k);b.classList.add('gone');setTimeout(()=>b.remove(),simming?0:300)}}
 const speedTxt=e=>{const d=delayOf(e);return d<=120?'Fast: acts often.':d>=280?'Slow: acts rarely.':'Acts between your heroes.'};
@@ -2915,11 +2912,11 @@ function frame(ts){
 }
 function stepFrame(raw){
   if(G&&started&&!paused&&(!MP.on||MP.host&&MP.online&&!MP.pick)){
-    if(G.state==='fight'){if(G.stop>0)G.stop-=raw;else{acc+=raw*speedMul;while(acc>=STEP&&G.state==='fight'){acc-=STEP;tick(STEP);if(G.stop>0&&speedMul>1)G.stop=0}}hud-=raw;if(hud<=0){hud=.2;renderBuild();renderEnemies();updateTop()}}
+    if(G.state==='fight'){if(G.stop>0)G.stop-=raw;else{acc+=raw*speedMul;while(acc>=STEP&&G.state==='fight'){acc-=STEP;tick(STEP);if(G.stop>0&&speedMul>1)G.stop=0}}hud-=raw;if(hud<=0){hud=.2;renderBuild();renderEnemies()}}
     else stepFx(raw)}
   if(MP.on){mpPulse();if(mpGuest()&&MP.cur)mpGuestStep(raw);if(MP.started)mpAimShare();if(MP.host)mpBroadcast()}
 }
-function setPause(v){paused=v;$('pauseBtn').innerHTML=`<img class="ic" src="${v?IC.play:IC.pause}" alt="">`}
+function setPause(v){paused=v;$('pauseBtn').innerHTML=`${v?`<img class="ic" src="${IC.play}" alt="">`:gl('set')}`}
 
 
 /* archive: only skills and weapons you have chosen before are revealed */
@@ -2937,7 +2934,7 @@ let cxTab=0,cxN=[];const CX=[['Skills','codexGrid','Learned from cards in the sh
 function cxShow(t,n=cxN){cxTab=t;cxN=n;$('cxTabs').innerHTML=CX.map((c,i)=>`<button class="b ${i===t?'on':''}" data-cx="${i}">${c[0]}<small>${n[i]}</small></button>`).join('');$('cxNote').textContent=CX[t][2];CX.forEach((c,i)=>$(c[1]).hidden=i!==t);$('cxTabs').querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>cxShow(+b.dataset.cx))}
 const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};document.addEventListener('pointerdown',audio);
 $('tutSkip').onclick=()=>tutEnd();$('startBtn').onclick=()=>heroSelect(c=>{store.set('run',null);newRun(false,c)});$('contBtn').onclick=()=>restoreRun();
-$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>${MP.on?'Room '+MP.code:'Paused'}</h3><div class="pm">${MP.on&&MP.host?`<button class="b" id="pmHold">${paused?'Carry on':'Pause for everyone'}</button>`:''}<button class="b" id="pmSet">Settings</button><button class="b" id="pmCodex">Archive</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">${MP.on?'Leave room':'Quit run'}</button>${MP.on&&MP.host?'<button class="b" id="pmEnd">End this run</button>':''}</div>`);if(MP.on&&MP.host){$('pmHold').onclick=()=>{closeInfo();setPause(!paused)};$('pmEnd').onclick=()=>{closeInfo();setPause(false);gameOver()}}$('infoClose').textContent=MP.on?'Close':'Resume';$('pmCodex').onclick=openCodex;$('pmSet').onclick=()=>showSettings();$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
+$('pauseBtn').onclick=()=>{if(!started||!G||G.state!=='fight')return;info(`<h3>${MP.on?'Room '+MP.code:'Paused'}</h3><div class="st">${G.pv?'Round '+G.pv.round:`${G.won?'Endless wave':'Wave'} ${G.wave}, ${G.points} WP`}</div><div class="pm">${MP.on&&MP.host?`<button class="b" id="pmHold">${paused?'Carry on':'Pause for everyone'}</button>`:''}<button class="b" id="pmSet">Settings</button><button class="b" id="pmCodex">Archive</button><button class="b" id="pmTut">Replay tutorial</button><button class="b" id="pmQuit">${MP.on?'Leave room':'Quit run'}</button>${MP.on&&MP.host?'<button class="b" id="pmEnd">End this run</button>':''}</div>`);if(MP.on&&MP.host){$('pmHold').onclick=()=>{closeInfo();setPause(!paused)};$('pmEnd').onclick=()=>{closeInfo();setPause(false);gameOver()}}$('infoClose').textContent=MP.on?'Close':'Resume';$('pmCodex').onclick=openCodex;$('pmSet').onclick=()=>showSettings();$('pmTut').onclick=()=>{closeInfo();tutStart(true)};$('pmQuit').onclick=()=>{closeInfo();menu()}};
 $('speedBtn').onclick=()=>{if(mpGuest())return info('<h3>Game speed</h3><p>The host sets the speed in a room, so everyone sees the same fight.</p>');speedMul=speedMul%3+1;SET.speed=speedMul;saveSet();$('speedBtn').textContent='x'+speedMul};
 let codexP=false;const openCodex=()=>{fillCodex();codexP=!MP.on&&!paused&&started&&G&&G.state==='fight';if(codexP)setPause(true);$('codexOv').classList.add('show')};
 $('codexBtn').onclick=openCodex;$('codexClose').onclick=()=>{$('codexOv').classList.remove('show');if(codexP)setPause(false)};
@@ -3214,7 +3211,7 @@ function mpApply(p,quiet){if(!mpGuest())return;const s=p.s,c=MP.cur,wasKey=mpTur
   MP.cur={e:p.e,n:p.n,at:p.at,time:G.time,phT:G.phT,pos,rate:c&&p.at>c.at?clamp((G.time-c.time)/((p.at-c.at)/1000),0,3):1};
   if(mpTurnKey()+G.phase!==wasKey){G.arm=null;G.aimU=null;MP.view=null;renderBuild.k=''}
   for(const[n,L]of p.fx||[]){if(n<=MP.fxSeen)continue;MP.fxSeen=n;if(quiet)continue;for(let[f,...a]of L){if(f==='to'){if(a[0]!==mySeat())continue;[,f,...a]=a}const v=a.map(q=>dec(q,by));if(f==='sfx'&&!MP.tv&&mpPlayers().some(p=>p.tv))continue;if(MP_PLAY[f]&&!v.some((q,i)=>q===null&&a[i]))MP_PLAY[f](...v)}}
-  updateTop();renderBuild();renderEnemies();mpScreen()}
+  renderBuild();renderEnemies();mpScreen()}
 /* between two updates orbs move in a straight line from one to the next. With none waiting they roll on for a moment */
 function mpGuestStep(dt){const rc=mpNow()-(MP.off||0)-clamp(110+MP.jit*1.2,120,450);while(MP.q.length&&MP.q[0].at<=rc)mpApply(MP.q.shift());if(!G||!started||MP.pick)return;stepFx(dt);
   const A=MP.cur,B=MP.q[0]&&MP.q[0].s.g?MP.q[0]:null,el=clamp((rc-A.at)/1000,0,1.5);if(!A.pos)return;if(B&&!B.pos){B.pos={};for(const k of['heroes','enemies','clones'])for(const o of B.s[k])B.pos[o.id]=o}
@@ -3227,7 +3224,7 @@ function mpGuestStep(dt){const rc=mpNow()-(MP.off||0)-clamp(110+MP.jit*1.2,120,4
 /* turn a received picture back into a running game */
 function mpResume(s){G=null;mpBuild(s);uid=Math.max(uid,...[...G.heroes,...G.enemies,...G.clones,...G.next.flatMap(f=>f.enemies)].map(e=>e.id+1));seedR(G.seed+'/resume'+G.wave+'-'+(G.turns||0));
   Object.assign(G,{scheduled:[],pairs:{},chain:null,mover:null,phaseDone:0,time0:G.time,arm:null,aimU:null,stop:0});for(const e of[...G.heroes,...G.enemies,...G.clones]){calcSets(e);e.hitCd={}}
-  acc=0;setPause(false);renderBuild.k='';updateTop();renderBuild();renderEnemies()}
+  acc=0;setPause(false);renderBuild.k='';renderBuild();renderEnemies()}
 /* ---- one screen for everyone: the same shop and fight choice, open to the player whose pick it is */
 function mpScreen(force){if(!MP.on||!MP.started||FS!=null)return;if(G&&G.pv&&!MP.pick)return ffaScreen(force);const over=G&&!MP.pick&&G.state==='over',k=MP.pick?'pick'+mpStep()+MP.by:!G?'':G.state==='fight'?'fight':[mpStep(),MP.by,G.points].join();if(k===MP.screen&&!force)return;const step=mpStep();MP.screen=k;
   $('startOv').classList.remove('show');$('mpOv').classList.remove('show');document.body.classList.toggle('tv',MP.tv);if(!over)$('overOv').classList.remove('show');
@@ -3311,7 +3308,7 @@ function ffaEnd(){const V=G.pv,when=s=>{const o=V.out.find(q=>q[0]===s);return o
   order.forEach((s,k)=>{const P=V.P[s];P.pts+=V.n-k;P.wins+=k?0:1;P.all+=P.dmg;wp[s]=pvUp(BAL.pvWP[V.n-2][k])});const top=pvTop(),back=V.P.map(p=>pvUp(Math.min(BAL.pvBackMax,BAL.pvBack[V.n-2]*(top-p.pts))));V.log.push({place:V.P.map((_,s)=>order.indexOf(s)+1),wp,ko:V.P.map(p=>p.ko),kw:V.P.map(p=>p.kw),back});
   for(const h of G.heroes){h.maxhp+=Math.round(BAL.pvHp*(isLegend(h)?BAL.legHp:1));h.away=false;h.vx=h.vy=0;if(simming){h.hp=h.maxhp;h.dead=false}}
   V.P.forEach((P,s)=>asP(s,()=>{if(!last)G.points+=wp[s]+back[s];G.picksLeft=BAL.picks;G.pickNo=G.rerolls=0;G.luck=0;G.relicPick=null;if(!last)G.loot=makeLoot();P.done=0}));
-  L={sel:0,rep:null,tab:'loot',hero:null};updateTop();renderBuild();
+  L={sel:0,rep:null,tab:'loot',hero:null};renderBuild();
   if(!simming)setTimeout(()=>{if(G&&G.pv&&G.state!=='fight'){G.clones=[];for(const h of G.heroes)Object.assign(h,{hp:h.maxhp,dead:false,rail:null,r:h.baseR});ffaForm();mpScreen(true)}},0)}
 waveClear=(f=>()=>G.pv?ffaEnd():f())(waveClear);
 /* one pick used. With none left this player is ready; the next round starts when all are */
@@ -3352,7 +3349,7 @@ function ffaBoard(){const V=G.pv,me=mySeat(),over=G.state==='over',log=V.log[V.l
 tick=(f=>dt=>G.pv?asP(((G.phase!=='aim'&&G.actor)||G.active||{}).pl,()=>f(dt)):f(dt))(tick);
 const byPl=f=>(e,...a)=>G&&G.pv&&e?asP(e.pl,()=>f(e,...a)):f(e,...a);
 damage=byPl(damage);kill=byPl(kill);weaponHit=byPl(weaponHit);onCollide=byPl(onCollide);onBounce=byPl(onBounce);triggerSkill=byPl(triggerSkill);fireCharTag=byPl(fireCharTag);unitStart=byPl(unitStart);unitEnd=byPl(unitEnd);shootOrb=byPl(shootOrb);
-renderBuild=(f=>()=>{if(FS!=null)return;if(G&&G.pv)asP(viewSeat(),f);else f()})(renderBuild);updateTop=(f=>()=>{if(G&&G.pv)asP(viewSeat(),f);else f()})(updateTop);relicInfo=(f=>()=>{if(FS!=null)return;if(G&&G.pv)asP(viewSeat(),f);else f()})(relicInfo);layoutSigns=(f=>()=>{if(G&&G.pv)asP(viewSeat(),f);else f()})(layoutSigns);
+renderBuild=(f=>()=>{if(FS!=null)return;if(G&&G.pv)asP(viewSeat(),f);else f()})(renderBuild);relicInfo=(f=>()=>{if(FS!=null)return;if(G&&G.pv)asP(viewSeat(),f);else f()})(relicInfo);layoutSigns=(f=>()=>{if(G&&G.pv)asP(viewSeat(),f);else f()})(layoutSigns);
 /* ---------- menu motion (31 Dec 2026, Joshua) ----------
    Menus are redrawn whole on every tap, so this watches them instead of being called: an overlay that opens or closes gets .mv-in or .mv-out, and a
    redrawn sheet gets .mv-swap (another screen), .mv-deal (new cards) or .mv-pick (another card chosen). A redraw that changes none of these stays still */
@@ -3385,7 +3382,7 @@ if(q.has('auto')){newRun();if(q.has('wave')){G.wave=+q.get('wave');spawnWave()}
       out.rail={rode,exitV,x:Math.round(h.x),y:Math.round(h.y),len:Math.round(path.len)}}
     out.errs=window.__errs;window.__elem=out;document.title='ELEM '+JSON.stringify(out)}
   if(q.has('demo')){for(const s of['gear5','sharingan','infinity','haki'])addSkill(G.player,s,2);G.player.weapon=makeWeapon(3,3);calcSets(G.player);G.rubberAll=9;G.rubberBy=G.player;G.rubberDmg=8;G.player.rubber=9;renderBuild()}
-  if(q.has('sim')){simming=true;for(let i=0;i<+q.get('sim')*60&&G.state==='fight';i++)tick(STEP);simming=false;renderBuild();renderEnemies();updateTop();if(G.state==='loot')showLoot()}
+  if(q.has('sim')){simming=true;for(let i=0;i<+q.get('sim')*60&&G.state==='fight';i++)tick(STEP);simming=false;renderBuild();renderEnemies();if(G.state==='loot')showLoot()}
   if(q.has('seed')){G.seed=q.get('seed');G.wave=1;G.points=0;G.kills=0;spawnWave()}
   if(q.has('bot')){simming=true;const stop=q.get('stop')||'',log=[];let lastWave=0;
     for(let i=0;i<(+q.get('bot')||120)*60;i++){
@@ -3403,7 +3400,7 @@ if(q.has('auto')){newRun();if(q.has('wave')){G.wave=+q.get('wave');spawnWave()}
         if(t)playerShoot(Math.atan2(t.y-h.y,t.x-h.x)+Math.sin(i)*.06,.92);else playerShoot(-Math.PI/2,.8);continue}
       tick(STEP)}
     simming=false;window.__bot={dealt:G.dealt,relics:G.relics,rl:G.rl,rf:G.rf,rg:G.rg,charTagFired:G.charTagFired||0,parries:G.parries||0,won:!!G.won,forks:G.heroes.map(h=>h.forks||{}),state:G.state,wave:G.wave,points:G.points,kills:G.kills,tagCount:G.tagCount||0,tagFired:G.tagFired||0,slots:slotsAt(G.wave),heroes:G.heroes.map(h=>({hp:Math.round(h.hp),maxhp:h.maxhp,weapon:h.weapon.name,rarity:h.weapon.rarity,skills:h.skills,dead:h.dead,x:Math.round(h.x),y:Math.round(h.y)})),foes:G.enemies.map(e=>Math.round(e.hp)),log,errs:window.__errs};
-    document.title='BOT '+JSON.stringify(window.__bot);renderBuild();renderEnemies();updateTop();if(G.state==='loot')showLoot();if(G.state==='next')showNext();if(q.has('click')){const el=$(q.get('click'));if(el)el.click()}if(q.has('over')&&G.state==='over'){G.state='fight';gameOver()}}
+    document.title='BOT '+JSON.stringify(window.__bot);renderBuild();renderEnemies();if(G.state==='loot')showLoot();if(G.state==='next')showNext();if(q.has('click')){const el=$(q.get('click'));if(el)el.click()}if(q.has('over')&&G.state==='over'){G.state='fight';gameOver()}}
   if(q.has('fuseshop')){const h=G.heroes[0],f=FUSIONS[0];h.skills[f.from[0]]=3;h.skills[f.from[1]]=2;calcSets(h);G.points=500;waveClear();
     G.loot[0]={type:'skill',skill:f.id,rarity:4,levels:2};L={sel:0,rep:null,tab:'loot',hero:0};showLoot();
     window.__fuse={card:f.name,verdict:verdict(G.loot[0],h),price:priceOf(G.loot[0],h)};document.title='FUSE '+JSON.stringify(window.__fuse)}
