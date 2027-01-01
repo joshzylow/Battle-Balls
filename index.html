@@ -171,7 +171,7 @@ i.ar,i.pl{display:inline-block;flex:none;width:0.9rem;height:1rem;background:#ff
 .mpin{width:100%;background:#0a0c13;color:#fff;border:0.1rem solid #ffffff73;border-radius:0.4rem;font:600 2rem/1.1 SS;padding:0.9rem 1rem;min-width:0;min-height:4.4rem}.join{display:grid;grid-template-columns:1fr auto;gap:0.8rem;align-items:center}.join .b{padding:0 2.4rem;min-height:4.6rem}#mpCodeIn{text-transform:uppercase;letter-spacing:0.3rem}
 .code{font:italic 900 4.4rem/1.1 EX;color:#ffd98c;letter-spacing:0.5rem;text-align:center}.mpp{display:grid;gap:0.6rem;background:#12141fd9;box-shadow:inset 0 0 0 0.1rem #ffffff40;padding:0.8rem 1.1rem}.mpp.me{box-shadow:inset 0 0 0 0.2rem #fff}.units{display:flex;flex-wrap:wrap;gap:0.5rem}.unit{border:0;border-radius:0.4rem;background:#ffffff1f;color:#fff;padding:0.4rem 1.1rem;line-height:1;min-height:4.4rem}.unit.foe{background:#7a2a2a}.unit:disabled{cursor:default}
 .mpclk{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}.mpby{background:#ffd98c;color:#15161c;font:700 1.5rem/1.2 SS;border-radius:1.2rem;padding:0.1rem 0.9rem;white-space:nowrap}.ro .b:not(#reBtn):not(#pickCancel),.ro .cds .tile,.ro .rpick{cursor:default}.ro .b.go{opacity:.6}
-.mpjoin{display:flex;gap:1.4rem;align-items:center;justify-content:center;text-align:center}.qr{width:11rem;height:11rem;flex:none}.mplist{display:grid;gap:0.7rem}
+.mpjoin{display:flex;gap:1.4rem;align-items:center;justify-content:center;text-align:center}.qr{width:11rem;height:11rem;flex:none}.mplist{display:grid;gap:0.7rem}.orbs img.ch{position:static;filter:none}.orbs.pw{position:static;display:flex;flex-direction:row}[hidden]{display:none!important}
 /* small things keep a thumb-sized press area without taking more room */
 #build .slot,.lrow .slot,.rst{position:relative}#heroLab{overflow:visible!important}#build .slot::after,.lrow button.slot::after,.rst::after{content:'';position:absolute}#build .slot::after{inset:-0.8rem -0.1rem -0.4rem}.lrow button.slot::after{inset:-0.6rem -0.28rem}.rst::after{inset:-0.6rem 0 -0.8rem}
 /* reward reveals: over the next screen, never in its way for long, gone at a tap */
@@ -2284,8 +2284,7 @@ function unitStart(e){G.turns=(G.turns||0)+1;
   for(const o of G.enemies)if(o.boss&&!o.dead)o.wpA=(o.wpA||0)+2.2+R()*.8;/* weak point jumps sides each overall turn */
   if(G.arena.jail&&G.turns%3===0)announce(jailLocked()?'JAIL LOCKED':'JAIL OPEN',jailLocked()?'#ff6a55':'#8fe05a');
   const o0=G.pv?BAL.pvOver:100,ot=Math.floor((G.turns-o0)/(G.pv?4:9));G.rage=ot>0?1+ot*.2:1;if(G.turns===o0)announce('OVERTIME','#ff6a55');
-  const sonic=G.heroes.find(h=>h.char===8&&!h.dead);
-  if(sonic&&G.turns%5===0){sonic.at-=50;floatText(sonic.x,sonic.y-sonic.r-20,'GOTTA GO FAST','#7fd0f5');burst(sonic.x,sonic.y,'#7fd0f5',12,160)}
+  if(G.turns%5===0)for(const sonic of G.heroes.filter(h=>h.char===8&&!h.dead)){sonic.at-=50;floatText(sonic.x,sonic.y-sonic.r-20,'GOTTA GO FAST','#7fd0f5');burst(sonic.x,sonic.y,'#7fd0f5',12,160)}
   const T=TURN_S/2;
   if(G.rubberAll>0)G.rubberAll=Math.max(0,G.rubberAll-T);
   for(const k of['ice','frozen','slow'])if(G[k]&&(G[k].t-=T)<0)G[k]=null;
@@ -2975,15 +2974,15 @@ function heroSelect(done){
     heroSheet(picked,offers,c=>{picked.push(c);sfx('pick');show()},()=>{$('pickOv').classList.remove('show');if(!started)$('startOv').classList.add('show');else if(G&&G.state==='over')$('overOv').classList.add('show')})};
   $('startOv').classList.remove('show');$('overOv').classList.remove('show');/* it lies above the hero pick */show();}
 let pickAt='',pickSel=0;
-function heroSheet(picked,offers,choose,back){const F=MP.on&&MP.pick&&MP.pick.ffa?MP.pick:null,n=picked.length,wi=['Super Mushroom','Vibranium Shield','Master Sword'].map(w=>THEMED.findIndex(t=>t.name===w)),key=picked+'/'+offers;if(pickAt!==key){pickAt=key;pickSel=0}
+function heroSheet(picked,offers,choose,back,V){const n=picked.length,wi=['Super Mushroom','Vibranium Shield','Master Sword'].map(w=>THEMED.findIndex(t=>t.name===w)),key=V?V.key:picked+'/'+offers;if(pickAt!==key){pickAt=key;pickSel=0}
     const i=offers[pickSel],C=CHARS[i],T=CHAR_TAG[i],sh=$('pickSheet');tint(sh,OWN[i]);
-    sh.innerHTML=`${head(F?`${esc(F.names[F.order[n]])}, hero ${F.order.slice(0,n).filter(x=>x===F.order[n]).length+1} of 2`:`Choose hero ${n+1} of 3`,C.name,`<button class="cir" id="pickCancel" aria-label="${MP.on?'Leave':'Back'}">${gl('back')}</button>`)}
-    <div class="ph">${RINGS}<img class="ch" src="${ICONS.chars[i]}" alt=""><div class="orbs">${F?F.order.map((s,k)=>s===F.order[n]&&[s,k]).filter(Boolean).map(([s,k],j)=>`<span class="${k===n?'on':''}" style="--h:${PCOL[s]}"><img class="${k<n?'ch':''}" src="${k<n?ICONS.chars[picked[k]]:ICONS.themed[wi[j*2]]}" alt="${k<n?CHARS[picked[k]].name:THEMED[wi[j*2]].name}"><u>${j+1}</u></span>`).join(''):[0,1,2].map(k=>`<span class="${k===n?'on':''}" style="--h:${HEROES[k].col}"><img class="${k<n?'ch':''}" src="${k<n?ICONS.chars[picked[k]]:ICONS.themed[wi[k]]}" alt="${k<n?CHARS[picked[k]].name:THEMED[wi[k]].name}"><u>${k+1}</u></span>`).join('')}</div></div>
+    sh.innerHTML=`${head(V?V.title:`Choose hero ${n+1} of 3`,C.name,`<button class="cir" id="pickCancel" aria-label="${MP.on?'Leave':'Back'}">${gl('back')}</button>`)}
+    <div class="ph">${RINGS}<img class="ch" src="${ICONS.chars[i]}" alt=""><div class="orbs">${V?pickOrbs():[0,1,2].map(k=>`<span class="${k===n?'on':''}" style="--h:${HEROES[k].col}"><img class="${k<n?'ch':''}" src="${k<n?ICONS.chars[picked[k]]:ICONS.themed[wi[k]]}" alt="${k<n?CHARS[picked[k]].name:THEMED[wi[k]].name}"><u>${k+1}</u></span>`).join('')}</div></div>
     <div class="pinfo"><div class="sec">${tag('Passive')}</div><h3>${C.skill}</h3><p>${C.desc}</p><div class="sec">When an ally bumps them</div><h3 class="tg">${tag('Tag')}${T.name}</h3><p>${T.desc} (unlocks ${wvN(5,' ','at ')})</p></div>
     <div class="tiles pt3">${offers.map((c,k)=>`<button class="tile ${k===pickSel?'on':''}" style="--c:${OWN[c]}" data-o="${k}" aria-pressed="${k===pickSel}"><img class="ch" src="${ICONS.chars[c]}" alt=""><b>${CHARS[c].name}</b></button>`).join('')}</div>
     <button class="b go wide big" data-c="${i}">${gl('pick')}<span class="lb">Pick ${C.name}</span><i class="sh">${gl('pick')}</i></button>`;
     $('pickOv').classList.add('show');
-    sh.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{pickSel=+b.dataset.o;heroSheet(picked,offers,choose,back);if(MP.on)mpDress()});sh.querySelector('[data-c]').onclick=()=>choose(i);$('pickCancel').onclick=back}
+    sh.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{pickSel=+b.dataset.o;heroSheet(picked,offers,choose,back,V);if(V)pickNote()});sh.querySelector('[data-c]').onclick=()=>choose(i);$('pickCancel').onclick=back}
 
 /* ---------- multiplayer: Firebase host rooms, PvE + PvP ----------
    One device (the host) runs the game; the others play back what it sends and send
@@ -3066,7 +3065,7 @@ const mpRand=(n,A)=>Array.from({length:n},()=>A[Math.floor(Math.random()*A.lengt
 function mpCreate(name,tv){const last=store.get('mpLast'),db=mpDb();if(!db)return mpHome('Firebase did not load. Check your connection and refresh.');
   if(last&&last.made)db.ref('battleRooms/'+last.code).once('value').then(s=>{const r=s.val();if(r&&!r.conns)s.ref.remove()}).catch(()=>{});
   const code=mpRand(5,'ABCDEFGHJKMNPQRSTUVWXYZ23456789'),me='p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789');mpLobby('<h2>Making your room</h2>');
-  db.ref('battleRooms/'+code).set({v:3,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
+  db.ref('battleRooms/'+code).set({v:4,mode:MP.mode,clock:MP.clock,ts:Date.now(),lead:{id:me,e:1}}).then(()=>mpEnter({code,me,name:tv?'TV':name,tv,made:true})).catch(mpFail)}
 function mpJoin(name,code){code=String(code).trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return mpHome('Enter the 5-letter room code.');const last=store.get('mpLast');
   mpEnter(last&&last.code===code&&!last.tv?{...last,name}:{code,me:'p'+mpRand(9,'abcdefghijklmnopqrstuvwxyz0123456789'),name,tv:false})}
 /* the one way in, for a new guest, the host, a refresh and a rejoin */
@@ -3075,7 +3074,7 @@ function mpEnter(S){const db=mpDb();if(!db)return mpHome('Firebase did not load.
   MP.ref=db.ref('battleRooms/'+S.code);const code=S.code,ok=()=>MP.on&&MP.code===code;
   setTimeout(()=>{if(ok()&&!MP.seated)mpFail('Firebase is not answering. Check your connection and try again.')},15000);
   MP.ref.once('value').then(s=>{const r=s.val();if(!ok())return;if(!r||!r.lead||!r.conns&&Date.now()-r.ts>36e5*6){if(r)s.ref.remove();mpSess.set(null);return mpFail('No room with code '+esc(code)+'.')}
-    if(r.v!==3)return mpFail('That room runs another version of the game. Refresh both devices.');
+    if(r.v!==4)return mpFail('That room runs another version of the game. Refresh both devices.');
     const mine=(r.players||{})[S.me];if(!mine&&!S.tv&&Object.values(r.players||{}).filter(p=>!p.tv).length>=(r.mode==='pvp'?4:8))return mpFail('That room is full.');
     MP.mode=r.mode||'pve';MP.clock=r.clock==null?60:r.clock;mpSess.set({code,me:S.me,name:S.name,tv:!!S.tv,made:!!S.made});
     MP.seat={name:S.name,tv:!!S.tv,side:'heroes',ts:mine&&mine.ts||Date.now()};
@@ -3123,7 +3122,7 @@ function mpHostPulse(){const t=mpNow();if(!MP.online)return;
   if(!MP.started)return;const any=mpSeats().some(p=>mpLive(p.id));
   /* who picks: the shop goes round the heroes' players, one pick each */
   const st=mpStep();if(st!==MP.stepK){MP.stepK=st;MP.stepT=t;MP.skipN=0}
-  const lim=MP.clock*1000,fight=G&&!MP.pick&&G.state==='fight',shop=!(MP.pick?MP.pick.ffa:G&&G.pv)&&(MP.pick||G&&MP_SHOP.has(G.state));if(paused)MP.stepT=t;if(MP.pick?MP.pick.ffa:G&&G.pv&&!fight){ffaPulse(t,lim,any);return}
+  const lim=MP.clock*1000,fight=G&&!MP.pick&&G.state==='fight',shop=!MP.pick&&G&&!G.pv&&MP_SHOP.has(G.state);if(paused)MP.stepT=t;if(MP.pick){pickPulse(t,lim,any);return}if(G&&G.pv&&!fight){ffaPulse(t,lim,any);return}
   if(shop){if(MP.clock&&any&&t-MP.stepT>lim*1.5){MP.stepT=t;MP.skipN++}const by=mpChooser();if(by!==MP.by){MP.by=by;mpScreen(true)}}
   MP.left=MP.wait=null;
   if(fight&&G.phase==='aim'&&G.active&&!paused){const o=mpOwner(G.active),k=mpTurnKey();if(MP.aimK!==k){MP.aimK=k;MP.aimT=t}
@@ -3132,11 +3131,11 @@ function mpHostPulse(){const t=mpNow();if(!MP.online)return;
     else if(MP.clock){const l=Math.ceil((lim-(t-MP.aimT))/1000);MP.left=l;if(l<=0)mpAuto()}}
   else if(shop&&MP.clock)MP.left=Math.ceil((lim*1.5-(t-MP.stepT))/1000)}
 function mpAuto(){const a=planShot(G.active);mpFire(G.active,a.ang,a.p,a.arm)}
-const mpStep=()=>MP.pick?'p'+MP.pick.picked.length+MP.pick.id:G?[MP.epoch,G.seed,G.wave,G.state,G.pickNo,G.rerolls,!!G.relicPick,G.relics.map(id=>id+lvOf(id)).sort().join('.'),(G.forkQ||[]).map(f=>f.hero+f.skill)].join():'';
-function mpChooser(){if(MP.pick&&MP.pick.ffa)return MP.pick.ids[MP.pick.order[MP.pick.picked.length]];const T=mpSide('heroes').filter(p=>mpLive(p.id));if(MP.pick){const L=[].concat(MP.assign['h'+MP.pick.picked.length]||[]).filter(mpLive);if(L.length)return L[(MP.skipN||0)%L.length]}
-  if(!T.length)return MP.me;const fk=!MP.pick&&(G.forkQ||[])[0];if(fk){/* a fork belongs to whoever plays that hero; if they do not answer in time it passes on */const L=[].concat(MP.assign['h'+fk.hero]||[]).filter(mpLive);L.push(...T.map(p=>p.id).filter(i=>!L.includes(i)));return L[(MP.skipN||0)%L.length]}
-  const n=MP.pick?MP.pick.picked.length:G.wave*3+(G.state==='next'?2:G.pickNo||0);return T[(n+(MP.skipN||0))%T.length].id}
-const mpCan=()=>!MP.on||(!MP.pick&&G&&G.pv?mySeat()>=0:MP.by===MP.me||MP.host&&MP.tv&&!(MP.pick&&MP.pick.ffa));
+const mpStep=()=>MP.pick?'p'+MP.pick.id+MP.pick.slots.map(s=>s.c==null?'-':s.c).join('.'):G?[MP.epoch,G.seed,G.wave,G.state,G.pickNo,G.rerolls,!!G.relicPick,G.relics.map(id=>id+lvOf(id)).sort().join('.'),(G.forkQ||[]).map(f=>f.hero+f.skill)].join():'';
+function mpChooser(){const T=mpSide('heroes').filter(p=>mpLive(p.id));
+  if(!T.length)return MP.me;const fk=(G.forkQ||[])[0];if(fk){/* a fork belongs to whoever plays that hero; if they do not answer in time it passes on */const L=[].concat(MP.assign['h'+fk.hero]||[]).filter(mpLive);L.push(...T.map(p=>p.id).filter(i=>!L.includes(i)));return L[(MP.skipN||0)%L.length]}
+  const n=G.wave*3+(G.state==='next'?2:G.pickNo||0);return T[(n+(MP.skipN||0))%T.length].id}
+const mpCan=()=>!MP.on||(MP.pick?pickNow()>=0:G&&G.pv?mySeat()>=0:MP.by===MP.me||MP.host&&MP.tv);
 /* ---- the room before the start */
 function mpRoom(){if(!MP.on||MP.started||!MP.seated||!MP.players[MP.me]||!MP.lead)return;
   const ps=mpPlayers(),seats=mpSeats(),pvp=MP.mode==='pvp',uName=k=>k[0]==='h'?'Hero '+(+k[1]+1):'Enemy '+'ABCDEFGH'[k[1]],me=MP.players[MP.me],tvRoom=ps.some(p=>p.tv),wait=seats.length<(tvRoom&&!pvp?1:2)?'Waiting for players to join':'',units=id=>Object.keys(MP.assign).sort().filter(k=>[].concat(MP.assign[k]).includes(id)),can=MP.host||tvRoom,url=mpUrl();
@@ -3155,10 +3154,35 @@ function mpLeave(keep){const r=MP.ref,others=mpPlayers().filter(p=>p.id!==MP.me&
   if(r){if(!keep)mpSess.set(null);if(MP.seated&&!others.length&&!keep)r.remove().catch(()=>{});else if(MP.seated){r.child('conns/'+MP.me).remove().catch(()=>{});if(!keep)r.child('players/'+MP.me).remove().catch(()=>{});if(MP.host&&!keep)r.child('lead').set({id:'',e:MP.epoch}).catch(()=>{})}}
   Object.assign(MP,{on:false,host:false,tv:false,started:false,seated:false,ref:null,players:{},conns:{},assign:{},fx:[],q:[],key:null,hold:null,pick:null,by:null,lead:null,aim:null,view:null});$('mpOv').classList.remove('show');$('pickOv').classList.remove('show');document.body.classList.remove('tv')}
 $('mpBtn').onclick=()=>{$('startOv').classList.remove('show');mpHome()};
-/* ---- picking heroes: each hero is picked by the player who holds it */
-function mpBegin(){if(!MP.host)return;if(MP.mode==='pvp')return ffaBegin();const pool=[...STARTERS].sort(()=>Math.random()-.5);MP.started=true;MP.pick={id:Math.random().toString(36).slice(2,6),pool,picked:[],offers:pool.splice(0,3)};MP.by=mpChooser();MP.ref.update({started:true,aim:null,ui:null});mpScreen(true);mpBroadcast()}
-function mpPicked(c){const P=MP.pick;if(!P||!P.offers.includes(c))return;if(P.ffa)return ffaPick(c);P.picked.push(c);sfx('pick');if(P.picked.length<3){P.offers=P.pool.splice(0,3);MP.by=mpChooser();mpScreen(true);return}
-  MP.pick=null;$('pickOv').classList.remove('show');$('mpOv').classList.remove('show');newRun(false,P.picked);mpScreen(true);mpBroadcast()}
+/* ---- picking heroes: everyone at once. Each slot is one hero: who picks it (by), their own random three (offers) and the pick (c).
+   Slots are dealt apart, so two players may be offered, and may pick, the same hero. Co-op has one slot for each of the three heroes, versus two for each player */
+const pickNow=()=>MP.pick?MP.pick.slots.findIndex(s=>s.by===MP.me&&s.c==null):-1,pickDeal=()=>[...STARTERS].sort(()=>Math.random()-.5).slice(0,3);
+/* co-op: whoever holds the hero. If they have gone, whoever here has least left to pick */
+function pickOwner(n){const live=mpSeats().map(p=>p.id).filter(mpLive),L=[].concat(MP.assign['h'+n]||[]).filter(mpLive),load=id=>MP.pick?MP.pick.slots.filter(s=>s.by===id&&s.c==null).length:0;return L[0]||live.sort((a,b)=>load(a)-load(b))[0]||null}
+function mpBegin(){if(!MP.host)return;const pvp=MP.mode==='pvp',T=mpSeats().filter(p=>mpLive(p.id)).slice(0,4);if(pvp&&T.length<2)return;MP.pick=null;
+  const by=pvp?T.flatMap(p=>[p.id,p.id]):[0,1,2].map(pickOwner);
+  MP.started=true;MP.pick={id:mpRand(4,'abcdefghjkmnpqrstuvwxyz'),ffa:pvp?1:0,ids:T.map(p=>p.id),names:T.map(p=>p.name),slots:by.map(id=>({by:id,offers:pickDeal(),c:null}))};
+  MP.by=null;MP.ref.update({started:true,aim:null,ui:null});mpScreen(true);mpBroadcast()}
+function mpPicked(n,c,by){const P=MP.pick,s=P&&P.slots[n];if(!s||s.c!=null||s.by!==by||!s.offers.includes(c))return;s.c=c;if(by===MP.me||MP.tv)sfx('pick');
+  if(P.slots.every(s=>s.c!=null)){MP.pick=null;$('pickOv').classList.remove('show');$('mpOv').classList.remove('show');P.ffa?newRun(false,null,P):newRun(false,P.slots.map(s=>s.c));mpScreen(true)}else mpScreen();mpBroadcast()}
+/* the host, four times a second. One clock for the whole pick; when it runs out, or a versus player has gone, the computer picks */
+function pickPulse(t,lim,any){const P=MP.pick,gone=id=>!MP.players[id]||!mpLive(id)&&t-(MP.awayAt[id]||t)>MP_GRACE,many=Math.max(...P.slots.map(s=>P.slots.filter(o=>o.by===s.by).length));MP.left=MP.wait=null;
+  if(MP.pickK!==P.id){MP.pickK=P.id;MP.pickT=t}if(paused||!any){MP.pickT+=250;return}const long=lim*1.5*many,late=MP.clock&&t-MP.pickT>long;if(MP.clock)MP.left=Math.max(0,Math.ceil((long-(t-MP.pickT))/1000));
+  P.slots.forEach((s,n)=>{if(s.c!=null||MP.pick!==P)return;if(!P.ffa&&(!s.by||gone(s.by)))s.by=pickOwner(n);if(late||P.ffa&&gone(s.by))mpPicked(n,s.offers[Math.floor(Math.random()*3)],s.by)});if(MP.pick)mpScreen()}
+/* the pick on this device: your own three, or who is ready once you are done (and on a TV) */
+const pickIcon=(s,n)=>{const v=MP.pick.ffa,w=THEMED.findIndex(t=>t.name===['Super Mushroom','Vibranium Shield','Master Sword'][v?n%2*2:n]);return`<img class="${s.c!=null?'ch':''}" src="${s.c!=null?ICONS.chars[s.c]:ICONS.themed[w]}" alt="${s.c!=null?CHARS[s.c].name:THEMED[w].name}">`},pickCol=n=>MP.pick.ffa?PCOL[n>>1]:HEROES[n].col,pickNum=n=>MP.pick.ffa?n%2+1:n+1;
+function pickOrbs(){const now=pickNow();return MP.pick.slots.map((s,n)=>MP.pick.ffa&&s.by!==MP.me?'':`<span class="${n===now?'on':''}" style="--h:${pickCol(n)}">${pickIcon(s,n)}<u>${pickNum(n)}</u></span>`).join('')}
+/* others' picks change only these words and orbs, never the buttons, so a tap is not lost */
+function pickNote(){const P=MP.pick;if(!P)return;const ids=[...new Set(P.slots.map(s=>s.by))].filter(Boolean),ok=ids.filter(id=>P.slots.every(s=>s.by!==id||s.c!=null)).length,now=pickNow(),T=[now>=0&&ids.length>1?`${ok} of ${ids.length} ready`:'',MP.left!=null&&(now<0||MP.left<=20)?MP.left+'s left':''].filter(Boolean).join(', '),t=$(now>=0?'pickSheet':'mpSheet').querySelector('.hd small');if(!t)return;
+  let e=t.querySelector('.mpby');if(!e){t.append(' ');e=document.createElement('span');e.className='mpby';t.append(e)}if(e.textContent!==T)e.textContent=T;e.hidden=!T;const o=now>=0&&$('pickSheet').querySelector('.orbs'),h=o&&pickOrbs();if(o&&o.dataset.k!==mpStep()){o.dataset.k=mpStep();o.innerHTML=h}}
+function pickWait(){const P=MP.pick,mine=P.slots.some(s=>s.by===MP.me),ids=[...new Set(P.slots.map(s=>s.by))].filter(Boolean);
+  mpLobby(`${head('Hero pick',mine?'You are ready':'Picking heroes','<button class="b" id="mpLeave">Leave</button>')}<p>${mine?'The fight starts when everyone has picked.':MP.tv?'Everyone picks on their own phone.':'You share a hero. The fight starts when everyone has picked.'}</p>
+  <div class="mplist">${ids.map(id=>{const L=P.slots.map((s,n)=>[s,n]).filter(([s])=>s.by===id);return`<div class="mpp ${id===MP.me?'me':''}"><span><b>${esc(mpNameOf(id))}</b> <span class="st">${L.every(([s])=>s.c!=null)?'ready':'choosing'}</span></span><div class="orbs pw">${L.map(([s,n])=>`<span style="--h:${pickCol(n)}">${pickIcon(s,n)}<u>${pickNum(n)}</u></span>`).join('')}</div></div>`}).join('')}</div>`,'mproom'+(MP.tv?' tv':''));$('mpLeave').onclick=()=>menu()}
+function pickScreen(force){const P=MP.pick,n=pickNow(),k='pick'+MP.epoch+P.id+(n>=0?n:'w'+mpStep()+P.slots.map(s=>s.by));
+  if(k!==MP.screen||force){MP.screen=k;for(const o of['startOv','overOv','lootOv',n>=0?'mpOv':'pickOv'])$(o).classList.remove('show');document.body.classList.toggle('tv',MP.tv);
+    if(n<0)pickWait();else{const own=P.slots.map((s,i)=>s.by===MP.me?i:-1).filter(i=>i>=0);
+      heroSheet([],P.slots[n].offers,c=>{if(MP.host)return mpPicked(n,c,MP.me);sfx('pick');const b=$('pickSheet').querySelector('[data-c]');b.disabled=true;b.textContent='Picked';mpSend({t:'hero',k:P.id,n,c})},()=>menu(),{key:P.id+n,title:P.ffa?`Choose hero ${own.indexOf(n)+1} of 2`:`Choose hero ${n+1}`})}}
+  pickNote()}
 /* ---- host to everyone. A full picture (key) at the start of each turn and shop step, then only what changed since it.
    Every field an orb, block, shot or the game itself carries is sent, so new skills need no work here.
    Orbs inside other things travel as {$:id}, the arena's stone as {$:-1}. Sent as text because Firebase drops empty lists */
@@ -3226,17 +3250,16 @@ function mpResume(s){G=null;mpBuild(s);uid=Math.max(uid,...[...G.heroes,...G.ene
   Object.assign(G,{scheduled:[],pairs:{},chain:null,mover:null,phaseDone:0,time0:G.time,arm:null,aimU:null,stop:0});for(const e of[...G.heroes,...G.enemies,...G.clones]){calcSets(e);e.hitCd={}}
   acc=0;setPause(false);renderBuild.k='';renderBuild();renderEnemies()}
 /* ---- one screen for everyone: the same shop and fight choice, open to the player whose pick it is */
-function mpScreen(force){if(!MP.on||!MP.started||FS!=null)return;if(G&&G.pv&&!MP.pick)return ffaScreen(force);const over=G&&!MP.pick&&G.state==='over',k=MP.pick?'pick'+mpStep()+MP.by:!G?'':G.state==='fight'?'fight':[mpStep(),MP.by,G.points].join();if(k===MP.screen&&!force)return;const step=mpStep();MP.screen=k;
+function mpScreen(force){if(!MP.on||!MP.started||FS!=null)return;if(MP.pick)return pickScreen(force);if(G&&G.pv)return ffaScreen(force);const over=G&&G.state==='over',k=!G?'':G.state==='fight'?'fight':[mpStep(),MP.by,G.points].join();if(k===MP.screen&&!force)return;const step=mpStep();MP.screen=k;
   $('startOv').classList.remove('show');$('mpOv').classList.remove('show');document.body.classList.toggle('tv',MP.tv);if(!over)$('overOv').classList.remove('show');
-  if(MP.pick){$('lootOv').classList.remove('show');const P=MP.pick;heroSheet(P.picked,P.offers,c=>MP.host?mpPicked(c):mpSend({t:'hero',k:step,c}),()=>menu());mpDress();return}
   $('pickOv').classList.remove('show');if(!G)return;if(!MP_SHOP.has(G.state))$('lootOv').classList.remove('show');if(over){if(!MP.host||force)showOver();return}
   if(!MP_SHOP.has(G.state))return;if(MP.uiStep!==step){MP.uiStep=step;L={sel:0,rep:null,tab:'loot',hero:null}}if($('infoOv').classList.contains('show')&&!MP.tv)closeInfo();G.state==='loot'?showLoot():showNext();mpMirror()}
 /* the picker's open card shows on every screen */
 function mpMirror(){const u=MP.ui;if(!MP.on||!u||!G||MP.pick||G.state!=='loot'||MP.by===MP.me||u.by!==MP.by||u.k!==mpStep())return;const v=JSON.parse(u.L);if(JSON.stringify(L)===u.L)return;L=v;showLoot()}
-function mpDress(){if(!MP.on||G&&G.pv&&!MP.pick)return;const me=MP.by===MP.me,who=me?'Your pick':esc(mpNameOf(MP.by))+' is choosing',h=$(MP.pick?'pickSheet':'lootSheet');h.classList.toggle('ro',!mpCan());
-  if(MP.pick||G.state==='next'||G.relicPick||(G.forkQ||[]).length){const t=h.querySelector('.hd small');if(t)t.innerHTML+=` <span class="mpby">${who}</span>`;const c=h.querySelector('[data-c]');if(c&&!mpCan()){c.disabled=true;c.textContent=who}}else if(!me){const t=$('takeBtn');if(t&&!MP.tv){t.disabled=true;t.textContent=who}else if(t){const s=h.querySelector('.hd small');if(s)s.innerHTML+=` <span class="mpby">${who}</span>`}}
-  if(me&&!MP.pick&&G.state==='loot'){const s=JSON.stringify(L),k=mpStep();if(s+k!==MP.uiSent){MP.uiSent=s+k;MP.ref.child('ui').set({by:MP.me,k,L:s}).catch(()=>{})}}}
-for(const id of['lootSheet','pickSheet'])$(id).addEventListener('click',e=>{if(MP.on&&!mpCan()&&!e.target.closest('#reBtn,#pickCancel,.es,[data-o]')){e.stopPropagation();e.preventDefault()}},true);
+function mpDress(){if(!MP.on||MP.pick||G&&G.pv)return;const me=MP.by===MP.me,who=me?'Your pick':esc(mpNameOf(MP.by))+' is choosing',h=$('lootSheet');h.classList.toggle('ro',!mpCan());
+  if(G.state==='next'||G.relicPick||(G.forkQ||[]).length){const t=h.querySelector('.hd small');if(t)t.innerHTML+=` <span class="mpby">${who}</span>`;}else if(!me){const t=$('takeBtn');if(t&&!MP.tv){t.disabled=true;t.textContent=who}else if(t){const s=h.querySelector('.hd small');if(s)s.innerHTML+=` <span class="mpby">${who}</span>`}}
+  if(me&&G.state==='loot'){const s=JSON.stringify(L),k=mpStep();if(s+k!==MP.uiSent){MP.uiSent=s+k;MP.ref.child('ui').set({by:MP.me,k,L:s}).catch(()=>{})}}}
+$('lootSheet').addEventListener('click',e=>{if(MP.on&&!mpCan()&&!e.target.closest('#reBtn,.es')){e.stopPropagation();e.preventDefault()}},true);
 showLoot=(f=>()=>{f();mpDress()})(showLoot);showNext=(f=>()=>{f();mpDress()})(showNext);
 /* a guest's pick goes to the host, who checks it and does it */
 const mpAsk=(f,m)=>(...a)=>{if(!mpGuest())return f(...a);if(mpCan())mpSend({...m(...a),k:mpStep()});return false};
@@ -3251,7 +3274,7 @@ function mpIntent(it){if(!it||!MP.players[it.by])return;const seat=!MP.players[i
   if(G&&G.pv&&!MP.pick)return ffaIntent(it);
   if(it.t==='order'){if(G&&!MP.pick&&mpSide('heroes').some(p=>p.id===it.by)&&orderRelics(it.ids,it.rp))mpBroadcast();return}
   if(it.t==='sell'){if(G&&!MP.pick&&mpSide('heroes').some(p=>p.id===it.by)&&sellRelic(it.id))mpBroadcast();return}
-  if(it.by!==MP.by||it.k!==mpStep())return;if(it.t==='hero')return mpPicked(it.c);if(MP.pick)return;const fresh=()=>{L={sel:0,rep:null,tab:'loot',hero:null}};
+  if(MP.pick){if(it.t==='hero'&&it.k===MP.pick.id)mpPicked(it.n,it.c,it.by);return}if(it.by!==MP.by||it.k!==mpStep())return;const fresh=()=>{L={sel:0,rep:null,tab:'loot',hero:null}};
   if((G.forkQ||[]).length){if(it.t==='fork'){chooseFork(it.k2==='b'?'b':'a');mpHostPulse();mpScreen(true)}return}
   if(G.state==='next'){if(it.t==='fight'&&G.next[it.n]){startFight(it.n);mpScreen(true)}return}if(G.state!=='loot')return;
   if(it.t==='relic'){if(G.relicPick&&(it.id==='wp'||G.relicPick.includes(it.id)))takeRelic(it.id)}else if(G.relicPick)return;
@@ -3270,7 +3293,7 @@ const mpTurnText=()=>{if(!MP.online)return'Connection lost. Reconnecting';if(!MP
   const n=isHero(G.active)?heroName(G.active):'Enemy '+G.active.letter,o=mpOwner(G.active),me=o===MP.me,s=MP.left!=null&&MP.left<=15?' '+Math.max(0,MP.left)+'s':'';if(!o)return n+': the computer shoots';if(MP.wait!=null)return mpNameOf(o)+' dropped out. Waiting '+Math.max(0,MP.wait)+'s';if(me&&mpSentNow())return'Shot sent';return me?n+': your shot, drag back'+s:mpNameOf(o)+' to shoot '+n+s};
 function mpHud(){if(G&&MP.started&&!MP.pick){renderBuild.k='';renderBuild();renderEnemies()}}
 function mpSign(){const t='Room '+MP.code;if(MP.started&&$('foeTip').textContent!==t)$('foeTip').textContent=t}
-function mpBuzz(){const k=MP.started?MP.pick||G&&MP_SHOP.has(G.state)?MP.by===MP.me?mpStep():'':G&&G.phase==='aim'&&G.active&&mpOwner(G.active)===MP.me?mpTurnKey():'':'';if(k&&k!==MP.buzz&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}MP.buzz=k;
+function mpBuzz(){const k=MP.started?MP.pick?pickNow()>=0?MP.pick.id+pickNow():'':G&&MP_SHOP.has(G.state)?MP.by===MP.me?mpStep():'':G&&G.phase==='aim'&&G.active&&mpOwner(G.active)===MP.me?mpTurnKey():'':'';if(k&&k!==MP.buzz&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}MP.buzz=k;
   if(MP.started&&navigator.wakeLock&&!document.hidden&&!MP.lock){MP.lock=true;navigator.wakeLock.request('screen').then(l=>l.addEventListener('release',()=>MP.lock=false)).catch(()=>{})}}
 /* on load: a refresh goes straight back in, a scanned code opens the join screen */
 function mpBoot(){const p=new URLSearchParams(location.search),room=(p.get('room')||'').toUpperCase(),s=mpSess.get();if(room){p.delete('room');try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
@@ -3281,14 +3304,9 @@ function mpBoot(){const p=new URLSearchParams(location.search),room=(p.get('room
    Everything about it is plain data in G.pv, so it travels to the other devices and survives a change of host */
 const mySeat=()=>!G||!G.pv?-1:MP.on?G.pv.ids.indexOf(MP.me):0,viewSeat=()=>{const i=mySeat();return i>=0?i:G.active&&G.active.pl!=null?G.active.pl:0};
 const ordinal=n=>['1st','2nd','3rd','4th'][n-1],ffaReady=i=>{const P=G.pv.P[i],me=i===G.seat;return!!P.done&&!((me?G.forkQ:P.forkQ)||[]).length};
-/* ---- the draft: round the table, then back again, so nobody always picks last */
-function ffaBegin(){const T=mpSeats().filter(p=>mpLive(p.id)).slice(0,4);if(T.length<2)return;const pool=[...STARTERS].sort(()=>Math.random()-.5),n=T.map((_,i)=>i);
-  MP.started=true;MP.pick={id:mpRand(4,'abcdefghjkmnpqrstuvwxyz'),ffa:1,ids:T.map(p=>p.id),names:T.map(p=>p.name),order:[...n,...n.slice().reverse()],pool,picked:[],offers:pool.splice(0,3)};MP.by=mpChooser();MP.stepK=null;MP.ref.update({started:true,aim:null,ui:null});mpScreen(true);mpBroadcast()}
-function ffaPick(c){const P=MP.pick;P.picked.push(c);sfx('pick');if(P.picked.length<P.order.length){P.pool.push(...P.offers.filter(x=>x!==c));P.offers=P.pool.splice(0,3);MP.by=mpChooser();mpScreen(true);mpBroadcast();return}
-  MP.pick=null;$('pickOv').classList.remove('show');$('mpOv').classList.remove('show');newRun(false,null,P);mpScreen(true);mpBroadcast()}
 function ffaSetup(P,starts){const n=P.ids.length;
   G.pv={ids:P.ids,names:P.names,n,round:1,out:[],log:[],P:P.ids.map(()=>({points:0,relics:[],rl:{},rf:{},rp:{},rg:{},rowOff:null,rowLock:0,rowWas:null,relicPick:null,loot:[],picksLeft:0,pickNo:0,rerolls:0,luck:0,forkQ:[],worn:0,downWave:0,downN:0,dmg:0,ko:0,kw:0,all:0,pts:0,wins:0,done:0}))};
-  G.heroes=P.ids.flatMap((_,s)=>[0,1].map(j=>{const[idx,dmg,len]=starts[j*2],k=P.order.map((x,i)=>x===s?i:-1).filter(i=>i>=0)[j];return newEntity({team:'p'+s,pl:s,hero:s*2+j,char:P.picked[k],r:31,baseR:31,hp:BAL.hp,maxhp:BAL.hp,weapon:Object.assign(makeWeapon(0,1,idx),{dmg,len})})}));
+  G.heroes=P.ids.flatMap((_,s)=>[0,1].map(j=>{const[idx,dmg,len]=starts[j*2],c=P.slots[s*2+j].c;return newEntity({team:'p'+s,pl:s,hero:s*2+j,char:c,r:31,baseR:31,hp:BAL.hp,maxhp:BAL.hp,weapon:Object.assign(makeWeapon(0,1,idx),{dmg,len})})}));
   G.player=G.active=G.heroes[0];G.seat=null;seatLoad(viewSeat())}
 /* a new arena each round. G.wave climbs four at a time and sets the strength of cards, skills and slots */
 function ffaRound(){seedR(G.seed+'/arenas');const A=shuffle(Object.keys(ARENAS)),V=G.pv;V.out=[];for(const p of V.P){p.dmg=0;p.ko=0;p.kw=0;p.done=0}for(const h of G.heroes)h.lastBy=null;spawnWave({enemies:[],arena:A[(V.round-1)%A.length],pay:1,boss:null,hard:false})}
@@ -3318,9 +3336,8 @@ function ffaNext(){G.wave+=PV_STEP;G.pv.round++;ffaRound();mpScreen(true);mpBroa
 function ffaBot(s){const l=L,f=FS;FS=s;try{asP(s,()=>{let g=0;while(!ffaReady(s)&&g++<12){if(G.forkQ.length){chooseFork('a');continue}
   const score=i=>i.type==='relic'?canTake(i.relic,i.fin)?has(i.relic)?62:52:-1:i.type==='hero'?-1:(L.hero=bestHero(i),i.type==='skill'?SKILL[i.skill].from?65:heroOf().skills[i.skill]||!slotsFull(i)?55:15:i.weapon.dmg>heroOf().weapon.dmg*1.15||sameWeapon(i)?58:-1),o=G.loot.map((i,n)=>[canBuy(i)?score(i):-1,n]).sort((a,b)=>b[0]-a[0])[0];
   if(o[0]<0){skipPick();continue}const i=G.loot[o[1]];L={sel:o[1],rep:null,tab:'loot',hero:bestHero(i)};if(!chooseLoot(o[1],slotsFull(i)?Object.keys(heroOf().skills)[0]:null))skipPick();if(G.relics.length>1)botRow()}})}finally{L=l;FS=f}}
-/* the host, four times a second, while heroes are picked or shops are open */
+/* the host, four times a second, while shops are open */
 function ffaPulse(t,lim,any){const gone=id=>!MP.players[id]||!mpLive(id)&&t-(MP.awayAt[id]||t)>MP_GRACE;MP.left=MP.wait=null;if(paused||!any){if(MP.shopT)MP.shopT+=250;return}
-  if(MP.pick){const P=MP.pick,by=mpChooser();if(by!==MP.by){MP.by=by;mpScreen(true)}if(gone(by)||MP.clock&&t-MP.stepT>lim*1.5)mpPicked(P.offers[Math.floor(Math.random()*P.offers.length)]);return}
   if(G.state!=='loot')return;const V=G.pv,long=lim*3;/* one clock for the whole shop, whatever anyone buys */if(MP.shopK!==ffaSeen()){MP.shopK=ffaSeen();MP.shopT=t}const late=MP.clock&&t-MP.shopT>long;if(MP.clock)MP.left=Math.max(0,Math.ceil((long-(t-MP.shopT))/1000));
   V.ids.forEach((id,s)=>{if(ffaReady(s))return;if(gone(id))ffaBot(s);else if(late){const f=FS;FS=s;try{asP(s,()=>{while((G.forkQ||[]).length)chooseFork('a');V.P[s].done=1})}finally{FS=f}}});
   if(V.ids.every((_,s)=>ffaReady(s)))ffaNext();else mpScreen()}
