@@ -350,3 +350,6 @@ Josh approved the GameGen test style (Monster Strike ball sprites: head incl. ha
 
 ## GameGen enemy/boss sprites (1 Jan 2027, Josh approved)
 All 16 ICONS.enemies (12 minions slime..robot + bosses Frieza/Madara/Sukuna/Sephiroth, order unchanged) replaced with GameGen contact-sheet sprites matching the hero style: dense detailed ball sprites, no weapons, no aura ring, 256px WebP with background snipped to transparent alpha.
+
+## Sprite definition pass (1 Jan 2027, Josh)
+Heroes re-embedded near native sheet resolution (448px WebP alpha trimmed, was 384px; GitHub MCP push caps file size) and enemies at 320px (was 256px) so menu showcase (27rem) and hero-select portrait (50rem) upscale far less. Battle: litPic layer 256->512 so no downscale loss, canvas CSS image-rendering pixelated->auto (the lo pixel layer is still stamped nearest-neighbour in flush(), so pixel art stays chunky while hi-layer sprites render smooth), and hero/enemy draw positions snapped to the device-pixel grid (1/HK) to stop fractional-position blur. File ~4.9MB.
