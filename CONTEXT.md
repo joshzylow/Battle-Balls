@@ -116,7 +116,7 @@ Two distinct damage types, and the distinction is the build axis:
 
 Velocity builds make collisions hurt; crit builds make the weapon hurt. Preserve that.
 
-## The 52 loot skills
+## The loot skills (79 since 2 Jan 2027, see "Fifth skill batch")
 
 The text, trigger, counter and cooldown of every skill live in `SKILLS`. The card shows the trigger (`need`, `every` or `on`) and then `desc`, so never repeat the trigger in `desc`.
 
@@ -387,6 +387,18 @@ Josh asked for rails in several configurations, wall holes with real travel time
 - **Rules to keep:** counters `atf ynp phx camelot rev kry` run on the owner's own turns; `nerf sand` and lasting floor objects on overall turns. State is plain data, so rooms sync it without extra code. Skills that take a share of health (`CAPPED`) never take more than 25% of a player hero's health in one hit, and bosses take a smaller share. One For All cannot borrow skills in `NOLEND`.
 - **Balance pass the same day** (computer player; not confirmed by Josh): You Shall Not Pass hurts and demotes an enemy once per turn instead of on every contact; Force Storm, Revenge Counter and Evening Elephant cut; ODM Gear, Crossing the Streams, Rho Aias (stops hits at 30%), Nothing Happened (halves the hit, you take a quarter) and Lord Camelot (also heals) raised. 24 full runs: median wave 32.5 before and after; 70 short runs: 11 lost before wave 12 before, 12 after.
 - **Fusion parts in the shop:** 64 of 74 skills are now a fusion part (34 of 57 before), so with two random skills per hero 20% of wave 12 shops hold a useful part (17% before). No shop change was needed.
+
+## Fifth skill batch: skills you can see (2 Jan 2027, Josh: "The rest are boring stat sticks", "Flat damage effects are boring")
+This replaces the older hero passive, Tag and skill descriptions elsewhere in this file. 79 loot skills, 32 fusions. Code: the `fifth skill batch` block.
+- **Josh's rules:** the fun is speed, bounce, pierce, chain, pulling enemies together and summons. No hero passive or shop skill may be only a damage number. Luffy, Gojo and Hisoka were fine and are unchanged; Killua only gained speed per pierce. A hero's own move is never sold in the shop. Touchstones: Monster Strike, Hades, Enter the Gungeon, any IP.
+- **Hero passives** live in `HX[char]` as hooks: `start`, `bounce`, `crash(e,t)`, `step(e,dt)`, `stop`, `kill`, `turn`. `e.pz` is the notebook of one shot (plain data, so rooms sync it) and is thrown away in `unitEnd`. Damage uses label `hero`.
+- **Pierce:** `pierceLeft(e)` / `piercing(a,b)` decide who runs through. Heroes in `PIERCER` (Tanjiro, Sonic, Ichigo, Denji, Raiden, Killua, Power), plus Super Saiyan, Eight Gates from gate 3, ÜberCharge, and Ghost Bullets for a few enemies. A piercing crash deals 70%. The aim arrow is blue (`ARROW.pierce`) for a shot that pierces. Killua alone speeds up with each enemy, past `BAL.vMax`.
+- **Lara:** `gunsOf(e)` places two pistols that orbit her and fire `rico` shots while she rolls and at enemies rolling past.
+- **Left the shop** (`RETIRED`, old saves are swapped by `swapOld`): Bungee Gum, You Shall Not Pass, Serious Punch, Transmutation, Zoltraak. `SKILL` still knows them, `SKILLS` does not.
+- **New skills:** Get Over Here!, Cryo-Freeze, Eight Gates, Trace On, Ghost Bullets, Guon Stones, Bonfire Lit, ÜberCharge, Nano Boost, Tidal Dash. Icons 74 to 83 are drawn in SVG until painted ones come.
+- **Shots:** `s.rico` = bounces off walls and cover left, `s.leech` = share healed on a hit, `s.burn` = sets alight.
+- **Defence is support too:** Estus, Phoenix, A.T. Field, Phalanx, Infinity, Shield of Sand, Bonfire and Wanted Poster also help allies. Rho Aias now breaks a petal on hits over 10% of health and Nothing Happened on hits over 12% (both were 30%, which the softer hits of "Long fights" almost never reached).
+- **Measured** (computer player, 16 runs each): median last wave 30 before, 35 after; 4 runs lost by wave 10 before, none after; no one-shots; shots per wave about the same. All numbers are Claude's, not confirmed by Josh. Rooms are v:9.
 
 ## Long fights (1 Jan 2027, Josh: late rounds ended in about 3 seconds with one-shots both ways, "rounds should last longer - nerf damage and plausibly buff health")
 
