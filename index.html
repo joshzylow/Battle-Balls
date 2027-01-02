@@ -1479,7 +1479,7 @@ function partFx(g,p){const k=1-p.t/p.life,v=Math.hypot(p.vx,p.vy),z=(p.r||1)*1.5
 /* a flame-shaped aura that licks upward all round the body, drawn behind it */
 function auraFx(g,x,y,r,c,n=11,h=1){const T=G.time,p=palOf(c),Q=[[1,p.line,3],[1,c,0],[.6,mixC(c,'#ffffff',.55),-3]];g.save();for(const[k,f,o]of Q){g.fillStyle=f;g.globalAlpha=k===1&&o?.6:.82;g.beginPath();const N=n*2;for(let i=0;i<=N;i++){const a=i/N*TAU-Math.PI/2,up=Math.max(0,-Math.sin(a)),tip=i%2,l=r+4+o+(tip?(5+r*.5*up+3*Math.sin(T*13+i*2.3))*k*h:-1);const X=x+Math.cos(a)*l+(tip?Math.sin(T*8+i)*3*up:0),Y=y+Math.sin(a)*l-(tip?up*r*.22*h:0);if(!i)g.moveTo(X,Y);else{const b=(i-.5)/N*TAU-Math.PI/2,q=r+3+o;g.quadraticCurveTo(x+Math.cos(b)*q,y+Math.sin(b)*q,X,Y)}}g.closePath();g.fill()}g.restore();
   for(let i=0;i<5;i++){const h2=(i*.23+T*1.2)%1,a=i*2.4;g.fillStyle=mixC(c,'#ffffff',.5);dot(g,x+Math.cos(a)*r*1.05,y+r*.4-h2*r*2.3,2.6*(1-h2));g.fill()}}
-function bodyUnder(g,e,x,y,c){if(c)auraFx(g,x,y,e.r,c,11,e.phoenix>0?1.25:1);if(e.phoenix>0){for(let i=0;i<7;i++){const k=(G.time*.6+i*.31)%1,a=i*2.4+G.time*.8,X=x+Math.cos(a)*(e.r+10+k*14),Y=y+e.r*.7-k*e.r*2.4;g.save();g.translate(X,Y);g.rotate(Math.sin(G.time*4+i)*.8);g.globalAlpha=1-k;oval(g,0,0,2.4,6.4);ink(g,i%2?'#bdefff':'#5ac8ff',1.2,'#17427a');g.restore()}}}
+function bodyUnder(g,e,x,y,c){if(e.uber>0){const uc=isP(e)?'#3f8fff':'#ff4a3a';auraFx(g,x,y,e.r,uc,9,.8);vRing(g,x,y,e.r+7,'#ffffff',2.4,6,G.time*20)}if(e.gates>0){const gc=['#7cc84e','#8fe05a','#8fe05a','#3fd0c0','#3fa8ff','#ffb02e','#ff7a2a','#ff3a3a'][e.gates-1];auraFx(g,x,y,e.r,gc,9,.35+.09*e.gates)}if(c)auraFx(g,x,y,e.r,c,11,e.phoenix>0?1.25:1);if(e.phoenix>0){for(let i=0;i<7;i++){const k=(G.time*.6+i*.31)%1,a=i*2.4+G.time*.8,X=x+Math.cos(a)*(e.r+10+k*14),Y=y+e.r*.7-k*e.r*2.4;g.save();g.translate(X,Y);g.rotate(Math.sin(G.time*4+i)*.8);g.globalAlpha=1-k;oval(g,0,0,2.4,6.4);ink(g,i%2?'#bdefff':'#5ac8ff',1.2,'#17427a');g.restore()}}}
 /* marks worn over the body: a guard ring, a grip, stars for a stun */
 function bodyOver(g,e,x,y){const T=G.time,r=e.r;
   if(hakiLv(e)){const z=T*9|0;for(let i=0;i<2;i++){const b=(z*2.4+i*3.3)%TAU;if((z+i)%2)bolt(g,x+Math.cos(b)*r,y+Math.sin(b)*r,x+Math.cos(b+.55)*(r+12),y+Math.sin(b+.55)*(r+12),2.2,'#e0202e',z+i,0)}}
@@ -2843,9 +2843,9 @@ stateFx=(f=>(g,e)=>{f(g,e);const T=G.time,x=e.x,y=e.y,r=e.r,z=e.pz||{};
     if(z.m)for(const o of opponents(e))if(z.m.includes(o.id)){cut(g,o.x-26,o.y-18,o.x+26,o.y+18,4,'#3a1460');cut(g,o.x-24,o.y-17,o.x+24,o.y+17,2.4,'#d8b0ff')}}
   if(e.bub)bub(g,x,y-3*Math.sin(T*3),r+9,'#7fd8f0');
   if(e.cryo>0){for(let i=0;i<9;i++){const a=i*.698+.2;crystal(g,x+Math.cos(a)*r*.72,y+Math.sin(a)*r*.72,a,19+(i%3)*5,8)}g.fillStyle='rgba(190,235,255,.45)';dot(g,x,y,r+6);g.fill();vRing(g,x,y,r+6,'#eaffff',2.4)}
-  if(e.uber>0){const c=isP(e)?'#3f8fff':'#ff4a3a';auraFx(g,x,y,r,c,9,.8);vRing(g,x,y,r+7,'#ffffff',2.4,6,T*20)}
+  
   if(e.nano>0){vRing(g,x,y,r+8,'#2a3a9a',5);vRing(g,x,y,r+8,'#8fa8ff',2.8,9,T*24);for(let i=0;i<4;i++){const h=(T*1.3+i*.25)%1;star(g,x+Math.cos(i*1.7)*r,y+r-h*r*2.4,4*(1-h)+1,4,vR(i),'#c8d4ff')}}
-  if(e.gates>0){const c=['#7cc84e','#8fe05a','#8fe05a','#3fd0c0','#3fa8ff','#ffb02e','#ff7a2a','#ff3a3a'][e.gates-1];auraFx(g,x,y,r,c,9,.35+.09*e.gates)}
+  
   if(e.guon>0)for(let i=0;i<e.guon;i++){const a=T*2.4+i*TAU/e.guon,X=x+Math.cos(a)*(r+21),Y=y+Math.sin(a)*(r+21),c=['#5fe0a0','#ff8a7a','#8fb0ff','#ffd34d','#d08aff','#ffffff'][i];poly(g,[[X-7,Y-3],[X-1,Y-8],[X+7,Y-4],[X+6,Y+5],[X-2,Y+8],[X-8,Y+4]]);ink(g,c,2);g.fillStyle='rgba(255,255,255,.7)';dot(g,X-2,Y-3,2);g.fill()}
 })(stateFx);
 drawWeapon=(f=>e=>{f(e);if(e.twin>0){const w=wDef(e),im=weaponImgs[e.weapon.icon],a=twinA(e);if(!im||!im.complete)return;const len=(e.weapon.len+BAL.reach)*S,s=(len-e.r*S*.55)/42,mid=len-21*s;vPen(g=>{g.globalAlpha=.7;slash(g,e.x,e.y,reachOf(e),a-.36,.72,9,'#7fe0ff')});ctx.globalAlpha=.78;const held=w.stance==='held'||w.stance==='aimed';blitHi(im,e.x*S+Math.cos(a)*mid,e.y*S+Math.sin(a)*mid,held?a:0,held?s/6:1/6,held&&Math.cos(a)<0);ctx.globalAlpha=1}})(drawWeapon);
@@ -3085,7 +3085,7 @@ function drawSphere(e){
   if(e.dead||e.eaten>0||buried(e))return;const hid=e.hid>0;if(hid)ctx.globalAlpha=.3+.12*Math.sin(G.time*14);const X=px(e.x),Y0=px(e.y),Y=Y0-(e.choke>0?12:0)-lift(e),r=Math.round(e.r*S*sunk(e)),p=isP(e),t=G.time;
   ctx.fillStyle='#17120f66';for(let j=0;j<5;j++)ctx.fillRect(X-r+3+j*2,Y0+r-1+j,(r-3-j*2)*2,1);
   // one transformation aura at a time, strongest first
-  const au=e.rubber>0?'#ffffff':e.kaioken>0?'#ff5a4a':e.bankai>0?'#ff9ec4':e.phoenix>0?'#5ac8ff':e.pz&&e.pz.ss?'#ffd34d':skillLv(e,'ultrainstinct')?'#dfe8f2':null;if(au)vPen(g=>bodyUnder(g,e,e.x,Y/S,au));
+  const au=e.rubber>0?'#ffffff':e.kaioken>0?'#ff5a4a':e.bankai>0?'#ff9ec4':e.phoenix>0?'#5ac8ff':e.pz&&e.pz.ss?'#ffd34d':skillLv(e,'ultrainstinct')?'#dfe8f2':null;if(au||e.uber>0||e.gates>0)vPen(g=>bodyUnder(g,e,e.x,Y/S,au));
   if(!(wDef(e).stance==='hover'&&e.dart<=0&&Math.sin(e.angle)>0))drawWeapon(e);
   const sq=e.squash>0?(G.rubberAll>0?.3:.15):0,k=e.clone?'clone':isHero(e)?HEROES[e.hero%3].shade:p?'player':e.kind,scared=!e.clone&&opponents(e).some(o=>o.pac>0),full=orbSprite(scared?'scared':k,r),n=full.width,art=scared?null:orbArt[k];
   const dw=Math.round(n*(1+sq)),dh=Math.round(n*(1-sq*.7)),x0=X-(dw>>1),y0=Y-(dh>>1),cut=Math.round(n*(1-clamp(e.hp/e.maxhp,0,1)));
