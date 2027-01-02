@@ -68,7 +68,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 .hrow.now .hmeta .hp{background:#15161c33}.hrow.now .hmeta .hp i{background:color-mix(in srgb,var(--hc) 70%,#000)}.hrow.now .hmeta>span:last-child,.hrow.now .hmeta .st{color:#4b4e5c}
 .cellsrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.3rem}
 .slot{position:relative;min-width:0;background:none;border:0;padding:0;line-height:1;text-align:left}
-.slot .im{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#0a0c13;box-shadow:0 0 0 0.1rem #ffffff66;border-radius:0.2rem 0.8rem 0.2rem 0.2rem}.slot img{width:100%;height:100%;display:block}.slot.fus .im{box-shadow:0 0 0 0.15rem #ffd98c}
+.fbadge{position:absolute;left:0;bottom:0;z-index:2;font-size:1.1rem;font-weight:700;background:#14161f;color:#fff6e6;padding:0 .35rem;border-radius:.3rem;line-height:1.35}.slot .im{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#0a0c13;box-shadow:0 0 0 0.1rem #ffffff66;border-radius:0.2rem 0.8rem 0.2rem 0.2rem}.slot img{width:100%;height:100%;display:block}.slot.fus .im{box-shadow:0 0 0 0.15rem #ffd98c}
 .slot .cd{position:absolute;left:0;right:0;top:0;background:#0a0c13b8}.slot .lv{position:absolute;right:0;bottom:0;background:#0a0c13d9;color:#fff;font-size:1.3rem;font-weight:700;line-height:1.3rem;padding:0 0.3rem}
 #build .slot{display:grid;grid-template-columns:3.1rem minmax(0,1fr);grid-template-rows:1.5rem 1.6rem;gap:0 0.4rem;align-items:center}#build .slot .im{grid-row:1/3;width:3.1rem}
 #build .slot .tag{padding:0.1rem 0.45rem;background:var(--k);color:#15161c;border-radius:1.2rem;font-size:1.05rem;line-height:1.5rem;font-weight:700;letter-spacing:-0.02em}#build .slot .ct{font-size:1.45rem;white-space:nowrap;color:#fff}
@@ -799,11 +799,11 @@ const ownsWeaponSkill=e=>e.team!=='enemy'||!G||G.wave>=3||e.elite;
 function addSkill(e,id,lv=1){e.skills[id]=(e.skills[id]||0)+lv;calcSets(e)}
 function calcSets(e){const n={Collide:0,Bounce:0,Active:0,Passive:0,Tag:0},ids=new Set(Object.keys(e.skills));if(e.weapon&&ownsWeaponSkill(e))ids.add(e.weapon.skill);for(const id of ids)n[SKILL[id].cat]++;e.sets=n}
 const setOn=()=>false;/* set bonuses removed 30 Dec 2026 */
-function skillLv(e,id){let l=(e.skills[id]||0)+((e.weapon&&e.weapon.skill===id&&ownsWeaponSkill(e))?e.weapon.skillLv:0)+(e.ofa&&e.ofa.id===id?e.ofa.lv:0);if(l&&e.kry&&e.kry.off===id)l=0;if(l&&e.zen&&id!=='zenkai'&&id!=='susanoo'&&id!=='secondwind')l+=e.zen;if(l&&SKILL[id].cat==='Passive')l+=setOn(e,'Passive',4)?2:setOn(e,'Passive',2)?1:0;return l}
+function skillLv(e,id){let l=(e.skills[id]||0)+((e.weapon&&e.weapon.skill===id&&ownsWeaponSkill(e))?e.weapon.skillLv:0)+(e.ofa&&e.ofa.id===id?e.ofa.lv:0);if(!l&&isHero(e)&&SKILL[id].cat==='Passive'&&typeof FT==='function'&&G&&G.heroes)for(const h of G.heroes)if(h!==e&&h.team===e.team&&!h.dead&&FT(h,id,1,1))l=Math.max(l,Math.ceil((h.skills[id]||0)/2));if(l&&e.kry&&e.kry.off===id)l=0;if(l&&e.zen&&id!=='zenkai'&&id!=='susanoo'&&id!=='secondwind')l+=e.zen;if(l&&SKILL[id].cat==='Passive')l+=setOn(e,'Passive',4)?2:setOn(e,'Passive',2)?1:0;return l}
 const barrierLv=e=>skillLv(e,'infinity')+skillLv(e,'void')+(e.tagShield?1:0),hakiLv=e=>skillLv(e,'haki')+skillLv(e,'bajrang'),eyeLv=e=>skillLv(e,'sharingan')+skillLv(e,'susanoo'),flashLv=e=>skillLv(e,'blackflash')+skillLv(e,'purple'),uiLv=e=>skillLv(e,'ultrainstinct')+skillLv(e,'bluekaio'),zenLv=e=>(e.skills.zenkai||0)+(e.skills.susanoo||0);
 const stopped=e=>e.stun>0||e.webT>0||(G.ice&&G.ice.team!==e.team);
 const fallen=c=>isP(c)?(G.heroes.find(x=>x.id===c.master)||G.player):G.enemies.find(x=>x.id===c.master)||null;
-const needOf=(e,id)=>{const s=SKILL[id];return Math.max(1,(s.need||0)-(isHero(e)&&e.char===3?1:0)-(isHero(e)&&e.forks&&e.forks[id]==='b'&&s.need>1?1:0)-(perksOf(id)&&perksOf(id)[0]===PERK_NEED&&perkOn(e,id,1)?1:0)-(s.cat==='Collide'&&setOn(e,'Collide',2)?1:0)-(s.cat==='Bounce'&&setOn(e,'Bounce',4)?1:0)-(s.cat==='Tag'&&setOn(e,'Tag',2)?1:0))};
+const needOf=(e,id)=>{const s=SKILL[id];return Math.max(1,(s.need||0)-(isHero(e)&&e.char===3?1:0)-(typeof FT==='function'&&FT(e,id,1,0)&&s.cat==='Passive'&&s.need>1?1:0)-(perksOf(id)&&perksOf(id)[0]===PERK_NEED&&perkOn(e,id,1)?1:0)-(s.cat==='Collide'&&setOn(e,'Collide',2)?1:0)-(s.cat==='Bounce'&&setOn(e,'Bounce',4)?1:0)-(s.cat==='Tag'&&setOn(e,'Tag',2)?1:0))};
 const wDef=e=>THEMED[e.weapon.themed];
 const mast=(e,k)=>wDef(e).grow===k?Math.min(BAL.mastery,e.hits):0;
 const reachOf=e=>(e.weapon.len+BAL.reach+2*mast(e,'reach'))*(e.bankai>0?1.4:1)+(e.r-(e.baseR||e.r));
@@ -1084,7 +1084,7 @@ bustercall:[['Writes a name in the Death Note too.',cast('deathnote')],['A Draca
 ussmash:[['Your next turn comes sooner.',e=>haste(e)],['Shields the whole team from one hit.',teamShield]],
 bobfield:[['Also plants TNT under you.',cast('tnt')],['Scatters a second round.',echo]],
 blackdread:[['Sets every enemy on fire.',(e,lv)=>{for(const o of opponents(e))ignite(e,o,8,8+3*lv,'blackdread')}],['Flies a second pass.',echo]]};
-const PERK_CD=['Cooldown is 1 turn shorter.'],PERK_NEED=['Needs 1 fewer to charge.'],PERK_ECHO=['Goes off twice.',echo],PERK_SHIELD=['Blocks the first hit each wave.'],PERK_FAST=['Start each wave higher in the turn order.'];
+const PERK_CD=['Cooldown is 1 turn shorter.'],PERK_NEED=['Needs 1 fewer to charge.'],PERK_ECHO=['Fires twice.',echo],PERK_SHIELD=['Blocks the first hit each wave.'],PERK_FAST=['Start each wave higher in the turn order.'];
 const perksOf=id=>{const s=SKILL[id];if(!s||s.themedIcon!=null)return null;return PERKS[id]||(s.need>1?[PERK_NEED,PERK_ECHO]:s.need||s.every?[PERK_CD,PERK_ECHO]:[PERK_SHIELD,PERK_FAST])};
 const baseLv=(e,id)=>isHero(e)?e.skills[id]||0:0,perkOn=(e,id,n)=>baseLv(e,id)>=n*5;
 /* Skill forks (31 Dec 2026, Joshua): at level 5 the player picks one of two
@@ -1098,28 +1098,81 @@ const FORK_OWN={helpinghand:['Bigger boost','Cooldowns drop by 10 turns, not 6.'
   sharingan:['More copies','Ready to copy again twice as soon.'],infinity:['Faster barrier','The barrier recharges a third faster.'],zenkai:['Higher limit','Stacks up to 7 times a wave, not 5.'],
   horcrux:['Healthier return','You come back with 25% more of your full health.'],secondwind:['Safe return','After a revive, a barrier blocks the next hit.'],cryo:['Thicker ice','The team also gets a barrier.'],ghost:['More ghosts','Pierce 2 more enemies.'],guon:['One more stone','Carry 1 more stone.'],traceon:['Lasts longer','The copy stays for 3 turns, not 2.'],bonfire:['Warmer fire','Heals 5% more of their health.'],nano:['Stronger boost','Boosted allies hit 15% harder still.'],eightgates:['Second wind of youth','Each gate also heals you 2%.'],uber:['Longer charge','Your launch also gives the whole team a barrier.'],rhoaias:['More petals','2 more petals a wave.'],atfield:['Bigger field','The field is 35% wider.'],nothing:['Blocks more','Takes 70% off the hit, not half.'],sand:['More sand','Holds 40% more sand.'],mirrorforce:['Two cards','Sets two cards at once.'],kryptonite:['Lasts longer','Weakens for 3 turns, not 2.'],wanted:['Blocks more','Blocks 8% more of its damage.'],painsplit:['Bigger heal','You heal 15% more of your health.'],
   oneforall:['Full power','The borrowed skill comes at full level.'],phalanx:['Tougher','Blocks 12% more.'],requiem:['Bigger heal','Each erased hit heals up to 45%, not 30%.'],thewall:['Longer wall','The wall stands for 9 turns, not 6.'],camelot:['Stronger walls','No hit can take more than 15%, not 20%.'],ultrainstinct:['More dodges','Dodge chance rises from 55% to 70%.']},TAG_GO=new Set(['batonpass','fusiondance','dynamicentry','assemble','evoboost']);
-const forked=(e,id)=>!!(isHero(e)&&e.forks&&e.forks[id]==='a'),tagPow=(h,id)=>forked(h,id)?1.35:1;
-const forkOpts=id=>{const s=SKILL[id];
-  return[FORK_OWN[id]||['Hits harder',TAG_GO.has(id)?'The launch crashes 35% harder.':'This skill deals 35% more damage.'],
-    s.need>1?['Ready sooner','Needs 1 fewer to charge.']:s.cd?['Ready sooner','Cooldown is 3 turns shorter.']:['More health','+50 max health, healed now.']]};
-const forkHtml=(h,id)=>{if(!h||!h.forks||!h.forks[id])return'';const o=forkOpts(id)[h.forks[id]==='a'?0:1];
-  return box('lvb','LEVEL 5 FORK',`<b>${o[0]}</b> ${o[1]}`)};
-function queueFork(h,id){if(!h.forks)h.forks={};if(h.forks[id]||(h.skills[id]||0)<5)return;
-  G.forkQ=G.forkQ||[];if(!G.forkQ.some(f=>f.hero===h.hero&&f.skill===id))G.forkQ.push({hero:h.hero,skill:id})}
+/* category templates: level 5 pair, then a second pair at level 9 (D1). A bespoke
+   FORK_OWN stays as branch A; branch B is always the category template */
+const FORK_T={Bounce:[['Echo','Fires again on the last bounce of your shot, at 60%.'],['Wider','Enemy bounces count for it too, and its counter banks 2 extra.']],
+ Collide:[['Chain','The hit carries to the nearest second enemy at 60%.'],['Heavy','The enemy it hits is launched, and slams for more.']],
+ Active:[['Free','Arming it does not use your one arm slot.'],['Back-to-back','It stays armed for your next shot too.']],
+ Tag:[['Share','The ally who tagged you gets it too.'],['Echo','It fires again on your next tag, at 60%.']],
+ Passive:[['Earlier','It charges one step sooner.'],['Share','Your nearest ally gets it at half strength.']]};
+const FORK_T9={Bounce:[['Charged','Starts each shot with its counter half full.'],['Banked','Its counter banks 2 extra charges.']],
+ Collide:[['Shockwave','Crashes also blast enemies near the one you hit.'],['Pursuit','A crash restores your shot speed.']],
+ Active:[['Quick hands','Cooldown is 3 turns shorter.'],['Double arm','When armed, it fires a second time at 60%.']],
+ Tag:[['Momentum','Tags launch you 25% faster.'],['Guard','Tags give you a barrier.']],
+ Passive:[['Thick skin','+50 max health, healed now.'],['Shared guard','Your nearest ally starts each wave with a barrier.']]};
+const forkPick=(e,id,slot)=>isHero(e)&&e.forks&&e.forks[id]?e.forks[id][slot-1]:undefined;
+const forked=(e,id)=>forkPick(e,id,1)==='a',tagPow=()=>1;
+/* true when the category template (not a bespoke A) was picked: slot 1|2, idx 0|1 */
+const FT=(e,id,slot,idx)=>{if(slot===1&&idx===0&&FORK_OWN[id])return false;return forkPick(e,id,slot)==='abcd'[(slot-1)*2+idx]};
+const forkOpts=(id,slot=1)=>slot===2?FORK_T9[SKILL[id].cat]:[FORK_OWN[id]||FORK_T[SKILL[id].cat][0],FORK_T[SKILL[id].cat][1]];
+const forkTrig=(id,slot,idx)=>{const t=trig(SKILL[id]),o=forkOpts(id,slot)[idx];
+  return t+' → '+({Echo:'echoes at 60%',Wider:'enemy bounces count too',Chain:'chains to a second enemy',Heavy:'launches what it hits',Free:'arms for free','Back-to-back':'stays armed',Share:'shared with an ally',Earlier:'charges sooner',Charged:'starts half charged',Banked:'banks 2 extra',Shockwave:'crashes blast nearby',Pursuit:'crashes restore speed','Quick hands':'cooldown 3 turns shorter','Double arm':'fires twice when armed',Momentum:'tags launch faster',Guard:'tags give a barrier','Thick skin':'+50 max health','Shared guard':'ally starts shielded'}[o[0]]||o[0])};
+const forkBadge=(h,id)=>{const f=h&&h.forks&&h.forks[id],lv=h&&h.skills?h.skills[id]||0:0;
+  return f||lv>=10?`<span class="fbadge">${f?f.toUpperCase().split('').join('·'):''}${lv>=10?(f?' ':'')+'2x':''}</span>`:''};
+const forkHtml=(h,id)=>{if(!h||!h.forks||!h.forks[id])return'';const f=h.forks[id];
+  return box('lvb','FORKS',[1,2].filter(slot=>f[slot-1]).map(slot=>{const o=forkOpts(id,slot)[f[slot-1]==='a'||f[slot-1]==='c'?0:1];
+    return`<div class="pk got"><b>${slot===1?5:9}</b><span><b>${o[0]}</b> ${o[1]}</span></div>`}).join(''))};
+function queueFork(h,id){if(!h.forks)h.forks={};const lv=h.skills[id]||0,f=h.forks[id]||'';
+  const slot=!f[0]&&lv>=5?1:f[0]&&!f[1]&&lv>=9?2:0;if(!slot)return;
+  G.forkQ=G.forkQ||[];if(!G.forkQ.some(x=>x.hero===h.hero&&x.skill===id&&x.slot===slot))G.forkQ.push({hero:h.hero,skill:id,slot})}
 function chooseFork(k){const f=(G.forkQ||[])[0];if(!f)return false;const h=G.heroes[f.hero];
-  h.forks=h.forks||{};h.forks[f.skill]=k;
-  if(forkOpts(f.skill)[k==='a'?0:1][0]==='More health'){h.maxhp+=50;h.hp=Math.min(h.maxhp,h.hp+50)}
-  G.forkQ.shift();sfx('fuse');
+  h.forks=h.forks||{};h.forks[f.skill]=(h.forks[f.skill]||'')+k;
+  if(forkOpts(f.skill,f.slot||1)[k==='a'||k==='c'?0:1][0]==='Thick skin'){h.maxhp+=50;h.hp=Math.min(h.maxhp,h.hp+50)}
+  G.forkQ.shift();queueFork(h,f.skill);sfx('fuse');
   if(G.forkQ.length){if(!simming)showFork()}
   else if(G.state==='loot'){if(!simming)showLoot()}
   else if(G.state==='next'&&!simming)showNext();
   return true}
-function showFork(){if(FS!=null)return;const f=(G.forkQ||[])[0];if(!f)return;const h=G.heroes[f.hero],s=SKILL[f.skill],sheet=$('lootSheet');
+function showFork(){if(FS!=null)return;const f=(G.forkQ||[])[0];if(!f)return;const h=G.heroes[f.hero],s=SKILL[f.skill],sheet=$('lootSheet'),slot=f.slot||1;
   sheet.className='sheet fs nar';tint(sheet,ownOf(h));sheet.innerHTML=`${head(`${plain(h)}, level ${h.skills[f.skill]}`,s.name)}
-  <p>Choose its level 5 upgrade. This choice stays for the run.</p>${skillBox(f.skill,h.skills[f.skill],1)}
-  <div class="row fk">${forkOpts(f.skill).map((o,i)=>`<button class="b" data-fork="${i?'b':'a'}">${o[0]}<small>${o[1]}</small></button>`).join('')}</div>`;
+  <p>Choose its level ${slot===1?5:9} upgrade. This choice stays for the run.</p>${skillBox(f.skill,h.skills[f.skill],1)}
+  <div class="row fk">${forkOpts(f.skill,slot).map((o,i)=>`<button class="b" data-fork="${'abcd'[(slot-1)*2+i]}">${o[0]}<small>${o[1]}</small><small>${forkTrig(f.skill,slot,i)}</small></button>`).join('')}</div>`;
   sheet.querySelectorAll('[data-fork]').forEach(b=>b.onclick=()=>chooseFork(b.dataset.fork));
   $('lootOv').classList.add('show');saveRun()}
+/* fork template hooks */
+const forkWeakFire=(e,id)=>{e.weakMul=.6;triggerSkill(e,id);e.weakMul=0};
+triggerSkill=(f=>(e,id,target)=>{const cat=SKILL[id]&&SKILL[id].cat;
+  if(isHero(e)&&cat==='Bounce'&&FT(e,id,1,0)&&G.phase==='roll'&&!echoing&&!copying){G.sh=G.sh||{};G.sh.echoB=[...new Set([...(G.sh.echoB||[]),id])]}
+  const tagEcho=isHero(e)&&cat==='Tag'&&FT(e,id,1,1)&&e.tagEcho&&e.tagEcho[id]&&!e.forkGuard;
+  f(e,id,target);
+  if(isHero(e)&&cat==='Tag'&&!e.forkGuard){
+    if(FT(e,id,1,0)&&target&&isHero(target)&&target!==e&&!target.dead){e.forkGuard=1;triggerSkill(target,id,e);e.forkGuard=0}
+    if(FT(e,id,1,1)){e.tagEcho=e.tagEcho||{};e.tagEcho[id]=1;if(tagEcho){e.forkGuard=1;forkWeakFire(e,id);e.forkGuard=0}}
+    if(FT(e,id,2,0)){const v=Math.hypot(e.vx,e.vy);if(v>20){e.vx*=1.25;e.vy*=1.25;e.shotV=Math.max(e.shotV||0,v*1.25)}}
+    if(FT(e,id,2,1)){e.tagShield=1;e.shieldCd=0;e.shieldSrc='forkguard'}}
+  return})(triggerSkill);
+unitEnd=(f=>e=>{const r=f(e);
+  if(isHero(e)&&!e.dead&&G.sh&&G.sh.echoB&&G.sh.echoB.length){const L=G.sh.echoB;G.sh.echoB=[];for(const id of L)forkWeakFire(e,id)}
+  return r})(unitEnd);
+onBounce=(f=>e=>{f(e);
+  if(e.team==='enemy'&&G.state==='fight')for(const h of aliveHeroes())for(const id in h.skills)
+    if(SKILL[id].cat==='Bounce'&&FT(h,id,1,1))bumpCounter(h,id);
+  return})(onBounce);
+onCollide=(f=>(a,b)=>{f(a,b);
+  if(isHero(a)&&b&&b.team!==a.team&&!b.dead&&!(a.forkHitT>G.time)){
+    for(const id in a.skills){if(SKILL[id].cat!=='Collide'||(a.skills[id]||0)<5)continue;const lv=a.skills[id];
+      if(FT(a,id,1,0)){const n=nearest(b,opponents(a).filter(o=>o!==b&&!o.dead&&!(o.hid>0)));
+        if(n){a.forkHitT=G.time+.4;beam(b,n,'#ffd34d',4,.3,'zig');a.weakMul=.6;damage(a,n,pow(16,12,lv),'hit',id);a.weakMul=0}break}
+      if(FT(a,id,1,1)){a.forkHitT=G.time+.4;launch(a,b,pow(12,10,lv),id);const an=Math.atan2(b.y-a.y,b.x-a.x);b.vx+=Math.cos(an)*260;b.vy+=Math.sin(an)*260;break}
+      if(FT(a,id,2,0)){a.forkHitT=G.time+.4;blast(a,b.x,b.y,115,tagDmg(16),id);break}
+      if(FT(a,id,2,1)){a.forkHitT=G.time+.4;const v=Math.hypot(a.vx,a.vy);if(a.shotV&&v>20&&v<a.shotV){a.vx*=a.shotV/v;a.vy*=a.shotV/v}break}}}
+  return})(onCollide);
+unitStart=(f=>e=>{const r=f(e);
+  if(isHero(e)&&!e.dead)for(const id in e.skills){
+    if(SKILL[id].cat==='Bounce'&&FT(e,id,2,0))e.counters[id]=Math.max(e.counters[id]||0,Math.ceil(needOf(e,id)/2));
+    if(SKILL[id].cat==='Passive'&&FT(e,id,2,1)&&!e.sharedGuardWave){e.sharedGuardWave=G.wave;
+      const al=nearest(e,aliveHeroes().filter(h=>h!==e));if(al){al.tagShield=1;al.shieldCd=0;al.shieldSrc='sharedguard'}}}
+  return r})(unitStart);
 function firePerks(e,id){if(echoing||copying||!isHero(e))return;const P=perksOf(id);if(!P)return;P.forEach((p,n)=>{if(p[1]&&perkOn(e,id,n+1))G.scheduled.push({t:.35+.3*n,src:e,tgt:e,perk:()=>p[1](e,baseLv(e,id),id)})})}
 const perkHtml=(id,lv,skip)=>{const P=perksOf(id);return P?box('lvb','LEVEL BONUSES',P.map((p,n)=>({p,level:(n+1)*5})).filter(x=>x.level!==skip).map(x=>`<div class="pk ${lv>=x.level?'got':''}"><b>${x.level}</b><span>${x.p[0]}</span></div>`).join('')+(SKILL[id].from?`<div class="pk ${lv>=15?'got':''}"><b>15</b><span>${SKILL[id].cd?'Shorter cooldown, again every 5 levels.':'+20 max health, again every 5 levels.'}</span></div>`:'')):''};
 /* fused skills are upgraded with WP on the Fusions screen. It never uses up a pick */
@@ -1140,7 +1193,7 @@ function pop(e,id){if(simming||e.clone)return;G.pops=G.pops.filter(p=>p.e!==e||p
 function announce(txt,color='#f2b73a'){G.banner={txt,color,t:0}}
 function shake(n){if(G)G.shake=Math.max(G.shake||0,n*(typeof SET!=='undefined'?SET.shake:1))}
 function beam(a,b,color,width,life=.4,style){G.beams.push({x1:a.x,y1:a.y,x2:b.x,y2:b.y,color,width,life,style,t:0})}
-const cdTurns=(e,id)=>Math.max(1,turnsOf(SKILL[id].cd)*3-(isHero(e)&&e.char===3?3:0)-(isHero(e)&&e.forks&&e.forks[id]==='b'&&!(SKILL[id].need>1)?3:0)-(isHero(e)&&perksOf(id)?perksOf(id)[0]===PERK_CD&&perkOn(e,id,1)?3:SKILL[id].from?Math.max(0,Math.floor(baseLv(e,id)/5)*3-6):0:0)-(setOn(e,'Active',2)?3:0));
+const cdTurns=(e,id)=>Math.max(1,turnsOf(SKILL[id].cd)*3-(isHero(e)&&e.char===3?3:0)-(typeof FT==='function'&&(FT(e,id,1,0)&&SKILL[id].cat==='Passive'||FT(e,id,2,0)&&SKILL[id].cat==='Active')?3:0)-(isHero(e)&&perksOf(id)?perksOf(id)[0]===PERK_CD&&perkOn(e,id,1)?3:SKILL[id].from?Math.max(0,Math.floor(baseLv(e,id)/5)*3-6):0:0)-(setOn(e,'Active',2)?3:0));
 function cdReady(e,id){return(e.cds[id]||0)<=0}
 function setCd(e,id){const s=SKILL[id];if(s.cd)e.cds[id]=BM()?cdTurns(e,id):s.cd;if(s.cat==='Active'&&setOn(e,'Active',4))heal(e,.03)}
 /* timed skills start part way through, so they fire early in the wave but not all at once */
@@ -1148,8 +1201,9 @@ function startTimers(e){ownedIds(e).forEach(id=>{const s=SKILL[id];if(BM()?isTap
 function heal(e,f){e.hp=Math.min(e.maxhp,e.hp+e.maxhp*f)}
 function bumpCounter(e,id,target,by=1){
   const s=SKILL[id];if(!s.need||!cdReady(e,id)||!skillLv(e,id))return;
-  const n=needOf(e,id);e.counters[id]=Math.min(n,(e.counters[id]||0)+by);
-  if(e.counters[id]>=n){e.counters[id]=0;setCd(e,id);triggerSkill(e,id,target)}
+  const n=needOf(e,id),bank=(typeof FT==='function'&&(FT(e,id,1,1)&&s.cat==='Bounce'||FT(e,id,2,1)&&s.cat==='Bounce'))?2:0;
+  e.counters[id]=Math.min(n+bank,(e.counters[id]||0)+by);
+  if(e.counters[id]>=n){e.counters[id]=bank?e.counters[id]-n:0;setCd(e,id);triggerSkill(e,id,target)}
 }
 const ownedIds=e=>{const s=new Set(Object.keys(e.skills));if(ownsWeaponSkill(e))s.add(e.weapon.skill);if(e.ofa)s.add(e.ofa.id);return s};
 function charge(e,cat,target,by){for(const id of ownedIds(e))if(SKILL[id].cat===cat)bumpCounter(e,id,target,by)}
@@ -1170,7 +1224,7 @@ function damage(src,tgt,amount,kind='hit',label){
   if(src&&isP(src)&&tgt.team!==src.team){if(G.pv)amount*=BAL.pvDmg;
     if(kind==='weapon')amount*=BAL.dmgWpn;else if(kind==='body')amount*=BAL.dmgBody;
     if(kind==='hit'||kind==='dot'){amount*=BAL.dmgSkill;
-      if(label&&src.forks&&src.forks[label]==='a')amount*=1.35;if(endless()&&src.skills&&src.skills[label]>10)amount*=Math.pow(BAL.overLv,src.skills[label]-10)/* endless: every level past 10 compounds */}
+      if(label&&src.weakMul)amount*=src.weakMul;if(endless()&&src.skills&&src.skills[label]>10)amount*=Math.pow(BAL.overLv,src.skills[label]-10)/* endless: every level past 10 compounds */}
     if(tgt.boss&&tgt.wpA!=null&&kind!=='dot'&&Math.abs(angDiff(tgt.wpA,Math.atan2(src.y-tgt.y,src.x-tgt.x)))<1.0){
       amount*=2;floatText(tgt.x,tgt.y-tgt.r-26,'WEAK POINT x2','#ffd34d',1);burst(tgt.x+Math.cos(tgt.wpA)*tgt.r,tgt.y+Math.sin(tgt.wpA)*tgt.r,'#ffd34d',12,180)}}
   if(isLegend(src)&&(kind==='weapon'||kind==='body'))amount*=BAL.legHit;if(src&&src.pz&&src.pz.ss)amount*=1.3;
@@ -2052,7 +2106,7 @@ function lootPanel(){
 /* one row per hero: their build, and what the open card would do for them */
 function heroRow(h){const i=G.loot[L.sel],on=i.type==='relic'||L.hero===h.hero,v=verdict(i,h),ids=Object.keys(h.skills),full=slotsFull(i,h),pick=on&&full,f=i.type==='skill'&&FUSE_OF[i.skill],fu=f&&h.skills[f[0]],eq=i.type==='relic';
   const eff=eq?'Whole team':i.type==='hero'?'Leaves the team':v[0]==='FUSE NOW'?'Fuse now, frees a slot':v[0]==='FUSION UP'?`Fusion up ${h.skills[i.skill]}<i class="ar"></i>${h.skills[i.skill]+i.levels}`:v[0]==='NEEDS PARTS'?'Needs both parts':v[0]==='WEAPON UP'||v[0]==='NEW WEAPON'?`Damage ${h.weapon.dmg}<i class="ar"></i>${afterPick(i,h).dmg}`:v[0]==='FUSED'?'Already fused it':v[0]==='SKILL UP'?`Skill up ${h.skills[i.skill]}<i class="ar"></i>${h.skills[i.skill]+i.levels}`:v[0]==='SWAP SKILL'?'Full: swap a skill':'New skill';
-  const cell=(k,img,c,lv,l)=>`<button class="slot ${c}" data-h="${h.hero}" data-b="${k}" aria-label="${heroName(h)}: ${l}"><span class="im"><img src="${img}" alt="">${lv?`<span class="lv">${lv}</span>`:''}</span></button>`;
+  const cell=(k,img,c,lv,l)=>`<button class="slot ${c}" data-h="${h.hero}" data-b="${k}" aria-label="${heroName(h)}: ${l}"><span class="im"><img src="${img}" alt="">${lv?`<span class="lv">${lv}</span>`:''}${SKILL[k]?forkBadge(h,k):''}</span></button>`;
   let c=cell('weapon',ICONS.themed[h.weapon.icon],'wpn'+(i.type==='weapon'&&on&&canGive(i,h)?' tgt':''),'',h.weapon.name);
   for(let n=0;n<BAL.slots;n++){const id=ids[n];c+=id?cell(id,iconFor(id),(SKILL[id].from?'fus ':'')+(on&&(id===i.skill||L.rep===id)?'tgt ':'')+(pick&&L.rep!==id?'pickme':''),h.skills[id],SKILL[id].name):n<slotsNow()?`<span class="slot ${on&&n===ids.length&&i.type==='skill'&&!h.skills[i.skill]?'tgt':''}"><span class="im"></span></span>`:`<span class="slot empty"><span class="im">${wvN(BAL.slotEvery*(n-BAL.slots0+1)+1,'<br>').toUpperCase()}</span></span>`}
   return`<div class="lrow ${on?'on '+(i.type==='weapon'?afterPick(i,h).dmg<h.weapon.dmg?'no':'up':i.type==='hero'?'no':v[1]):''}" data-hero="${h.hero}" style="--hc:${heroCol(h)};--own:${ownOf(h)}"><button class="hw" data-h="${h.hero}" aria-pressed="${on}" aria-label="Give it to ${heroName(h)}"><span class="pf"><img class="ch" src="${ICONS.profiles[h.char]}" alt=""></span><span class="hwt"><b>${plain(h)}</b><span class="ef">${fu?'<em>FUSES</em> ':''}${eff}</span></span></button>${c}</div>`}
@@ -2458,15 +2512,19 @@ if(e.phoenix>0){const lv=skillLv(e,'phoenix')+2*skillLv(e,'undying');let n=0;for
   for(const d of G.domains)if(d.owner===e)for(const o of opponents(e))if(Math.hypot(o.x-d.x,o.y-d.y)<d.r+o.r*.3)damage(e,o,d.dps*2,'hit',d.label)}
 function setPhase(ph,t=0){if(ph!=='roll')for(const h of[...G.heroes,...G.enemies])h.tagGo=0;G.phase=ph;G.phT=G.rideT=0;G.phMax=t}
 function playerTurn(h){G.side=h.team;G.active=h;G.turn++;G.mover=null;G.chain=null;unitStart(h);if(G.state!=='fight'||h.dead||allHeroesDead()){if(!allHeroesDead()&&G.state==='fight')advance();return}
-  G.arm=null;G.aimU=null;setPhase('aim');if(!simming)hud=0;renderBuild();renderEnemies();tutShow()}
+  if(!(G.arm&&FT(h,G.arm,1,1)))G.arm=null;G.armFree=null;G.aimU=null;setPhase('aim');if(!simming)hud=0;renderBuild();renderEnemies();tutShow()}
 const SHOT=()=>BAL.v0;
 function powerOf(e,p){return clamp(p,.12,1)*(e.weak?.5:1)*(G.slow&&G.slow.team!==e.team?.4:1)}
 /* fire an orb. ang is where it goes, p is 0 to 1 */
 function shootOrb(e,ang,p){for(const u of[...units(),...G.clones])u.rides=u.shutT=0;{const c=Math.cos(ang),q=Math.sin(ang);if(gateAt(e.x,e.y,e.x,e.y,c,q,e.r,zOf(e)))e.railCd=G.time+.3}for(const pr of G.props)if(pr.kind==='sentry')pr.shots=0;e.at=delayOf(e);e.acts=(e.acts||0)+1;e.pushN=0;e.skip=0;G.actor=e;const v=SHOT()*powerOf(e,p);e.weak=0;e.shotV=v;e.luffyN=0;e.vx=Math.cos(ang)*v;e.vy=Math.sin(ang)*v;e.shotA=ang;e.stun=0;e.angle=ang;G.mover=e;G.chain=new Set();e.fireT=.12;e.hitCd={};sfx('bounce');burst(e.x,e.y,isP(e)?'#d8f0a0':'#ff9a8a',12,200);
-  const id=e.armed;e.armed=null;if(id&&skillLv(e,id)&&cdReady(e,id)){if(SKILL[id].every){setCd(e,id);triggerSkill(e,id)}else e.force=id}
+  const fireArm=id=>{if(!id||!skillLv(e,id)||!cdReady(e,id))return;
+    if(SKILL[id].every){setCd(e,id);triggerSkill(e,id);
+      if(FT(e,id,2,1))G.scheduled.push({t:.3,src:e,tgt:e,perk:()=>forkWeakFire(e,id)})}
+    else if(!e.force)e.force=id;else triggerSkill(e,id)};
+  const id=e.armed;e.armed=null;fireArm(id);const fid=e.armedFree;e.armedFree=null;fireArm(fid);
   for(const c of team(e.team))if(c.clone&&c.master===e.id&&!(c.stun>0)){const t=nearest(c,opponents(c));if(t){const a=Math.atan2(t.y-c.y,t.x-c.x);c.vx=Math.cos(a)*v*.85;c.vy=Math.sin(a)*v*.85;c.fireT=.2;c.hitCd={}}}
   setPhase('roll')}
-function playerShoot(ang,p){const h=G.active;if(G.phase!=='aim'||!h||h.dead)return false;if(MP.on&&MP.host&&!isHero(h)){mpFire(h,ang,p);return true}if(MP.on&&!MP.host){mpSendShoot(h,ang,p);return true}if(tutStep===0)tutStep=1;else if(tutStep===2)tutEnd();h.armed=G.arm;G.arm=null;G.aimU=null;shootOrb(h,ang,p);tutShow();return true}
+function playerShoot(ang,p){const h=G.active;if(G.phase!=='aim'||!h||h.dead)return false;if(MP.on&&MP.host&&!isHero(h)){mpFire(h,ang,p);return true}if(MP.on&&!MP.host){mpSendShoot(h,ang,p);return true}if(tutStep===0)tutStep=1;else if(tutStep===2)tutEnd();h.armed=G.arm;h.armedFree=G.armFree;if(!(G.arm&&FT(h,G.arm,1,1)))G.arm=null;G.armFree=null;G.aimU=null;shootOrb(h,ang,p);tutShow();return true}
 /* nothing is moving and nothing is about to land */
 function still(){for(const e of[...team('player'),...team('enemy')])if(e.rail||e.pool||Math.hypot(e.vx,e.vy)>0||e.choke>0||e.drill||e.eaten>0||e.stun>0&&e===G.mover||e.dart>0)return false;
   if(G.scheduled.length||G.shots.length)return false;return!G.props.some(p=>!LASTING.has(p.kind)||p.kind==='block'&&p.fall>0||p.fuse!=null)}
@@ -3203,20 +3261,20 @@ function draw(){
 }
 const g2=t=>t.length>17?1:2;
 /* ---------- HUD ---------- */
-function counterTxt(e,id){if(id==='char')return'on';const s=SKILL[id],cd=e.cds[id]||0;return id==='sharingan'&&cd>0?'on':cd>0?(BM()?'CD '+Math.ceil(cd):Math.ceil(cd)+'s'):BM()&&isTap(id)&&e===G.active&&G.phase==='aim'&&mpMine(e)?(G.arm===id?'ARMED':'TAP'):s.need?`${Math.floor(e.counters[id]||0)}/${needOf(e,id)}`:id==='secondwind'||id==='undying'?(e.revives>0?'x'+e.revives:'used'):id==='horcrux'?(e.hcx>0?'x1':'used'):id==='zenkai'&&e.zen?'+'+e.zen:s.cat==='Passive'?'On':'Ready'}
+function counterTxt(e,id){if(id==='char')return'on';const s=SKILL[id],cd=e.cds[id]||0;return id==='sharingan'&&cd>0?'on':cd>0?(BM()?'CD '+Math.ceil(cd):Math.ceil(cd)+'s'):BM()&&isTap(id)&&e===G.active&&G.phase==='aim'&&mpMine(e)?(G.arm===id||G.armFree===id?'ARMED':'TAP'):s.need?`${Math.floor(e.counters[id]||0)}/${needOf(e,id)}`:id==='secondwind'||id==='undying'?(e.revives>0?'x'+e.revives:'used'):id==='horcrux'?(e.hcx>0?'x1':'used'):id==='zenkai'&&e.zen?'+'+e.zen:s.cat==='Passive'?'On':'Ready'}
 const cdPct=(e,id)=>{if(id==='char')return 0;const s=SKILL[id],cd=e.cds[id]||0;return s.cd&&cd>0?Math.min(100,cd/(BM()?cdTurns(e,id):s.cd)*100):0};
 /* the build row is built once per change and then only patched, so a tap is never lost to a redraw */
 function renderBuild(){
-  if(!G)return;const key=[rowKey(),slotsNow(),G.wave>=BAL.tagWave?1:0,G.seat,crew().map(h=>[h.char,h.weapon.themed,h.weapon.rarity,h.weapon.dmg,h.zen||0,Object.keys(h.skills).map(i=>i+h.skills[i])].join(':')).join('|')].join();
+  if(!G)return;const key=[rowKey(),slotsNow(),G.wave>=BAL.tagWave?1:0,G.seat,crew().map(h=>[h.char,h.weapon.themed,h.weapon.rarity,h.weapon.dmg,h.zen||0,Object.keys(h.skills).map(i=>i+h.skills[i]+((h.forks||{})[i]||''))].join(':')).join('|')].join();
   if(key!==renderBuild.k||!$('build').firstChild){renderBuild.k=key;$('heroLab').innerHTML=G.relics.length?`<button class="rst" aria-label="Read and move your relics"><b id="shotPow"></b>${G.relics.slice(0,7).map(id=>`<img class="${id===offId()?'off':''}" src="${RELIC_IMG[id]}" alt="${RELIC[id].name}">`).join('')}</button>`:'';$('heroLab').onclick=G.relics.length?relicInfo:null;
-    const cell=(h,id,img,c,lv,k)=>`<button class="slot ${c}" data-h="${h.hero}" data-s="${k}" ${k==='weapon'?`style="--rc:${RARITIES[h.weapon.rarity][1]}"`:''} aria-label="${heroName(h)} ${SKILL[id].name}"><span class="im"><img src="${img}" alt=""><span class="cd"></span>${lv?`<span class="lv">${lv}</span>`:''}</span><span class="tag ${SKILL[id].cat}">${catLabel(SKILL[id].cat)}</span><span class="ct"></span></button>`;
+    const cell=(h,id,img,c,lv,k)=>`<button class="slot ${c}" data-h="${h.hero}" data-s="${k}" ${k==='weapon'?`style="--rc:${RARITIES[h.weapon.rarity][1]}"`:''} aria-label="${heroName(h)} ${SKILL[id].name}"><span class="im"><img src="${img}" alt=""><span class="cd"></span>${lv?`<span class="lv">${lv}</span>`:''}${k!=='weapon'?forkBadge(h,id):''}</span><span class="tag ${SKILL[id].cat}">${catLabel(SKILL[id].cat)}</span><span class="ct"></span></button>`;
     $('build').innerHTML=crew().map(h=>{const ids=Object.keys(h.skills);let cells=cell(h,h.weapon.skill,ICONS.themed[h.weapon.icon],'wpn','','weapon');
       for(let i=0;i<3;i++){const id=ids[i];cells+=id?cell(h,id,iconFor(id),SKILL[id].from?'fus':'',skillLv(h,id),id):i<slotsNow()?'<span class="slot empty"><span class="im"></span><span class="ct">Open slot</span></span>':`<span class="slot empty"><span class="im"></span><span class="ct">From ${wvN(nextSlotWave()+(i-slotsNow())*BAL.slotEvery)}</span></span>`}
       return `<div class="hrow" data-row="${h.hero}" style="--hc:${heroCol(h)};--own:${ownOf(h)}"><button class="chr" data-h="${h.hero}" data-s="char" aria-label="${heroName(h)} ${charOf(h).skill}"><img src="${ICONS.profiles[h.char]}" alt=""></button><span class="hmeta"><b>${heroName(h)}${MP.on?` <span class="st">${esc(mpWho(h))}</span>`:''}</b><span class="hp"><i></i></span><span></span></span><div class="cellsrow">${cells}</div></div>`}).join('')}
   $('build').querySelectorAll('.hrow').forEach((row,i)=>{const h=crew()[i];row.classList.toggle('now',h===G.active&&G.phase==='aim');row.classList.toggle('dead',h.dead);
     row.querySelector('.hmeta>:last-child').textContent=h.dead?'Down':Math.ceil(Math.max(0,h.hp))+' / '+h.maxhp;
     row.querySelector('.hp i').style.width=clamp(h.hp/h.maxhp*100,0,100)+'%'});
-  $('build').querySelectorAll('[data-s]').forEach(b=>{const h=G.heroes[+b.dataset.h],id=b.dataset.s==='weapon'?h.weapon.skill:b.dataset.s,t=h.dead?'':counterTxt(h,id),c=b.querySelector('.ct');if(!c)return;if(c.textContent!==t)c.textContent=t;b.querySelector('.cd').style.height=cdPct(h,id)+'%';b.classList.toggle('lit',G.time-(G.lit[h.id+':'+id]??-9)<.6);b.classList.toggle('arm',BM()&&h===G.active&&G.arm===id);b.classList.toggle('tap',BM()&&h===G.active&&G.phase==='aim'&&mpMine(h)&&isTap(id)&&cdReady(h,id)&&G.arm!==id)});
+  $('build').querySelectorAll('[data-s]').forEach(b=>{const h=G.heroes[+b.dataset.h],id=b.dataset.s==='weapon'?h.weapon.skill:b.dataset.s,t=h.dead?'':counterTxt(h,id),c=b.querySelector('.ct');if(!c)return;if(c.textContent!==t)c.textContent=t;b.querySelector('.cd').style.height=cdPct(h,id)+'%';b.classList.toggle('lit',G.time-(G.lit[h.id+':'+id]??-9)<.6);b.classList.toggle('arm',BM()&&h===G.active&&(G.arm===id||G.armFree===id));b.classList.toggle('tap',BM()&&h===G.active&&G.phase==='aim'&&mpMine(h)&&isTap(id)&&cdReady(h,id)&&G.arm!==id&&G.armFree!==id)});
   const tt=turnText();if($('turnTxt').textContent!==tt)$('turnTxt').textContent=tt;const wt='Wave '+G.wave;if($('waveTxt').textContent!==wt)$('waveTxt').textContent=wt;$('mine').classList.toggle('now',BM()&&(G.pv?!!G.active&&G.active.pl===G.seat:G.side==='player'));$('foes').classList.toggle('now',BM()&&G.side==='enemy');
 }
 /* bounce mode: the turn order strip. One chip per coming turn, keyed by orb and turn number, so chips slide when the order changes */
@@ -3243,7 +3301,7 @@ const enemyInfo=e=>info(infoRow(iconOrb(e),`<h3>${kindName(e)}${BM()&&e.letter?'
 /* bounce mode: tap a ready skill to use it on this shot, hold it to read it */
 let holdT=0,held=false;$('build').addEventListener('pointerdown',ev=>{held=false;clearTimeout(holdT);const b=ev.target.closest('[data-s]');if(b&&BM()&&G)holdT=setTimeout(()=>{held=true;heldAt=performance.now();readSlot(b.dataset.s,+b.dataset.h)},380)});for(const n of['pointerup','pointercancel','pointerleave'])$('build').addEventListener(n,()=>clearTimeout(holdT));$('build').oncontextmenu=e=>e.preventDefault();
 $('build').onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b||!G)return;if(held){held=false;return}const h=G.heroes[+b.dataset.h],k=b.dataset.s,id=k==='weapon'?h.weapon.skill:k;
-  if(BM()&&h===G.active&&isTap(id)&&canAim()&&cdReady(h,id)){G.arm=G.arm===id?null:id;sfx('pick');renderBuild();renderEnemies();if(tutStep===1&&G.arm){tutStep=2;tutShow()}return}readSlot(k,h.hero)};
+  if(BM()&&h===G.active&&isTap(id)&&canAim()&&cdReady(h,id)){if(FT(h,id,1,0))G.armFree=G.armFree===id?null:id;else G.arm=G.arm===id?null:id;sfx('pick');renderBuild();renderEnemies();if(tutStep===1&&(G.arm||G.armFree)){tutStep=2;tutShow()}return}readSlot(k,h.hero)};
 function readSlot(k,hi){const p=G.heroes[hi||0];if(k==='char'){const c=charOf(p),T=CHAR_TAG[p.char],un=G.wave>=BAL.tagWave;
   info(`<h3 style="color:${heroCol(p)}">${heroName(p)}${isLegend(p)?' '+legTag:''}</h3><img src="${ICONS.fullart[p.char]}" alt="" style="display:block;width:min(100%,34rem);max-height:42dvh;object-fit:contain;margin:0 auto">${isLegend(p)?`<div class="st">${LEG_TXT}</div>`:''}<section class="bx sk Passiveb"><h4><span>PASSIVE</span><b>Character skill</b></h4><div class="wi"><img src="${ICONS.chars[p.char]}" alt=""><span><strong>${c.skill}</strong><br>${c.desc}</span></div></section><section class="bx sk Tagb"><h4><span>TAG</span><b>${un?'When an ally bumps them':'Unlocks '+wvN(5).toLowerCase()}</b><em>${T.cd} turn CD</em></h4><div class="wi"><img src="${ICONS.chars[p.char]}" alt=""><span><strong>${T.name}</strong><br>${T.desc} (unlocks ${wvN(5,' ','at ')})</span></div></section>`);$('infoSheet').querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>readSlot(b.dataset.rs,p.hero));return}
   info(`<h3 style="color:${heroCol(p)}">${heroName(p)}</h3>`+(k==='weapon'?weaponPanel(p.weapon)+(p.hits?`<div class="st">This wave: ${p.hits} hit${p.hits===1?'':'s'} landed, ${Math.round(wDmg(p))} damage now.</div>`:'')+moreInfo(comboHtml(p.weapon.skill,null,p)):skillPanel(k,skillLv(p,k))+forkHtml(p,k)+perkHtml(k,baseLv(p,k))+moreInfo(comboHtml(k,null,p)+recipe(k,0,p))))}
@@ -3271,7 +3329,7 @@ function fillCodex(){
 const cx=(img,n,c,sub,d)=>`<div><img src="${img}" alt=""><span><b>${n}</b> ${tag(c)}<br><small class="st">${sub}</small><p>${d}</p></span></div>`;
 const cb=(im,n,src,b)=>`<div class="cbx"><img src="${im}" alt=""><h3>${n}</h3><div class="st">${src}</div>${b}</div>`;
 const seen=seenGet(),fill=(id,all,known,draw)=>{const K=all.filter(known),n=all.length-K.length;$(id).innerHTML=K.map(draw).join('')+(n?`<div class="none">${n} more to discover. Pick one in the shop to reveal it here.</div>`:'')};
-fill('codexGrid',SKILLS,s=>seen.skills.includes(s.id),s=>cb(iconFor(s.id),s.name,s.src+(FUSE_OF[s.id]&&seen.skills.includes(FUSE_OF[s.id][0])?', fuses with '+SKILL[FUSE_OF[s.id][0]].name:''),skillBox(s.id)));
+fill('codexGrid',SKILLS,s=>seen.skills.includes(s.id),s=>cb(iconFor(s.id),s.name,s.src+(FUSE_OF[s.id]&&seen.skills.includes(FUSE_OF[s.id][0])?', fuses with '+SKILL[FUSE_OF[s.id][0]].name:'')+((G&&G.heroes||[]).filter(h=>h.forks&&h.forks[s.id]).map(h=>', fork '+h.forks[s.id].toUpperCase().split('').join('·')+((h.skills[s.id]||0)>=10?' 2x':'')).join('')),skillBox(s.id)));
 fill('codexFusions',FUSIONS,f=>seen.skills.includes(f.id),f=>cb(iconFor(f.id),f.name,f.from.map(i=>SKILL[i].name).join(' + '),skillBox(f.id)));
 fill('codexWeapons',THEMED,w=>seen.weapons.includes(w.name),w=>cb(ICONS.themed[THEMED.indexOf(w)],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]}`,skillBox(w.skill)));
 $('codexRelics').innerHTML=RELICS.map(x=>relicBox(x,0)).join('');$('codexHeroes').innerHTML=[...STARTERS,...LEGENDS].map(i=>[CHARS[i],i]).map(([c,i])=>cb(ICONS.profiles[i],c.name+(LEGEND[i]?' '+legTag:''),(LEGEND[i]?`Appears as a shop card after Wave ${LEGEND[i]}, ${legPrice(i)} WP. ${LEG_TXT}<br>`:'')+tag('Passive')+' '+c.skill,`<div class="bx sk Passiveb"><p>${tag('Passive')} <strong>${c.skill}.</strong> ${c.desc}</p></div><div class="bx sk Tagb"><p>${tag('Tag')} <strong>${CHAR_TAG[i].name}.</strong> ${CHAR_TAG[i].desc} (unlocks at Wave 5)</p></div>`)).join('');cxShow(cxTab,[seen.skills.filter(i=>!SKILL[i]||!SKILL[i].from).length+'/'+SKILLS.length,seen.skills.filter(i=>SKILL[i]&&SKILL[i].from).length+'/'+FUSIONS.length,seen.weapons.length+'/'+THEMED.length,RELICS.length,ACTIVE.length])}
