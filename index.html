@@ -271,7 +271,7 @@ addEventListener('error',e=>{const m=e.target,u=m&&m.tagName==='IMG'&&m.getAttri
 /* lists whose pictures start to load when first read */
 const lazyPics=(o,src=v=>v,make=im=>im)=>{const t=Array.isArray(o)?[]:{};for(const k of Object.keys(o||{}))Object.defineProperty(t,k,{enumerable:true,get:()=>make(pic(src(o[k])),o[k])});return t};
 /* ---------- tuning: every balance number that is likely to change lives here ---------- */
-const BAL={bounty:.19,sandUp:.1,sandCap:.25,endBrake:500,hp:150,hpPerWave:42,picks:2,slots0:1,slotEvery:5,slots:3,heroDelay:160,enemySkillDmg:.5,late:1.05,maxFoes:3,third:.25,foeHp:1,foeDmg:.65,overtime:60,lateDmg:.96,relic:100,relicLv:.75,relicWave:.04,relicFin:50,again:.1,relicOwn:.4,relicOwnFull:.75,foil:.08,holo:.05,poly:.05,ghost:.03,rowSoft:6,rowMax:12,upA:30,upB:20,bHp:1.35,bDmg:.55,bBody:1.7,bBodyW:.16,bWpn:.6,bFoeBody:1.25,bCrowd:4,v0:1320,vSoft:1320,vMax:1480,fric:460,chain:.15,bSpin:1.5,lateFrom:12,lateHp:1.11,lateHit:1.06,/* endless, from wave winWave on: the climb per wave on top of the late one */endHp:1.09,endHit:1.05,overLv:1.03,/* long fights (1 Jan 2027): from wave longFrom to longTo enemy health climbs to x longHp and hero damage falls to x longHit. Past heavyAt of a fighter's full health a single hit counts for less and less, and never takes more than heavyAt+heavyUp */longFrom:4,longTo:24,longHp:4,longHit:.6,longFoe:.55,heavyAt:.2,heavyUp:.25,longK:w=>clamp((w-BAL.longFrom)/(BAL.longTo-BAL.longFrom),0,1),enemyHp:w=>(34+w*19)*(1+(BAL.longHp-1)*BAL.longK(w))*Math.pow(BAL.late,clamp(w-6,0,BAL.lateFrom-6))*Math.pow(BAL.lateHp,Math.max(0,w-BAL.lateFrom))*Math.pow(BAL.endHp,Math.max(0,w-BAL.winWave)),/* past wave lateFrom enemies outgrow a hero build: health and every hit climb by a fixed share per wave */hitLate:w=>(1-(1-BAL.longFoe)*Math.min(1,2*BAL.longK(w)))*Math.pow(BAL.lateHit,Math.max(0,w-BAL.lateFrom))*Math.pow(BAL.endHit,Math.max(0,w-BAL.winWave)),eliteHp:1.25,bossGrow:.05,/* later bosses stand out from their crowd */reach:22,copy:.3,reroll:10,rerollStep:5,pA:30,pB:16,price:r=>Math.round(BAL.pA+BAL.pB*r*(1+r*.1)),sell:.3,fuseLv:2,mastery:10,hardHp:1.25,hardWP:45,pvDmg:.5,pvHp:110,pvOver:50,pvHeavyAt:.15,pvHeavyUp:.2,pvWP:[[210,140],[210,170,135],[210,180,150,125]],/* every versus reward grows by this share each round */pvGrow:.25,pvKill:40,/* comeback WP per point behind the leader, for 2, 3 and 4 players */pvBack:[40,25,18],pvBackMax:180,pvBounty:2,dmgWpn:.85,dmgBody:.85,dmgSkill:1.1,winWave:30,tagWave:5,legHp:1.25,legHit:1.15,legP:100,legW:2};
+const BAL={bounty:.19,sandUp:.1,sandCap:.25,endBrake:500,hp:150,hpPerWave:42,picks:2,slots0:1,slotEvery:5,slots:3,heroDelay:160,enemySkillDmg:.5,late:1.05,maxFoes:3,third:.25,foeHp:1,foeDmg:.65,overtime:60,lateDmg:.96,relic:100,relicLv:.75,relicWave:.04,relicFin:50,again:.1,relicOwn:.4,relicOwnFull:.75,foil:.08,holo:.05,poly:.05,ghost:.03,rowSoft:6,rowMax:12,upA:30,upB:20,bHp:1.35,bDmg:.55,bBody:1.7,bBodyW:.16,bWpn:.6,bFoeBody:1.25,bCrowd:4,v0:1320,vSoft:1320,vMax:1480,fric:460,chain:.15,bSpin:1.5,lateFrom:12,lateHp:1.11,lateHit:1.06,/* endless, from wave winWave on: the climb per wave on top of the late one */endHp:1.09,endHit:1.05,/* and the climb itself steepens, as skill cards give more levels each wave */endUp:1.003,endUpHit:1.002,overLv:1.03,/* endless ranks, see RANK_MIX */rkDmg:1.25,rkHp:1.1,rkHeal:.04,/* long fights (1 Jan 2027): from wave longFrom to longTo enemy health climbs to x longHp and hero damage falls to x longHit. Past heavyAt of a fighter's full health a single hit counts for less and less, and never takes more than heavyAt+heavyUp */longFrom:4,longTo:24,longHp:4,longHit:.6,longFoe:.55,heavyAt:.2,heavyUp:.25,longK:w=>clamp((w-BAL.longFrom)/(BAL.longTo-BAL.longFrom),0,1),enemyHp:w=>(34+w*19)*(1+(BAL.longHp-1)*BAL.longK(w))*Math.pow(BAL.late,clamp(w-6,0,BAL.lateFrom-6))*Math.pow(BAL.lateHp,Math.max(0,w-BAL.lateFrom))*Math.pow(BAL.endHp,Math.max(0,w-BAL.winWave))*Math.pow(BAL.endUp,Math.max(0,w-BAL.winWave)**2),/* past wave lateFrom enemies outgrow a hero build: health and every hit climb by a fixed share per wave */hitLate:w=>(1-(1-BAL.longFoe)*Math.min(1,2*BAL.longK(w)))*Math.pow(BAL.lateHit,Math.max(0,w-BAL.lateFrom))*Math.pow(BAL.endHit,Math.max(0,w-BAL.winWave))*Math.pow(BAL.endUpHit,Math.max(0,w-BAL.winWave)**2),eliteHp:1.25,bossGrow:.05,/* later bosses stand out from their crowd */reach:22,copy:.3,reroll:10,rerollStep:5,pA:30,pB:16,price:r=>Math.round(BAL.pA+BAL.pB*r*(1+r*.1)),sell:.3,fuseLv:2,mastery:10,hardHp:1.25,hardWP:45,pvDmg:.5,pvHp:110,pvOver:50,pvHeavyAt:.15,pvHeavyUp:.2,pvWP:[[210,140],[210,170,135],[210,180,150,125]],/* every versus reward grows by this share each round */pvGrow:.25,pvKill:40,/* comeback WP per point behind the leader, for 2, 3 and 4 players */pvBack:[40,25,18],pvBackMax:180,pvBounty:2,dmgWpn:.85,dmgBody:.85,dmgSkill:1.1,winWave:30,tagWave:5,legHp:1.25,legHit:1.15,legP:100,legW:2};
 const CHARS=[
 {name:'Goku',skill:'Saiyan Pride',desc:"His 3rd crash in one shot turns him Super Saiyan: back to top speed, through everyone, hitting 30% harder. The first drop below half health each wave heals him 30% and moves him up."},
 {name:'Naruto',skill:'Nine-Tails Cloak',desc:"Chakra arms grab up to 2 enemies he rolls past and drag them along. His next bounce slams them into the wall."},
@@ -1247,6 +1247,25 @@ blackdread:[['Sets every enemy on fire.',(e,lv)=>{for(const o of opponents(e))ig
 const PERK_CD=['Cooldown is 1 turn shorter.'],PERK_NEED=['Needs 1 fewer to charge.'],PERK_ECHO=['Fires twice.',echo],PERK_SHIELD=['Blocks the first hit each wave.'],PERK_FAST=['Start each wave higher in the turn order.'];
 const perksOf=id=>{const s=SKILL[id];if(!s||s.themedIcon!=null)return null;return PERKS[id]||(s.need>1?[PERK_NEED,PERK_ECHO]:s.need||s.every?[PERK_CD,PERK_ECHO]:[PERK_SHIELD,PERK_FAST])};
 const baseLv=(e,id)=>isHero(e)?e.skills[id]||0:0,perkOn=(e,id,n)=>baseLv(e,id)>=n*5;
+/* Endless ranks (2 Jan 2027, Josh: skills must not stop scaling). Once the run is won, a hero's skill gains a bonus at level 15, 20, 25 and 30, then every 10 levels, without end.
+   Two bonuses take turns, by what the skill does. A skill not listed is 'again' if it fires and 'pas' if it is passive.
+   dmg: hits harder. again: goes off once more (5 at most, then dmg). hp: more max health, given once by rankHp. heal: firing it heals the team. block: blocks one more hit each wave */
+const RANK_MIX={again:['dmg','again'],hit:['dmg','hp'],guard:['heal','hp'],pdmg:['dmg','block'],pas:['block','hp']},RANK_OF={};
+for(const[k,l]of Object.entries({hit:'gear5 bankai forcechoke rasengan goldenbaby chomp sentry onering darklord pellet roadroller nerfthis streams bobomb alleyoop stardust nopass konjiki billblaster ubw bustercall tsukuyomi void forcestorm revenge',
+  guard:'timestop portal letitgo bullettime kryptonite mirrorforce bonfire painsplit traceon cryo atfield thewall camelot uber nano phalanx oneforall helpinghand senzu fusiondance batonpass dynamicentry assemble evoboost',
+  pdmg:'kaioken atomic blackflash haki bungee phoenix sand crimson fullcounter guon susanoo bluekaio'}))for(const id of l.split(' '))RANK_OF[id]=k;
+const rankN=lv=>lv<15?0:lv<30?Math.floor(lv/5)-2:Math.floor(lv/10)+1,rankAt=n=>n<5?10+5*n:10*n-10,
+  rankMix=id=>RANK_OF[id]||(SKILL[id].cat==='Passive'?'pas':'again'),rankKind=(id,n)=>{const k=RANK_MIX[rankMix(id)][(n+1)%2];return k==='again'&&n>10?'dmg':k};
+/* how many bonuses of each kind lie past level a, up to level b */
+const rankSum=(id,a,b)=>{const o={};if(perksOf(id))for(let n=rankN(a)+1;n<=rankN(b);n++){const k=rankKind(id,n);o[k]=(o[k]||0)+1}return o},
+  ranksOf=(e,id)=>endless()&&isHero(e)?rankSum(id,0,baseLv(e,id)):{};
+const RANK_TXT={dmg:n=>`hits ${Math.round((Math.pow(BAL.rkDmg,n)-1)*100)}% harder`,again:n=>n>1?`fires ${n} more times`:'fires once more',hp:n=>`+${Math.round((Math.pow(BAL.rkHp,n)-1)*100)}% max health`,heal:n=>`heals the team ${Math.round(BAL.rkHeal*100*n)}% when it fires`,block:n=>`blocks ${n} more hit${n>1?'s':''} each wave`},
+  rankTxt=(id,a,b)=>{const t=Object.entries(rankSum(id,a,b)).map(([k,n])=>RANK_TXT[k](n)).join(', ');return t&&t[0].toUpperCase()+t.slice(1)+'.'};
+function rankHp(h,id,a,b){const n=rankSum(id,a,b).hp;if(n){h.maxhp=Math.round(h.maxhp*Math.pow(BAL.rkHp,n));h.hp=h.maxhp}}
+/* the shop line: what this pick unlocks, or how far the next bonus is */
+const rankNote=(id,a,b)=>{if(!endless()||!perksOf(id))return'';const t=rankTxt(id,a,b),n=rankN(b)+1;return`<div class="eff ${t?'got':''}">${gl(t?'ok':'up')}<span>${t?`Level ${rankAt(n-1)} bonus: ${t}`:`Next bonus, level ${rankAt(n)}: ${rankTxt(id,rankAt(n)-1,rankAt(n))}`}</span></div>`};
+const rankRows=(id,lv)=>{const row=(b,t,c='')=>`<div class="pk ${c}"><b>${b}</b><span>${t}</span></div>`;if(!endless())return row('15+','In Endless: a new bonus every 5 levels, then every 10 from level 30.');
+  const n=rankN(lv);return(n?row(rankAt(n),'Endless so far: '+rankTxt(id,0,lv),'got'):'')+[1,2].map(k=>rankAt(n+k)).map(l=>row(l,rankTxt(id,l-1,l))).join('')+(/^(again|hit|pdmg)$/.test(rankMix(id))?row('+1','Each level past 10 also adds 3% damage.',lv>10?'got':''):'')};
 /* Skill forks (31 Dec 2026, Joshua): at level 5 the player picks one of two
    improvements for that skill. A = Hits harder (+35% damage from it, in damage()), or FORK_OWN.
    B = Ready sooner (needs 1 fewer to charge, or cooldown 3 turns shorter), or
@@ -1317,7 +1336,7 @@ triggerSkill=(f=>(e,id,target)=>{const cat=SKILL[id]&&SKILL[id].cat;
     else if(kind==='shield'){e.tagShield=1;e.shieldCd=0;e.shieldSrc='lv36'}
     else if(kind==='heal')heal(e,.06);
     else if(kind==='haste')haste(e);
-    else if(kind==='second')G.scheduled.push({t:.35,src:e,tgt:e,perk:()=>{e.lv36Guard=1;e.weakMul=.4;triggerSkill(e,id,target);e.weakMul=0;e.lv36Guard=0}})}
+    else if(kind==='second'&&!echoing)/* a repeat never brings its own repeats, or the skill would go off for ever */G.scheduled.push({t:.35,src:e,tgt:e,perk:()=>{e.lv36Guard=1;e.weakMul=.4;triggerSkill(e,id,target);e.weakMul=0;e.lv36Guard=0}})}
   return})(triggerSkill);
 unitEnd=(f=>e=>{const r=f(e);
   if(isHero(e)&&!e.dead&&G.sh&&G.sh.echoB&&G.sh.echoB.length){const L=G.sh.echoB;G.sh.echoB=[];for(const id of L)forkWeakFire(e,id)}
@@ -1346,7 +1365,8 @@ unitStart=(f=>e=>{const r=f(e);
       const al=nearest(e,aliveHeroes().filter(h=>h!==e));if(al){al.tagShield=1;al.shieldCd=0;al.shieldSrc='sharedguard'}}}
   if(isHero(e))e.lv36Wave=G.wave;
   return r})(unitStart);
-function firePerks(e,id){if(echoing||copying||!isHero(e))return;const P=perksOf(id);if(!P)return;P.forEach((p,n)=>{if(p[1]&&perkOn(e,id,n+1))G.scheduled.push({t:.35+.3*n,src:e,tgt:e,perk:()=>p[1](e,baseLv(e,id),id)})})}
+function firePerks(e,id){if(echoing||copying||e.lv36Guard||!isHero(e))return;const P=perksOf(id);if(!P)return;P.forEach((p,n)=>{if(p[1]&&perkOn(e,id,n+1))G.scheduled.push({t:.35+.3*n,src:e,tgt:e,perk:()=>p[1](e,baseLv(e,id),id)})});
+  const k=ranksOf(e,id);if(k.heal){teamHeal(BAL.rkHeal*k.heal)(e)}for(let n=0;n<(k.again||0);n++)G.scheduled.push({t:.95+.25*n,src:e,tgt:e,perk:()=>echo(e,baseLv(e,id),id)})}
 const perkRows=id=>{const P=perksOf(id);if(!P)return[];const rows=[];
   if(LV36[id])rows.push({level:3,txt:LV36[id][3][1]});
   rows.push({level:5,txt:P[0][0]+' Fork: '+forkOpts(id,1).map(o=>o[0]).join(' or ')+'.'});
@@ -1355,8 +1375,8 @@ const perkRows=id=>{const P=perksOf(id);if(!P)return[];const rows=[];
   rows.push({level:10,txt:P[1][0]});
   if(SKILL[id].from)rows.push({level:15,txt:SKILL[id].cd?'Shorter cooldown, again every 5 levels.':'+20 max health, again every 5 levels.'});
   return rows};
-const perkHtml=(id,lv,skip)=>{const rows=perkRows(id);return rows.length?box('lvb','LEVEL BONUSES',
-  rows.filter(x=>x.level!==skip).map(x=>`<div class="pk ${lv>=x.level?'got':''}"><b>${x.level}</b><span>${x.txt}</span></div>`).join('')):''};
+const perkHtml=(id,lv)=>{const rows=perkRows(id);if(!rows.length)return'';const R=rankRows(id,lv),B=rows.map(x=>`<div class="pk ${lv>=x.level?'got':''}"><b>${x.level}</b><span>${x.txt}</span></div>`).join('');
+  return box('lvb','LEVEL BONUSES',endless()&&lv>=10?R+B:B+R)};/* late in Endless the new ones come first */
 /* fused skills are upgraded with WP on the Fusions screen. It never uses up a pick */
 function getUp(h,f){h.dead=false;h.hp=h.maxhp*f;h.burn=h.choke=h.stun=0;h.drill=null;h.at=Math.max(40,h.at||0);floatText(h.x,h.y-50,'BACK UP','#ffd34d',2);boom(h.x,h.y,130,'#ffd34d');renderBuild.k=''}
 /* ---------- effects ---------- */
@@ -1425,7 +1445,7 @@ function damage(src,tgt,amount,kind='hit',label){
     if(inf&&tgt.shieldCd<=0){const infLv=skillLv(tgt,'infinity')+skillLv(tgt,'void');
       if(infLv){tgt.shieldCd=Math.max(5,8-infLv*.8)*(forked(tgt,'infinity')?.66:1);tally(tgt,'mit',amount);floatText(tgt.x,tgt.y-tgt.r-14,'BLOCK','#7fd0f5');burst(tgt.x,tgt.y,'#7fd0f5',10,140);
         if(src&&!src.dead&&dist(src,tgt)<200){src.stun=Math.max(src.stun,src.boss?.4:.9);pop(tgt,skillLv(tgt,'void')?'void':'infinity')}}
-      else{const quen=tgt.shieldSrc==='quen';tgt.tagShield=0;tgt.shieldSrc=null;
+      else{const quen=tgt.shieldSrc==='quen';if(tgt.wards>0){tgt.wards--;tgt.shieldSrc='perk'}else{tgt.tagShield=0;tgt.shieldSrc=null}
         floatText(tgt.x,tgt.y-tgt.r-14,quen?'QUEN BLOCK':'BLOCK',quen?'#ffd34d':'#7fd0f5');burst(tgt.x,tgt.y,quen?'#ffd34d':'#7fd0f5',10,140)}
       return 0}}
   const ui=uiLv(tgt);
@@ -1433,7 +1453,7 @@ function damage(src,tgt,amount,kind='hit',label){
   if(src&&isP(src)&&tgt.team!==src.team){if(G.pv)amount*=BAL.pvDmg;
     if(kind==='weapon')amount*=BAL.dmgWpn;else if(kind==='body')amount*=BAL.dmgBody;
     if(kind==='hit'||kind==='dot'){amount*=BAL.dmgSkill;
-      if(label&&src.weakMul)amount*=src.weakMul;if(endless()&&src.skills&&src.skills[label]>10)amount*=Math.pow(BAL.overLv,src.skills[label]-10)/* endless: every level past 10 compounds */}
+      if(label&&src.weakMul)amount*=src.weakMul;if(endless()&&src.skills&&src.skills[label]>10)amount*=Math.pow(BAL.overLv,src.skills[label]-10)*Math.pow(BAL.rkDmg,ranksOf(src,label).dmg||0)/* endless: every level past 10 compounds */}
     if(tgt.boss&&tgt.wpA!=null&&kind!=='dot'&&Math.abs(angDiff(tgt.wpA,Math.atan2(src.y-tgt.y,src.x-tgt.x)))<1.0){
       amount*=2;floatText(tgt.x,tgt.y-tgt.r-26,'WEAK POINT x2','#ffd34d',1);burst(tgt.x+Math.cos(tgt.wpA)*tgt.r,tgt.y+Math.sin(tgt.wpA)*tgt.r,'#ffd34d',12,180)}}
   if(isLegend(src)&&(kind==='weapon'||kind==='body'))amount*=BAL.legHit;if(src&&src.pz&&src.pz.ss)amount*=1.3;
@@ -1945,7 +1965,8 @@ function spawnWave(f){
   /* every wave starts clean: heroes back in formation, dead heroes back up, stuck positions, buffs and visuals cleared */
   G.heroes.forEach((p,i)=>{Object.assign(p,{dead:false,hp:p.maxhp,phoenixUsed:false,x:W*(.25+.25*i),y:H-110,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,stun:0,choke:0,burn:0,grow:0,kaioken:0,bankai:0,phoenix:0,rubber:0,souls:0,hits:0,cds:{},counters:{},hitCd:{},away:false,dart:0,dartTo:null,fireT:.4,stashT:0,stash:0,ctReady:0,ctShot:null,zen:0,zenHalf:0,susT:0,drill:null,slam:null,webT:0,zone:0,zip:0,portCd:0,hid:0,pac:0,hurt:0,ynp:0,note:null,gum:null,weak:0,flash:0,squash:0,ghost:0,free:0,shieldCd:0,tagShield:0,armed:null,force:null,eaten:0,skip:0,pushN:0,shift:null,cut:0,acts:0,tagT:0,biteT:0,slapT:0,stunMark:0,stab:0,recoil:0,rail:null,pool:null,z:0,dive:0,rides:0,railCd:0,padCd:0,luffyN:0,shotV:0,ssj:0,gutsUp:0,musou:-1,petals:0,atf:0,phx:0,sand:0,sandHit:0,mf:0,kry:null,nerf:null,ofa:null,bob:null,geq:0,ubw:null,camelot:0,rev:null,sdb:0,air:0,atK:null,npK:null,out:0,wantK:0,pz:null,gates:0,held:0,tr:null,cryo:0,uber:0,nano:0,twin:0,bub:0,hitAt:null,gunT:0,gunN:0})});
   G.active=G.heroes[0];G.player=G.heroes[0];
-  for(const h of G.heroes){if(h.char===3||h.char===18||Object.keys(h.skills).some(id=>perksOf(id)&&perksOf(id)[0]===PERK_SHIELD&&perkOn(h,id,1))){h.tagShield=1;h.shieldCd=0;h.shieldSrc=h.char===3?'sixeyes':h.char===18?'guardian':'perk'}}for(const e of[...G.heroes,...G.enemies]){calcSets(e);waveSkills(e);e.revives=reviveCount(e);e.hcx=skillLv(e,'horcrux')||skillLv(e,'darklord')?1:0;startTimers(e)}G.heroes.forEach(keepIn);G.enemies.forEach(keepIn);
+  for(const h of G.heroes){if(h.char===3||h.char===18||Object.keys(h.skills).some(id=>perksOf(id)&&perksOf(id)[0]===PERK_SHIELD&&perkOn(h,id,1))){h.tagShield=1;h.shieldCd=0;h.shieldSrc=h.char===3?'sixeyes':h.char===18?'guardian':'perk'}
+    /* endless ranks: spare barriers, each put up as the one before it breaks */h.wards=Object.keys(h.skills).reduce((a,id)=>a+(ranksOf(h,id).block||0),0);if(h.wards&&!h.tagShield){h.wards--;h.tagShield=1;h.shieldCd=0;h.shieldSrc='perk'}}for(const e of[...G.heroes,...G.enemies]){calcSets(e);waveSkills(e);e.revives=reviveCount(e);e.hcx=skillLv(e,'horcrux')||skillLv(e,'darklord')?1:0;startTimers(e)}G.heroes.forEach(keepIn);G.enemies.forEach(keepIn);
   if(BM())startBounceWave();
   saveRun();renderBuild();renderEnemies();
   if(f.arena!=='open'&&!f.boss)announce(ARENAS[f.arena].name.toUpperCase(),'#f6e7c4');
@@ -2198,7 +2219,7 @@ function waveEnd(){
   if(!G.ending){G.ending=G.time;G.shots=G.shots.filter(p=>p.src&&isP(p.src));G.domains=G.domains.filter(d=>isP(d.owner));winNote();eachSeat(rowWear)}
   if(G.phase==='roll'&&G.time-G.ending<2){G.endStop=0;return}
   if(!G.endStop)G.endStop=G.time;if(G.time-G.endStop>=.1&&G.time-G.ending>=.5)waveClear()}
-function winNote(){if(G.wave===BAL.winWave&&!G.won){G.won=1;announce('YOU WIN! ENDLESS','#ffd34d');sfx('fuse')}}
+function winNote(){if(G.wave===BAL.winWave&&!G.won){G.won=1;for(const h of G.heroes)for(const id in h.skills)rankHp(h,id,0,h.skills[id]);announce('YOU WIN! ENDLESS','#ffd34d');sfx('fuse')}}
 /* heroes go back to their places once the shop covers the arena */
 const formUp=()=>{G.enemies=[];G.clones=[];G.heroes.forEach((p,i)=>Object.assign(p,{x:W*(.25+.25*i),y:H-90,vx:0,vy:0,r:p.baseR,angle:-Math.PI/2+(i-1)*.5,hp:p.maxhp,dead:false,rail:null,pool:null,z:0}))};
 function waveClear(){sfx('payout');
@@ -2294,8 +2315,8 @@ function skillPanel(id,lv,extra=''){const s=SKILL[id];return(extra||`<h3>${s.nam
 /* what the open card does, for the hero picked below: its name, what it does, then old value and new value */
 const statRow=(ic,l,a,b,c='')=>`<div class="stat ${c}">${gl(ic)}<b>${l}</b>${a==null||a===b?`<em class="n">${b}</em>`:`<span>${a}</span><i></i><em class="${b<a?'dn':''}">${b}</em>`}</div>`;
 const cardHead=(n,sub,id)=>`<div class="dt"><span><b class="ex">${n}</b><small>${sub}</small></span>${id?tag(SKILL[id].cat):''}</div>`;
-const nextPerk=(id,was,now)=>{const rows=perkRows(id);if(!rows.length)return'';const x=rows.find(r=>r.level>was);if(!x)return endless()&&!FORK_OWN[id]?`<div class="eff got">${gl('ok')}<span>Endless: each level past 10 adds 3% damage, compounding.</span></div>`:'';return`<div class="eff ${now>=x.level?'got':''}">${gl('ok')}<span>Level ${x.level}: ${x.txt}</span></div>`};
-const skillStats=(id,was,now,r,p)=>statRow('up','Level',was||null,now,'hi')+'<div class="st2">'+(r?statRow('heart','Health',p.maxhp,p.maxhp+rarHp(r)):'')+(cdShort(SKILL[id])?statRow('clock','Cooldown',null,cdShort(SKILL[id]).replace(' CD','').replace(/turn$/,'turns').replace(/^1 turns/,'1 turn')):'')+'</div>';
+const nextPerk=(id,was,now)=>{const rows=perkRows(id);if(!rows.length)return'';const x=rows.find(r=>r.level>was);if(!x)return'';return`<div class="eff ${now>=x.level?'got':''}">${gl('ok')}<span>Level ${x.level}: ${x.txt}</span></div>`};
+const skillStats=(id,was,now,r,p)=>statRow('up','Level',was||null,now,'hi')+'<div class="st2">'+(r?statRow('heart','Health',p.maxhp,Math.round((p.maxhp+rarHp(r))*Math.pow(BAL.rkHp,endless()&&rankSum(id,was,now).hp||0))):'')+(cdShort(SKILL[id])?statRow('clock','Cooldown',null,cdShort(SKILL[id]).replace(' CD','').replace(/turn$/,'turns').replace(/^1 turns/,'1 turn')):'')+'</div>';
 /* the open card as pages: the first says what it does and what changes, the rest hold what is only sometimes wanted. {t: tab, h: html, sp: tab that takes what does not fit} */
 function lootPages(){
   const p=heroOf(),i=G.loot[L.sel],nm=plain(p),R=RARITIES[i.rarity][0],note=(c,x)=>`<div class="chg ${c}">${x}</div>`;
@@ -2310,7 +2331,7 @@ function lootPages(){
   const id=itemSkill(i),s=SKILL[id],body=`<p>${whenOf(s)}${descOf(s)}</p>`;
   if(i.type==='weapon'){const w=afterPick(i),same=sameWeapon(i),c=p.weapon,d=THEMED[w.themed];
     return{head:cardHead(w.name,`${RARITIES[w.rarity][0]} Weapon`,id),pages:[{t:'Effect',sp:'Weapon',h:`<p><b>${s.name}${/[!?.]$/.test(s.name)?'':':'}</b> ${whenOf(s)}${descOf(s)}</p>`+(same?'':note('swap',`Sells ${c.name} for ${sellFor()} WP and loses ${SKILL[c.skill].name}.`))+statRow('sword','Damage',c.dmg,w.dmg,'hi')+'<div class="st2">'+statRow('up','Reach',c.len,w.len)+(cdShort(s)?statRow('clock','Cooldown',null,cdShort(s).replace(' CD','').replace(/turn$/,'turns')):'')+'</div>'+`<div class="wgrow">${STTXT[d.stance]} · ${GROWTXT[d.grow]}</div>`},{t:'Combos',h:comboHtml(w.skill,c.skill)}]}}
-  const was=p.skills[id]||0,was1=was+i.levels,card=(k,x,lv,from=was)=>({head:cardHead(s.name,`${R} ${k}`,id),pages:[{t:'Effect',sp:'Levels',h:body+x+(lv?skillStats(id,from,lv,i.rarity,p):'')}].concat(lv?[{t:'Levels',h:(perkRows(id).some(q=>q.level>from)?'':nextPerk(id,from,lv))+perkHtml(id,lv)},{t:'Fusion',h:s.from?'':recipe(id,i.levels)},{t:'Combos',h:comboHtml(id)}]:[])});
+  const was=p.skills[id]||0,was1=was+i.levels,card=(k,x,lv,from=was)=>({head:cardHead(s.name,`${R} ${k}`,id),pages:[{t:'Effect',sp:'Levels',h:body+x+(lv?rankNote(id,from,lv)+skillStats(id,from,lv,i.rarity,p):'')}].concat(lv?[{t:'Levels',h:(perkRows(id).some(q=>q.level>from)?'':nextPerk(id,from,lv))+perkHtml(id,lv)},{t:'Fusion',h:s.from?'':recipe(id,i.levels)},{t:'Combos',h:comboHtml(id)}]:[])});
   if(s.from){
     if(was)return card('Fusion','',was1);
     if(fuseReady(s,p))return card('Fusion',note('up',`Uses up ${SKILL[s.from[0]].name} and ${SKILL[s.from[1]].name}, and frees a slot.`),Math.max(1,p.skills[s.from[0]]+p.skills[s.from[1]]-2)+i.levels-1,0);
@@ -2410,10 +2431,10 @@ function chooseLoot(idx,replace){
   else if(SKILL[item.skill].from&&!p.skills[item.skill]){
     const f=SKILL[item.skill],lv=Math.max(1,p.skills[f.from[0]]+p.skills[f.from[1]]-2)+item.levels-1;
     for(const k of f.from){delete p.skills[k];delete p.counters[k];if(p.forks)delete p.forks[k]}
-    markSeen('skills',item.skill);addSkill(p,item.skill,lv);p.maxhp+=rarHp(item.rarity);p.hp=p.maxhp;sfx('fuse');queueFork(p,item.skill)}
+    markSeen('skills',item.skill);addSkill(p,item.skill,lv);p.maxhp+=rarHp(item.rarity);if(endless())rankHp(p,item.skill,0,lv);p.hp=p.maxhp;sfx('fuse');queueFork(p,item.skill)}
   else{
     if(slotsFull(item)){delete p.skills[replace];delete p.counters[replace];if(p.forks)delete p.forks[replace]}
-    markSeen('skills',item.skill);addSkill(p,item.skill,item.levels);p.maxhp+=rarHp(item.rarity);p.hp=p.maxhp;queueFork(p,item.skill)}
+    markSeen('skills',item.skill);addSkill(p,item.skill,item.levels);p.maxhp+=rarHp(item.rarity);if(endless())rankHp(p,item.skill,p.skills[item.skill]-item.levels,p.skills[item.skill]);p.hp=p.maxhp;queueFork(p,item.skill)}
   sfx('pick');endPick();return true}
 /* a skipped pick costs nothing, and the WP carries over */
 function skipPick(){sfx('pick');endPick()}
