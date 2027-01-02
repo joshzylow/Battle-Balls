@@ -833,9 +833,9 @@ const RELICS=[
 {id:'brooch',name:'Elven Brooch',src:'The Lord of the Rings',tag:'TEAM',d:l=>`x${rv('brooch',l)} damage once a shot has tagged ${l>2?'one ally':'both allies'}.`},
 {id:'down',name:'Phoenix Down',src:'Final Fantasy',tag:'TEAM',d:l=>`The first ${l>2?'two heroes':'hero'} to fall each wave get${l>2?'':'s'} back up at ${pc(rv('down',l))} health.`},
 {id:'materia',name:'Magic Materia',src:'Final Fantasy VII',tag:'SKILLS',d:l=>`+${pc(rv('materia',l))} damage for each skill your team fires this shot, up to ${l>2?8:5}.`},
-{id:'flubber',name:'Flubber',src:'Flubber',tag:'SKILLS',d:l=>`x${rv('flubber',l)} damage from Bounce skills.${l>2?' x1.25 from other skills.':''}`},
-{id:'hands',name:'Hulk Hands',src:'Marvel',tag:'SKILLS',d:l=>`x${rv('hands',l)} damage from Collide skills.${l>2?' x1.25 from other skills.':''}`},
-{id:'reactor',name:'Arc Reactor',src:'Iron Man',tag:'SKILLS',d:l=>`x${rv('reactor',l)} damage from Active skills.${l>2?' x1.25 from other skills.':''}`},
+{id:'flubber',name:'Flubber',src:'Flubber',tag:'SKILLS',d:l=>`x${rv('flubber',l)} damage for each Bounce skill fired this shot, up to ${l>2?3:2}.${l>2?' x1.25 from other skills.':''}`},
+{id:'hands',name:'Hulk Hands',src:'Marvel',tag:'SKILLS',d:l=>`x${rv('hands',l)} damage for each Collide skill fired this shot, up to ${l>2?3:2}.${l>2?' x1.25 from other skills.':''}`},
+{id:'reactor',name:'Arc Reactor',src:'Iron Man',tag:'SKILLS',d:l=>`x${rv('reactor',l)} damage for each Active skill fired this shot, up to ${l>2?3:2}.${l>2?' x1.25 from other skills.':''}`},
 {id:'mask',name:"Majora's Mask",src:'Zelda',tag:'WHEN',d:l=>`x${rv('mask',l)} damage from heroes below ${l>2?60:40}% health.`},
 {id:'ember',name:'Kindled Ember',src:'Dark Souls',tag:'WHEN',d:l=>`x${rv('ember',l)} damage to burning enemies.${l>2?' Crashes set them on fire.':''}`},
 {id:'tooth',name:'Vampire Fang',src:'Castlevania',tag:'WHEN',d:l=>`${l>2?'Weapon hits and crashes':'Weapon hits'} heal the hero for ${pc(rv('tooth',l))} of the damage.`},
@@ -877,12 +877,12 @@ const bossUp=id=>!!(G.fight&&G.fight.boss&&(!id||G.fight.boss.id===id)&&rg('off'
 /* RM: what a relic is worth to one hit, ['a',.2] adds 20% and ['x',1.4] multiplies everything before it.
    c = the hit: k w|b|s (weapon, crash, skill), cat, hp share, boss, burn. Then this shot so far: b bounces, c crashes, n tags, t heroes tagged, s skills.
    c.full asks for the best case (relic menu). j = the slot it comes from, l = level, at = the slot it works in */
-const catM=(id,cat)=>(c,j,l)=>c.k==='s'&&(c.cat===cat?['x',rv(id,l)]:l>2&&['x',1.25]);
+const catN=(id,cat)=>(c,j,l)=>c.k==='s'&&(c.cat===cat?['x',Math.pow(rv(id,l),Math.min(l>2?3:2,(c.cats&&c.cats[cat])||1))]:l>2&&['x',1.25]);
 const RM={
 pachinko:(c,j,l)=>['a',rv('pachinko',l)*Math.min(l>2?9:6,c.b)],greenshell:(c,j,l)=>c.b>=(l>2?2:3)&&['x',rv('greenshell',l)],rocky:(c,j,l)=>['a',rv('rocky',l)*Math.min(5,c.c+(l>2?1:0))],
 barrel:(c,j,l)=>c.k==='b'&&(c.full||c.c<(l>2?2:1))&&['x',rv('barrel',l)],starpower:(c,j,l)=>['a',rv('starpower',l)*(c.full?10:rg('star'))],
 potara:(c,j,l)=>['a',rv('potara',l)*Math.min(3,c.n+(l>2&&c.n?1:0))],brooch:(c,j,l)=>c.t>=(l>2?1:2)&&['x',rv('brooch',l)],materia:(c,j,l)=>['a',rv('materia',l)*Math.min(l>2?8:5,c.s)],
-flubber:catM('flubber','Bounce'),hands:catM('hands','Collide'),reactor:catM('reactor','Active'),
+flubber:catN('flubber','Bounce'),hands:catN('hands','Collide'),reactor:catN('reactor','Active'),
 mask:(c,j,l)=>c.hp<(l>2?.6:.4)&&['x',rv('mask',l)],ember:(c,j,l)=>c.burn&&['x',rv('ember',l)],
 fork:(c,j,l)=>l>1&&['x',rv('fork',l)],vane:(c,j,l,at)=>c.k&&(c.k==='wbs'[Math.min(2,slotAt(at)>>1)]?['x',rv('vane',l)]:l>2&&['x',1.25]),
 hollow:(c,j,l)=>{const n=ROW-rowUsed()+(l>2?1:0);return n>0&&['x',1+rv('hollow',l)*n]},
@@ -899,25 +899,25 @@ function relicAt(i,d=0){const L=G.relics,id=L[i];if(!id||d>L.length||id===offId(
 const lvAt=i=>{const L=G.relics,o=offId(),f=n=>L[n]==='fork'&&o!=='fork'?1:0;return lvOf(L[i])+f(i-1)+f(i+1)};
 const relicRow=()=>G&&G.relics?G.relics.map((x,at)=>{const j=relicAt(at);return{at,j,id:G.relics[j],lv:lvAt(at)}}).filter(r=>r.j>=0):[];
 const rows=id=>has(id)?relicRow().filter(r=>r.id===id):[],rn=id=>rows(id).length,rmax=id=>rows(id).reduce((a,r)=>Math.max(a,r.lv),0);
-const shotNow=()=>{const s=G.sh||{};return{b:s.b||0,c:s.c||0,n:s.n||0,t:(s.t||[]).length,s:s.s||0}};
+const shotNow=()=>{const s=G.sh||{};return{b:s.b||0,c:s.c||0,n:s.n||0,t:(s.t||[]).length,s:s.s||0,cats:s.cats||{},tb:s.tb||0}};
 /* past x6 a bonus counts half. x12 is the ceiling until endless, which has none */
 const relicCap=m=>m>BAL.rowSoft?Math.min(endless()?1e9:BAL.rowMax,BAL.rowSoft+(m-BAL.rowSoft)*.5):m;
 /* the row's total for one hit, left to right. The slots themselves give nothing. T collects the steps for the screen */
 function relicPower(c,T){let m=1;
   for(const r of relicRow()){const f=RM[r.id],v=f&&f(c,r.j,r.lv,r.at),foil=finOf(G.relics[r.at])==='foil',was=m;
     if(v)m=v[0]==='a'?m+v[1]:m*v[1];
-    if(foil)m+=.25;if(T&&m-was>.005)T.push([r.at,relicCap(m)])}
+    if(foil)m+=.25;if(T&&m-was>.005)T.push([r.at,v&&v[0]==='x'?'x':'a',v&&v[0]==='x'?m/was:m-was,relicCap(m)])}
   return relicCap(m)}
 /* the damage multiplier for one hit of your side */
 function relicMul(src,tgt,kind,label){if(!G.relics.length||!src||!isP(src)||tgt.team===src.team||kind==='stash')return 1;
   const w=kind==='weapon',b=kind==='body',hit=w||b||kind==='hit',T=hit&&!simming?[]:null,c={...shotNow(),k:w?'w':b?'b':'s',cat:!w&&!b&&SKILL[label]?SKILL[label].cat:'',hp:isHero(src)?src.hp/src.maxhp:1,boss:!!tgt.boss,burn:tgt.burn>0},m=relicPower(c,T);
-  if(T&&T.length&&m>1.01)rowPlay(T.map(([at,v])=>[G.relics[at],Math.round(v*100)/100]));return m}
+  if(T&&T.length&&m>1.01)rowPlay(T.map(([at,kind,step,total])=>[G.relics[at],kind,step,Math.round(total*100)/100]));return m}
 const relicTaken=()=>rows('finger').reduce((a,r)=>a*(r.lv>2?1.1:1.25),1);
 /* the row plays out over the arena's lower wall: each relic lights left to right while the total climbs */
 let rowT=0,rowTs=[];
 function rowPlay(S){const el=$('rowFx'),now=performance.now();if(!el||simming||now-rowT<900)return;rowT=now;rowTs.forEach(clearTimeout);
   el.innerHTML=S.map(([id])=>`<img src="${RELIC_IMG[id]}" alt="">`).join('')+'<b>x1</b>';el.className='show';const I=el.querySelectorAll('img'),b=el.querySelector('b'),step=Math.min(110,480/S.length);
-  rowTs=S.map(([,v],i)=>setTimeout(()=>{I[i].className='on';b.textContent=xs(v);b.className='';b.offsetWidth;b.className='hop'},i*step));rowTs.push(setTimeout(()=>el.className='',S.length*step+650))}
+  rowTs=S.map(([,kind,v,total],i)=>setTimeout(()=>{I[i].className='on';b.textContent=i===S.length-1?xs(total):kind==='x'?xs(Math.round(v*100)/100):'+'+Math.round(v*100)+'%';b.className='';b.offsetWidth;b.className='hop'},i*step));rowTs.push(setTimeout(()=>el.className='',S.length*step+650))}
 /* relics that attack go off through the queue, so they never run in the middle of the hit that caused them */
 const relicAmt=(id,l=lvOf(id))=>tagDmg(RELIC[id].hit)*rv(id,l);
 function relicHit(id,e,o,only){if(!e||e.dead||!o||o.dead||G.state!=='fight')return;const L=relicRow(),x=RELIC[id];let done=0;
@@ -926,7 +926,7 @@ function relicHit(id,e,o,only){if(!e||e.dead||!o||o.dead||G.state!=='fight')retu
     const wf=more('wildfire').reduce((a,q)=>a+rv('wildfire',q.lv),0);if(wf)ignite(e,o,6,tagDmg(wf),'Wildfire Jar')});
   if(done){beam(e,o,'#ffd34d',4,.35,'zig');pop(e,'relic:'+id);sfx('skill')}}
 const nearFoe=(e,not)=>nearest(e,opponents(e).filter(o=>o!==not&&!(o.hid>0)));
-const shotHook=(k,by)=>{const s=G.sh||(G.sh={b:0,c:0,n:0,t:[],s:0});if(k==='t'){s.n++;if(!s.t.includes(by))s.t.push(by);const l=rmax('brooch');if(l&&!s.br&&s.t.length>=(l>2?1:2)){s.br=1;relicSay('brooch')}}else{s[k]++;if(k==='b'&&s.b<4){const l=rmax('greenshell');if(l&&s.b===(l>2?2:3))relicSay('greenshell')}}return s};
+const shotHook=(k,by)=>{const s=G.sh||(G.sh={b:0,c:0,n:0,t:[],s:0,cats:{}});if(k==='t'){s.n++;if(!s.t.includes(by))s.t.push(by);const l=rmax('brooch');if(l&&!s.br&&s.t.length>=(l>2?1:2)){s.br=1;relicSay('brooch')}}else{s[k]++;if(k==='s'&&by){s.cats=s.cats||{};s.cats[by]=(s.cats[by]||0)+1}if(k==='b'&&s.b<4){const l=rmax('greenshell');if(l&&s.b===(l>2?2:3))relicSay('greenshell')}}return s};
 function relicSay(id){const e=G.mover||G.active;if(e)pop(e,'relic:'+id)}
 /* the shot is over: relics that grow, and the streak. Runs once a shot, also for the shot that ends the wave */
 function relicShotEnd(){const s=G.sh;if(!s||s.end||!isHero(G.actor))return;s.end=1;if(G.rowLock>0)G.rowLock--;const hits=G.chain?G.chain.size:0;
@@ -947,10 +947,10 @@ function sellRelic(id){if(!G||!relicFree(1)||!has(id))return false;if(mpGuest())
 function rowShuffle(){if(G.relics.length<2)return;if(!G.rowWas)G.rowWas=[...G.relics];let g=0;const was=G.relics.join();do G.relics=shuffle(G.relics);while(G.relics.join()===was&&g++<8);G.rowLock=2;renderBuild.k='';announce('RELICS SHUFFLED','#ff6a55')}
 const rowBack=()=>{G.rowOff=null;G.rowLock=0;if(G.rowWas){G.relics=[...G.rowWas.filter(has),...G.relics.filter(x=>!G.rowWas.includes(x))];G.rowWas=null;renderBuild.k=''}};
 /* where the row listens. Wrapped here so the fight code stays as it was */
-unitStart=(f=>e=>{G.sh={b:0,c:0,n:0,t:[],s:0};if(isHero(e)){G.rowOff=null;if(bossUp('time')&&G.relics.length){G.rowOff=choice(G.relics);renderBuild.k='';floatText(e.x,e.y-e.r-34,RELIC[G.rowOff].name.toUpperCase()+' OFF','#ff6a55',1)}}return f(e)})(unitStart);
+unitStart=(f=>e=>{G.sh={b:0,c:0,n:0,t:[],s:0,cats:{},tb:0};rowT=0;if(isHero(e)){G.rowOff=null;if(bossUp('time')&&G.relics.length){G.rowOff=choice(G.relics);renderBuild.k='';floatText(e.x,e.y-e.r-34,RELIC[G.rowOff].name.toUpperCase()+' OFF','#ff6a55',1)}}return f(e)})(unitStart);
 unitEnd=(f=>e=>{relicShotEnd();return f(e)})(unitEnd);
 stepBoss=(f=>(e,dt)=>{if(rg('off')===G.wave)return false;const r=f(e,dt);if(r&&e.boss.id==='gravity'&&!allHeroesDead())rowShuffle();return r})(stepBoss);
-call=(f=>(e,id)=>{if(isHero(e)&&G.phase==='roll'&&G.side!=='enemy')shotHook('s');return f(e,id)})(call);
+call=(f=>(e,id)=>{if(isHero(e)&&G.phase==='roll'&&G.side!=='enemy')shotHook('s',SKILL[id]&&SKILL[id].cat);return f(e,id)})(call);
 onBounce=(f=>e=>{f(e);if(!isHero(e)||!G.relics.length)return;shotHook('b');
   const l=rmax('protonpack');if(l){const n=(rg('pack')+1)%(l>2?3:5);rgSet('pack',n);if(!n)relicHit('protonpack',e,nearFoe(e))}})(onBounce);
 onCollide=(f=>(a,b)=>{f(a,b);if(!G.pv&&!G.relics.length)return;if(isHero(a)){shotHook('c');if(!b.dead&&rmax('ember')>2)ignite(a,b,4,tagDmg(5),'Kindled Ember')}if(isHero(b)&&a.team!==b.team)asP(b.pl,()=>{if(has('uno'))relicHit('uno',b,a)})})(onCollide);
@@ -986,7 +986,10 @@ const relicUp=(x,l)=>`<span class="rlv"><i>Now</i><span>${relicTxt(x,l)}</span><
 const relicBox=(x,on,fin,brief)=>{const p=on&&!brief?relicPals(x.id):[];return`<section class="bx rl"><h4><span>${x.tag} family</span><b>${x.name}</b>${on?pips(on):''}</h4><div class="wi"><img src="${RELIC_IMG[x.id]}" alt=""><span>${on?brief&&on>1&&has(x.id)?relicUp(x,on-1):relicTxt(x,on):[1,2,3].map(l=>`<b>${l}</b> ${x.d(l)}`).join('<br>')}${fin?`<br><b class="fin">${FIN[fin][0]}: ${FIN[fin][1]}</b>`:''}${on&&on<topOf(x.id)&&!brief?`<br><span class="st">Level ${on+1}: ${relicDiff(relicTxt(x,on),relicTxt(x,on+1))}</span>`:''}</span></div>${p.length?`<div class="rpal"><span>Works with your</span>${p.slice(0,6).map(o=>`<img src="${RELIC_IMG[o]}" alt="${RELIC[o].name}">`).join('')}</div>`:''}</section>`};
 /* ---------- relic menu: read them, sell them, and drag or step them into another order ---------- */
 let RSel=null,relicDrag=null,RAsk=null;
-const FULL={full:1,b:99,c:99,n:99,t:2,s:99,hp:.1,boss:1,burn:1},fullPower=k=>k==='s'?Math.max(...['Bounce','Collide','Active'].map(cat=>relicPower({...FULL,k,cat}))):relicPower({...FULL,k,cat:''});
+/* the row's best totals for a row that is not held yet: swap it in, read, swap back */
+function rowTotals(row,rl,rf){const keep=[G.relics,G.rl,G.rf];G.relics=row;G.rl=rl;G.rf=rf;
+  try{return['w','b','s'].map(k=>fullPower(k))}finally{[G.relics,G.rl,G.rf]=keep}}
+const FULL={full:1,b:99,c:99,n:99,t:2,s:99,cats:{Bounce:9,Collide:9,Active:9,Passive:9,Tag:9},tb:9,hp:.1,boss:1,burn:1},fullPower=k=>k==='s'?Math.max(...['Bounce','Collide','Active'].map(cat=>relicPower({...FULL,k,cat}))):relicPower({...FULL,k,cat:''});
 const pct=v=>'+'+Math.round(v*100)+'%',xs=v=>'x'+(Math.round(v*100)/100);
 /* the short label under a relic in the menu: what it is worth at its best right now */
 function relicBadge(i){const id=G.relics[i],j=relicAt(i),r=G.relics[j],l=lvAt(i);if(j<0)return['OFF','no'];const c=id!==r?'cp':'',f=RM[r];
@@ -2032,7 +2035,7 @@ function lootPanel(){
   const p=heroOf(),i=G.loot[L.sel],nm=plain(p),R=RARITIES[i.rarity][0],note=(c,x)=>`<div class="chg ${c}">${x}</div>`;
   if(i.type==='relic'){const id=i.relic,o=has(id),l=o?lvOf(id):0;const x=RELIC[id],fin=i.fin||finOf(id),pal=relicPals(id);
     /* same order as a weapon or skill card: name, kind, what it does, old value and new value */
-    return`<div class="dt"><span><b class="ex">${x.name}</b><small>${fin?FIN[fin][0]+' relic':'Relic'} · ${x.tag} family</small></span></div>${o?`<div class="rup">${relicUp(x,l)}</div>`:`<p>${relicTxt(x,1)}</p>`}`+(fin?note('up',`${FIN[fin][0]}: ${FIN[fin][1]}`):'')+(o||canTake(id,i.fin)?'':note('no','Your six slots are full. Sell a relic to make room, or buy a copy of one you hold.'))+statRow('up','Level',l||null,l+1,'hi')+(o||!canTake(id,i.fin)?'':statRow('relic','Slot',null,i.fin==='ghost'?'Takes none':`${rowUsed()+1} of ${ROW}`))+(l+1<topOf(id)?`<div class="eff">${gl('up')}<span>Level ${l+2}: ${relicDiff(relicTxt(x,l+1),relicTxt(x,l+2))}</span></div>`:'')+(pal.length?`<div class="rpal"><span>Works with your</span>${pal.slice(0,6).map(q=>`<img src="${RELIC_IMG[q]}" alt="${RELIC[q].name}">`).join('')}</div>`:'')}
+    return`<div class="dt"><span><b class="ex">${x.name}</b><small>${fin?FIN[fin][0]+' relic':'Relic'} · ${x.tag} family</small></span></div>${o?`<div class="rup">${relicUp(x,l)}</div>`:`<p>${relicTxt(x,1)}</p>`}`+(fin?note('up',`${FIN[fin][0]}: ${FIN[fin][1]}`):'')+(o||canTake(id,i.fin)?'':note('no','Your six slots are full. Sell a relic to make room, or buy a copy of one you hold.'))+statRow('up','Level',l||null,l+1,'hi')+(()=>{const before=rowTotals(G.relics,G.rl,G.rf),after=canTake(id,i.fin)?rowTotals(o?G.relics:[...G.relics,id],{...G.rl,[id]:l+1},i.fin?{...G.rf,[id]:i.fin}:G.rf):before;let bi=0;for(let n=1;n<3;n++)if(after[n]-before[n]>after[bi]-before[bi])bi=n;return statRow('relic','Row',xs(Math.round(before[bi]*100)/100),xs(Math.round(after[bi]*100)/100))})()+(o||!canTake(id,i.fin)?'':statRow('relic','Slot',null,i.fin==='ghost'?'Takes none':`${rowUsed()+1} of ${ROW}`))+(l+1<topOf(id)?`<div class="eff">${gl('up')}<span>Level ${l+2}: ${relicDiff(relicTxt(x,l+1),relicTxt(x,l+2))}</span></div>`:'')+(pal.length?`<div class="rpal"><span>Works with your</span>${pal.slice(0,6).map(q=>`<img src="${RELIC_IMG[q]}" alt="${RELIC[q].name}">`).join('')}</div>`:'')}
   if(i.type==='hero'){const c=i.char,T=CHAR_TAG[c];
     return cardHead(CHARS[c].name,'Legend hero')+note('swap',`Replaces ${nm}, keeps weapon and skills.`)+note('up','+25% health, +15% weapon and crash damage.')+`<div class="hs Passiveb"><h4><span>PASSIVE</span><b>${CHARS[c].skill}</b></h4>${CHARS[c].desc}</div><div class="hs Tagb"><h4><span>TAG</span><b>${T.name}</b><em>${T.cd} turn CD</em></h4>${T.desc}</div>`}
   const id=itemSkill(i),s=SKILL[id],body=`<p>${descOf(s)}</p>`;
