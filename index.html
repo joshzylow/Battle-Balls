@@ -415,92 +415,92 @@ ctx.imageSmoothingEnabled=false;
 /* ten power tiers, five looks: stone, bronze, steel, platinum, prism. Stars say the same without colour */
 const RARITIES=[['Common','#a89a86'],['Uncommon','#cf8a55'],['Rare','#8fabc6'],['Epic','#eef3ff'],...[0,1,2,3,4,5].map(n=>['Legendary'+(n?' +'+n:''),'#ffe3ee'])],lookOf=r=>Math.min(4,r),stars=r=>`<span class="stars" role="img" aria-label="${RARITIES[r][0]}">${'<i></i>'.repeat(lookOf(r)+1)}</span>`;
 const SKILLS=[
-{id:'gear5',icon:0,name:'Gear V',src:'One Piece',cat:'Bounce',need:3,cd:18,desc:'The whole arena turns to rubber for 8s. Walls, posts and blocks fling orbs faster and slap enemies.'},
+{id:'gear5',icon:0,name:'Gear V',src:'One Piece',cat:'Bounce',need:3,cd:18,desc:'The arena turns to rubber for 8s. Every wall, post and block throws orbs faster and slaps the enemies touching it.'},
 {id:'forcechoke',icon:1,name:'Force Choke',src:'Star Wars',cat:'Collide',need:3,cd:12,desc:'Lifts the nearest enemy, crushes it, then hurls it at a wall.'},
-{id:'secondwind',icon:2,name:'Second Wind',src:'Sekiro',cat:'Passive',on:'When you die',desc:'Revive at full health, once per wave. Twice from level 5, three times from level 10.',cd:0},
-{id:'rasengan',icon:3,name:'Rasengan',src:'Naruto',cat:'Collide',need:4,cd:7,desc:'Drills the enemy across the arena until it hits something, then explodes.'},
-{id:'blackflash',icon:4,name:'Black Flash',src:'Jujutsu Kaisen',cat:'Collide',on:'Chance on each collide',desc:'A critical blast. Landing one doubles the chance for 5s, and so do stopped enemies.',cd:0},
-{id:'kamehameha',icon:5,name:'Kamehameha',src:'Dragon Ball',cat:'Bounce',need:4,cd:9,desc:'A beam that reflects off the walls and hits everything on its path.'},
-{id:'bankai',icon:6,name:'Senbonzakura',src:'Bleach',cat:'Bounce',need:3,cd:15,desc:'Byakuya\'s blade scatters. For 6s petals hunt the nearest enemy, and your weapon is longer and faster.'},
-{id:'domain',icon:7,name:'Malevolent Shrine',src:'Jujutsu Kaisen',cat:'Bounce',need:5,cd:18,desc:'Traps and slashes enemies for 6s. Your cooldowns run twice as fast in it.'},
-{id:'timestop',icon:8,name:'The World',src:"JoJo's Bizarre Adventure",cat:'Active',every:15,desc:'Dio stops time: every enemy, weapon and shot freezes for over 2s.'},
-{id:'shadowclone',icon:9,name:'Shadow Clone',src:'Naruto',cat:'Active',every:12,desc:'Summons a clone for 8s that copies your weapon and skills. Bursts when it falls.'},
-{id:'ultrainstinct',icon:10,name:'Ultra Instinct',src:'Dragon Ball',cat:'Passive',desc:'Faster. May dodge crashes, and a dodge cuts 1s off all cooldowns.',cd:0},
-{id:'haki',icon:11,name:"Conqueror's Haki",src:'One Piece',cat:'Passive',desc:'Weapon hits launch enemies. They take damage when they slam into a wall, post or block.',cd:0},
+{id:'secondwind',icon:2,name:'Second Wind',src:'Sekiro',cat:'Passive',on:'When you die',desc:'Revive at full health, once a wave. Twice from level 5, three times from level 10.',cd:0},
+{id:'rasengan',icon:3,name:'Rasengan',src:'Naruto',cat:'Collide',need:4,cd:7,desc:'Drills the enemy across the arena and explodes on whatever stops it.'},
+{id:'blackflash',icon:4,name:'Black Flash',src:'Jujutsu Kaisen',cat:'Collide',on:'Chance on each collide',desc:'A crit blast. Each one you land doubles your odds for 5s; a stopped enemy counts too.',cd:0},
+{id:'kamehameha',icon:5,name:'Kamehameha',src:'Dragon Ball',cat:'Bounce',need:4,cd:9,desc:'A beam that bounces off walls and hits every enemy it crosses.'},
+{id:'bankai',icon:6,name:'Senbonzakura',src:'Bleach',cat:'Bounce',need:3,cd:15,desc:'Your blade scatters. For 6s petals chase the nearest enemy and your weapon is longer and faster.'},
+{id:'domain',icon:7,name:'Malevolent Shrine',src:'Jujutsu Kaisen',cat:'Bounce',need:5,cd:18,desc:'Traps the arena for 6s: enemies inside are slashed, and your cooldowns run twice as fast.'},
+{id:'timestop',icon:8,name:'The World',src:"JoJo's Bizarre Adventure",cat:'Active',every:15,desc:'Stops time: every enemy, weapon and shot freezes for over 2s.'},
+{id:'shadowclone',icon:9,name:'Shadow Clone',src:'Naruto',cat:'Active',every:12,desc:'A clone copies your weapon and skills for 8s. It bursts when it falls.'},
+{id:'ultrainstinct',icon:10,name:'Ultra Instinct',src:'Dragon Ball',cat:'Passive',desc:'Faster. May dodge crashes, and each dodge cuts 1s off every cooldown.',cd:0},
+{id:'haki',icon:11,name:"Conqueror's Haki",src:'One Piece',cat:'Passive',desc:'Weapon hits launch enemies, who take damage when they slam into a wall, post or block.',cd:0},
 {id:'sharingan',icon:12,name:'Sharingan',src:'Naruto',cat:'Passive',desc:'More weapon crits, above all on stopped enemies. Copies an enemy skill every 14s.',cd:0},
-{id:'infinity',icon:13,name:'Infinity',src:'Jujutsu Kaisen',cat:'Passive',desc:'A barrier regularly blocks one hit and stops the attacker in its tracks.',cd:0},
+{id:'infinity',icon:13,name:'Infinity',src:'Jujutsu Kaisen',cat:'Passive',desc:'A barrier blocks one hit and stops the attacker in its tracks.',cd:0},
 {id:'spidersense',icon:14,name:'Spider-Sense',src:'Spider-Man',cat:'Passive',on:'When a weapon is about to hit',cd:7,desc:'Leap away and leave a web that hurts and sticks enemies.'},
 {id:'kaioken',icon:15,name:'Kaio-ken',src:'Dragon Ball',cat:'Active',on:'At high speed',cd:12,desc:'Surge for 4s and leave a trail of fire on the floor.'},
-{id:'portal',icon:16,name:'Portal Gun',src:'Portal',cat:'Bounce',need:3,cd:14,desc:'Two linked portals for 10s. Yours fling you out and count as a bounce. Enemies exit dazed.'},
-{id:'gravity',icon:17,name:'Chibaku Tensei',src:'Naruto',cat:'Collide',need:4,cd:13,desc:'Pain\'s black sphere drags enemies and TNT together, then collapses.'},
-{id:'phoenix',icon:18,name:'Blue Phoenix',src:'One Piece',cat:'Passive',on:'Below 50% health, or on revive',cd:18,desc:'Marco\'s blue flames heal you, and burn everything near you for 6s.'},
-{id:'standrush',icon:19,name:'Ora Ora Rush',src:"JoJo's Bizarre Adventure",cat:'Collide',need:4,cd:11,desc:'Star Platinum pummels the nearest enemy, and the last punch launches it into a wall.'},
-{id:'zenkai',icon:20,name:'Zenkai Boost',src:'Dragon Ball',cat:'Passive',on:'When you revive, a clone falls, or you first drop below half health',cd:0,desc:'All your other skills gain +1 level this wave and come off cooldown. Up to 5 times, more with levels.'},
-{id:'tetris',icon:21,name:'Tetris Drop',src:'Tetris',cat:'Active',every:8,desc:'Drops a block on the nearest enemy. It stays as a wall to bounce off. Three blocks clear in a blast.'},
+{id:'portal',icon:16,name:'Portal Gun',src:'Portal',cat:'Bounce',need:3,cd:14,desc:'Two linked portals for 10s. Yours count as a bounce and throw you out fast; enemies come out dazed.'},
+{id:'gravity',icon:17,name:'Chibaku Tensei',src:'Naruto',cat:'Collide',need:4,cd:13,desc:'A black sphere drags enemies and TNT together, then collapses.'},
+{id:'phoenix',icon:18,name:'Blue Phoenix',src:'One Piece',cat:'Passive',on:'Below 50% health, or on revive',cd:18,desc:'Blue flames heal you and burn everything near you for 6s.'},
+{id:'standrush',icon:19,name:'Ora Ora Rush',src:"JoJo's Bizarre Adventure",cat:'Collide',need:4,cd:11,desc:'Star Platinum pummels the nearest enemy; the last punch launches it into a wall.'},
+{id:'zenkai',icon:20,name:'Zenkai Boost',src:'Dragon Ball',cat:'Passive',on:'When you revive, a clone falls, or you first drop below half health',cd:0,desc:'Your other skills gain +1 level this wave and come off cooldown. Up to 5 times, more with levels.'},
+{id:'tetris',icon:21,name:'Tetris Drop',src:'Tetris',cat:'Active',every:8,desc:'Drops a block on the nearest enemy. It stays as a wall. Three blocks clear in a blast.'},
 {id:'tnt',icon:22,name:'TNT',src:'Minecraft',cat:'Bounce',need:2,cd:3,desc:'Leaves TNT where you bounced. Enemies set it off, and it hits burning ones 50% harder.'},
-{id:'letitgo',icon:23,name:'Let It Go',src:'Frozen',cat:'Active',every:15,desc:'Freezes the floor for 6s. Enemies slide out of control, and your crashes hit 50% harder.'},
-{id:'onering',icon:24,name:'The One Ring',src:'The Lord of the Rings',cat:'Active',every:13,desc:'Vanish for 3s. Enemies lose track of you and cannot hit you. The first one you touch is ambushed and launched.'},
-{id:'sandworm',icon:25,name:'Shai-Hulud',src:'Dune',cat:'Bounce',need:5,cd:12,desc:'A sandworm tunnels after the nearest enemy, swallows it, then spits it at a wall.'},
-{id:'pellet',icon:26,name:'Power Pellet',src:'Pac-Man',cat:'Active',every:10,desc:'Drops a pellet on the floor. Touch it and enemies turn blue and flee for 5s while you bite them unharmed.'},
+{id:'letitgo',icon:23,name:'Let It Go',src:'Frozen',cat:'Active',every:15,desc:'Ice for 6s: enemy shots go astray and your crashes hit 50% harder.'},
+{id:'onering',icon:24,name:'The One Ring',src:'The Lord of the Rings',cat:'Active',every:13,desc:'Vanish for 3s. Enemies cannot see or hit you, and the first one you touch is ambushed and launched.'},
+{id:'sandworm',icon:25,name:'Shai-Hulud',src:'Dune',cat:'Bounce',need:5,cd:12,desc:'A sandworm hunts the nearest enemy, swallows it, then spits it at a wall.'},
+{id:'pellet',icon:26,name:'Power Pellet',src:'Pac-Man',cat:'Active',every:10,desc:'A pellet drops on the floor. Touch it and enemies turn blue and flee for 5s while you bite them unharmed.'},
 {id:'blueshell',icon:27,name:'Blue Shell',src:'Mario Kart',cat:'Active',every:9,desc:"Bowls over everyone on its way to the enemy with the most health, then explodes."},
-{id:'bullettime',icon:28,name:'Bullet Time',src:'The Matrix',cat:'Active',every:14,desc:'Enemy shots have a third of their power for the next 3 turns. You do not.'},
+{id:'bullettime',icon:28,name:'Bullet Time',src:'The Matrix',cat:'Active',every:14,desc:'Enemy shots lose two thirds of their power for 3 turns. Yours do not.'},
 {id:'twister',icon:29,name:"Dorothy's Twister",src:'The Wizard of Oz',cat:'Collide',need:4,cd:13,desc:'A tornado roams for 6s and flings enemies. It picks up TNT, and turns to fire if it meets any.'},
 {id:'atomic',icon:30,name:'Atomic Breath',src:'Godzilla',cat:'Active',on:'Each time you lose 20% health',cd:5,desc:'Your orb charges up and sweeps a wide beam across the arena.'},
-{id:'horcrux',icon:31,name:'Horcrux',src:'Harry Potter',cat:'Passive',on:'When you die',cd:0,desc:"A hidden piece of your soul brings you back at 40% health, once per wave. More health with levels."},
-{id:"goldenbaby",icon:32,name:"Ashisogi Jizō",src:"Bleach",cat:"Collide",need:4,cd:16,desc:"Mayuri's golden baby crawls after enemies for 8s in a cloud of poison."},
-{id:"kyoka",icon:33,name:"Kyōka Suigetsu",src:"Bleach",cat:"Active",every:14,desc:"Aizen's hypnosis: every enemy sees you in its nearest ally and cuts it down. A lone enemy cuts itself."},
-{id:"getsuga",icon:34,name:"Getsuga Tenshō",src:"Bleach",cat:"Bounce",need:3,cd:8,desc:"Ichigo's black crescent flies through every enemy in its path."},
-{id:"raijin",icon:35,name:"Flying Raijin",src:"Naruto",cat:"Collide",need:4,cd:10,desc:"Flash to one enemy after another, cutting each. You end up behind the last one."},
-{id:"amaterasu",icon:36,name:"Amaterasu",src:"Naruto",cat:"Active",every:14,desc:"Black flames on the healthiest enemy and any beside it. They burn for 12s."},
-{id:"shinra",icon:37,name:"Shinra Tensei",src:"Naruto",cat:"Active",every:13,desc:"Hurls away every enemy and shot near you. Enemies take more damage when they slam into something."},
+{id:'horcrux',icon:31,name:'Horcrux',src:'Harry Potter',cat:'Passive',on:'When you die',cd:0,desc:"A hidden piece of your soul brings you back at 40% health, once a wave. More health with levels."},
+{id:"goldenbaby",icon:32,name:"Ashisogi Jizō",src:"Bleach",cat:"Collide",need:4,cd:16,desc:"A golden baby crawls after enemies for 8s in a cloud of poison."},
+{id:"kyoka",icon:33,name:"Kyōka Suigetsu",src:"Bleach",cat:"Active",every:14,desc:"Every enemy sees you as its nearest ally and cuts it down. A lone enemy cuts itself."},
+{id:"getsuga",icon:34,name:"Getsuga Tenshō",src:"Bleach",cat:"Bounce",need:3,cd:8,desc:"A black crescent cuts every enemy in a line."},
+{id:"raijin",icon:35,name:"Flying Raijin",src:"Naruto",cat:"Collide",need:4,cd:10,desc:"Flash to one enemy after another, cutting each, and end behind the last."},
+{id:"amaterasu",icon:36,name:"Amaterasu",src:"Naruto",cat:"Active",every:14,desc:"Black flames on the healthiest enemy and its neighbours. They burn for 12s."},
+{id:"shinra",icon:37,name:"Shinra Tensei",src:"Naruto",cat:"Active",every:13,desc:"Throws every enemy and shot near you away. Enemies take more damage when they slam into something."},
 {id:"zoltraak",icon:38,name:"Zoltraak",src:"Frieren",cat:"Bounce",need:4,cd:9,desc:"Three magic circles, three piercing beams, each aimed at a different enemy."},
-{id:"megumin",icon:39,name:"Explosion!",src:"KonoSuba",cat:"Active",every:20,desc:"Megumin's one spell: a colossal blast where enemies are thickest. You collapse for 1s."},
-{id:"rumbling",icon:40,name:"The Rumbling",src:"Attack on Titan",cat:"Bounce",need:6,cd:20,desc:"Wall Titans march out of the wall you hit and trample the whole arena."},
+{id:"megumin",icon:39,name:"Explosion!",src:"KonoSuba",cat:"Active",every:20,desc:"A colossal blast where enemies are thickest. You collapse for 1s."},
+{id:"rumbling",icon:40,name:"The Rumbling",src:"Attack on Titan",cat:"Bounce",need:6,cd:20,desc:"Wall Titans march out of the wall you hit and trample the arena."},
 {id:"dracarys",icon:41,name:"Dracarys",src:"Game of Thrones",cat:"Active",every:15,desc:"A dragon strafes the nearest enemy and leaves a line of fire across the arena."},
-{id:"crimson",icon:42,name:"King Crimson",src:"JoJo's Bizarre Adventure",cat:"Passive",on:'When one hit would take 12% of your health',cd:14,desc:"Erase that hit, reappear behind the attacker and strike back."},
-{id:"chomp",icon:43,name:"Chain Chomp",src:"Mario",cat:"Bounce",need:4,cd:14,desc:"Chained up where you bounced for 10s. Lunges at any enemy inside its circle."},
-{id:"sentry",icon:44,name:"Sentry Gun",src:"Team Fortress 2",cat:"Bounce",need:5,cd:14,desc:"Built where you bounced. Shoots the nearest enemy for 9s."},
+{id:"crimson",icon:42,name:"King Crimson",src:"JoJo's Bizarre Adventure",cat:"Passive",on:'When one hit would take 12% of your health',cd:14,desc:"Erase the hit, reappear behind the attacker and strike back."},
+{id:"chomp",icon:43,name:"Chain Chomp",src:"Mario",cat:"Bounce",need:4,cd:14,desc:"A Chain Chomp chained where you bounced for 10s. It lunges at any enemy inside its circle."},
+{id:"sentry",icon:44,name:"Sentry Gun",src:"Team Fortress 2",cat:"Bounce",need:5,cd:14,desc:"A sentry gun built where you bounced. It shoots the nearest enemy for 9s."},
 {id:"alchemy",icon:45,name:"Fullmetal Alchemy",src:"Fullmetal Alchemist",cat:"Collide",need:3,cd:7,desc:"Clap: spikes tear through the nearest enemy and leave a stone wall to bounce off."},
-{id:"deathnote",icon:46,name:"Death Note",src:"Death Note",cat:"Active",every:18,desc:"Writes down the healthiest enemy. Its heart stops 10s later, for a big share of its full health."},
+{id:"deathnote",icon:46,name:"Death Note",src:"Death Note",cat:"Active",every:18,desc:"Marks the healthiest enemy. Its heart stops 10s later, for a big share of its full health."},
 {id:"serious",icon:47,name:"Serious Punch",src:"One Punch Man",cat:"Collide",need:5,cd:14,desc:"One punch. The more hurt the enemy is, the harder it lands, and it sends them flying."},
-{id:"babylon",icon:48,name:"Gate of Babylon",src:"Fate",cat:"Active",every:11,desc:"Golden gates open behind you and fire legendary blades at every enemy."},
-{id:"estus",icon:49,name:"Estus Flask",src:"Dark Souls",cat:"Passive",on:'Below 45% health',cd:16,desc:"Drink up: heal a third of your health, put out any fire, and pass half the heal to your weakest ally."},
+{id:"babylon",icon:48,name:"Gate of Babylon",src:"Fate",cat:"Active",every:11,desc:"Gates open behind you and fire legendary blades at every enemy."},
+{id:"estus",icon:49,name:"Estus Flask",src:"Dark Souls",cat:"Passive",on:'Below 45% health',cd:16,desc:"Heal a third of your health, put out any fire, and pass half the heal to your weakest ally."},
 {id:"nopass",icon:50,name:"You Shall Not Pass",src:"The Lord of the Rings",cat:"Active",every:14,desc:"A ring of light for 4s. Enemies that reach it are hurt and thrown back."},
 {id:"bungee",icon:51,name:"Bungee Gum",src:"Hunter x Hunter",cat:"Passive",cd:0,desc:"Crashes stick gum to enemies. Your next bounce yanks them all toward you and into each other."},
-{id:'batonpass',icon:52,name:'Baton Pass',src:'Pokémon',cat:'Tag',need:1,cd:8,desc:'The tag launches you like a shot of your own: you crash, slash and charge skills. You also move up the turn order.'},
-{id:'fusiondance',icon:53,name:'Fusion Dance',src:'Dragon Ball',cat:'Tag',need:2,cd:16,desc:'Perfect sync. Heal, grow huge and barrel onward with heavier crashes.'},
-{id:'senzu',icon:54,name:'Senzu Bean',src:'Dragon Ball',cat:'Tag',need:2,cd:20,desc:'You and the ally who tagged you both heal a chunk and shrug off burns, and you roll on into the fight.'},
-{id:'helpinghand',icon:55,name:'Helping Hand',src:'Pokémon',cat:'Tag',need:1,cd:10,desc:'Your cooldowns drop by 6 turns, a barrier blocks the next hit, and you roll on into the fight.'},
-{id:'dynamicentry',icon:56,name:'Dynamic Entry',src:'Naruto',cat:'Tag',need:1,cd:10,desc:'The tag slingshots you straight at the nearest enemy for a crash that hits far harder.'},
+{id:'batonpass',icon:52,name:'Baton Pass',src:'Pokémon',cat:'Tag',need:1,cd:8,desc:'The tag launches you like a shot: you crash, slash and charge skills, and move up the turn order.'},
+{id:'fusiondance',icon:53,name:'Fusion Dance',src:'Dragon Ball',cat:'Tag',need:2,cd:16,desc:'Heal, grow huge and barrel on with heavier crashes.'},
+{id:'senzu',icon:54,name:'Senzu Bean',src:'Dragon Ball',cat:'Tag',need:2,cd:20,desc:'You and the ally who tagged you heal, shrug off burns and roll on into the fight.'},
+{id:'helpinghand',icon:55,name:'Helping Hand',src:'Pokémon',cat:'Tag',need:1,cd:10,desc:'Your cooldowns drop by 6 turns, a barrier blocks the next hit, and you roll on.'},
+{id:'dynamicentry',icon:56,name:'Dynamic Entry',src:'Naruto',cat:'Tag',need:1,cd:10,desc:'The tag slingshots you at the nearest enemy for a crash that hits far harder.'},
 /* fourth batch (1 Jan 2027, Joshua): defence, weakening big hitters, Tag. Code: "fourth skill batch" */
 {id:'rhoaias',icon:57,name:'Rho Aias',src:'Fate',cat:'Passive',on:'When a hit would take over 10% of your health',cd:0,desc:"A petal breaks: 70% of the hit is gone, the attacker is thrown back and you heal 6%. 3 petals a wave, 1 more every 3 levels."},
 {id:'atfield',icon:58,name:'A.T. Field',src:'Evangelion',cat:'Active',every:14,desc:"A field round you for 2 of your turns. Enemies that roll in lose most of their speed, and their shots stop at the edge. You and allies inside heal and take a third less damage."},
-{id:'nothing',icon:59,name:'Nothing Happened',src:'One Piece',cat:'Passive',on:'When an ally would lose over 12% in one hit',cd:6,desc:"Zoro takes the pain: that hit is halved, and you take a quarter of it. You then act sooner, and your next crash hits 90% harder."},
-{id:'sand',icon:60,name:'Shield of Sand',src:'Naruto',cat:'Passive',on:'Each turn you are not hit',cd:0,desc:"Gaara's sand builds up round you and your nearest ally and is lost before health is. Crash with plenty on and half of it bursts, throwing the enemy."},
+{id:'nothing',icon:59,name:'Nothing Happened',src:'One Piece',cat:'Passive',on:'When an ally would lose over 12% in one hit',cd:6,desc:"That hit is halved and you take a quarter of it. You act sooner and your next crash hits 90% harder."},
+{id:'sand',icon:60,name:'Shield of Sand',src:'Naruto',cat:'Passive',on:'Each turn you are not hit',cd:0,desc:"Sand builds round you and your nearest ally while you are not hit. It is spent before health. Crash with plenty and half of it bursts, throwing the enemy."},
 {id:'banana',icon:61,name:'Banana Peel',src:'Mario Kart',cat:'Bounce',need:2,cd:4,desc:'Leaves a peel where you bounced. The first enemy over it spins out: it nearly stops, its blade stops too, and it drops down the turn order.'},
 {id:'mirrorforce',icon:62,name:'Mirror Force',src:'Yu-Gi-Oh!',cat:'Active',every:12,desc:'A face-down card. The next enemy crash or blade hit on any of your heroes is cancelled, and that enemy is thrown back.'},
-{id:'kryptonite',icon:63,name:'Kryptonite',src:'Superman',cat:'Collide',need:3,cd:12,desc:"Green crystals bind the enemy who has dealt the most damage: it is dragged to you and deals 40% less for its next 2 turns."},
-{id:'fullcounter',icon:64,name:'Full Counter',src:'The Seven Deadly Sins',cat:'Passive',on:'When a hit would take over 25% of your health',cd:9,desc:'You take half and throw the rest back at the attacker, so the harder it hits, the more it hurts itself.'},
+{id:'kryptonite',icon:63,name:'Kryptonite',src:'Superman',cat:'Collide',need:3,cd:12,desc:"Binds the enemy who has dealt the most damage, drags it to you and cuts its damage 40% for 2 of its turns."},
+{id:'fullcounter',icon:64,name:'Full Counter',src:'The Seven Deadly Sins',cat:'Passive',on:'When a hit would take over 25% of your health',cd:9,desc:'You take half the hit and throw the rest back, so the harder it hits, the more it hurts itself.'},
 {id:'nerfthis',icon:65,name:'Nerf This!',src:'Overwatch',cat:'Active',every:16,desc:'A bomb sticks to the enemy who has dealt the most damage this wave. It deals 25% less while it carries the bomb, which goes off 3 turns later and hurts everyone near it.'},
 {id:'wanted',icon:66,name:'Wanted Poster',src:'One Piece',cat:'Passive',cd:0,desc:"The enemy who has dealt the most damage this wave deals 20% less to your team. Bring it down and the whole team heals. Both grow with levels."},
 {id:'painsplit',icon:67,name:'Pain Split',src:'Pokémon',cat:'Active',every:20,desc:'If the healthiest enemy is healthier than you, you meet in the middle. A boss loses 10% at most.'},
-{id:'streams',icon:68,name:'Crossing the Streams',src:'Ghostbusters',cat:'Tag',need:1,cd:12,desc:'A beam joins you and the ally who tagged you until you both stop. It burns every enemy it sweeps across.'},
-{id:'oneforall',icon:69,name:'One For All',src:'My Hero Academia',cat:'Tag',need:1,cd:12,desc:"You borrow the tagger's best skill at half level until your next turn ends. An Active one goes off at once."},
+{id:'streams',icon:68,name:'Crossing the Streams',src:'Ghostbusters',cat:'Tag',need:1,cd:12,desc:'A beam joins you and the ally who tagged you until you both stop. It burns every enemy it sweeps.'},
+{id:'oneforall',icon:69,name:'One For All',src:'My Hero Academia',cat:'Tag',need:1,cd:12,desc:"Borrow the tagger's best skill at half level until your next turn ends. An Active one goes off at once."},
 {id:'phalanx',icon:70,name:'Phalanx',src:'300',cat:'Tag',need:1,cd:9,desc:"You and the ally who tagged you heal 6% and take half damage until your next turns."},
 {id:'alleyoop',icon:71,name:'Alley-Oop',src:'NBA Jam',cat:'Tag',need:1,cd:8,desc:'You fly over everything and slam down where enemies are thickest.'},
 {id:'bobomb',icon:72,name:'Bob-omb',src:'Mario',cat:'Tag',need:1,cd:8,desc:'You carry a lit Bob-omb that goes off on the next enemy you crash into. Each further tag before that adds 50%.'},
 {id:'assemble',icon:73,name:'Avengers Assemble',src:'Marvel',cat:'Tag',need:2,cd:16,desc:'Every ally launches at the nearest enemy and crashes harder.'},
 /* fifth batch (2 Jan 2027, Joshua): hero moves left the shop (RETIRED), these took their place. Code: "fifth skill batch" */
-{id:'getover',icon:74,name:'Get Over Here!',src:'Mortal Kombat',cat:'Bounce',need:3,cd:7,desc:'Chained spears hook the 2 furthest enemies and yank them into you and each other. 1 more every 4 levels.'},
-{id:'cryo',icon:75,name:'Cryo-Freeze',src:'Overwatch',cat:'Active',every:16,desc:'Ice closes round you: heal a fifth of your health, and nothing hurts you until your next turn. Enemies that hit the ice freeze and lose their place in the order.'},
-{id:'eightgates',icon:76,name:'Eight Gates',src:'Naruto',cat:'Passive',on:'Each bounce of your shot',cd:0,desc:'Opens a gate and speeds you up. From the 3rd gate on you pierce.'},
+{id:'getover',icon:74,name:'Get Over Here!',src:'Mortal Kombat',cat:'Bounce',need:3,cd:7,desc:'Spears hook the 2 furthest enemies and yank them into you and each other. 1 more every 4 levels.'},
+{id:'cryo',icon:75,name:'Cryo-Freeze',src:'Overwatch',cat:'Active',every:16,desc:'Ice closes round you: heal a fifth of your health and take no damage until your next turn. Enemies that hit the ice freeze and drop down the turn order.'},
+{id:'eightgates',icon:76,name:'Eight Gates',src:'Naruto',cat:'Passive',on:'Each bounce of your shot',cd:0,desc:'Each bounce opens a gate and speeds you up. From the third gate you pierce enemies.'},
 {id:'traceon',icon:77,name:'Trace On',src:'Fate',cat:'Collide',need:3,cd:14,desc:'Copies your weapon for 2 turns. The copy swings on your other side.'},
-{id:'ghost',icon:78,name:'Ghost Bullets',src:'Enter the Gungeon',cat:'Passive',on:'Every shot',cd:0,desc:'You pierce the first 2 enemies you hit instead of bouncing off. 1 more every 3 levels.'},
-{id:'guon',icon:79,name:'Guon Stones',src:'Enter the Gungeon',cat:'Passive',cd:0,desc:'3 stones circle you and batter enemies you roll past. Each one can break to soak 65% of a hit, and one grows back on each of your turns.'},
-{id:'bonfire',icon:80,name:'Bonfire Lit',src:'Dark Souls',cat:'Active',every:18,desc:'Lights a bonfire for 8 turns. Any hero who rolls through it or starts a turn beside it heals and stops burning.'},
+{id:'ghost',icon:78,name:'Ghost Bullets',src:'Enter the Gungeon',cat:'Passive',on:'Every shot',cd:0,desc:'Your shots pierce the first 2 enemies instead of bouncing off. 1 more every 3 levels.'},
+{id:'guon',icon:79,name:'Guon Stones',src:'Enter the Gungeon',cat:'Passive',cd:0,desc:'3 stones circle you and batter enemies you roll past. A stone can break to soak 65% of a hit, and one grows back each of your turns.'},
+{id:'bonfire',icon:80,name:'Bonfire Lit',src:'Dark Souls',cat:'Active',every:18,desc:'Lights a bonfire for 8 turns. A hero who rolls through it, or starts a turn beside it, heals and stops burning.'},
 {id:'uber',icon:81,name:'ÜberCharge',src:'Team Fortress 2',cat:'Tag',need:2,cd:16,desc:'You and the ally who tagged you cannot be hurt until your next turns, and you launch straight through enemies.'},
 {id:'nano',icon:82,name:'Nano Boost',src:'Overwatch',cat:'Tag',need:1,cd:14,desc:'Your allies hit harder, roll faster and take 40% less damage until the end of their next shot.'},
-{id:'tidal',icon:83,name:'Tidal Dash',src:'Hades',cat:'Bounce',need:2,cd:8,desc:'A wave bursts out where you bounce and throws nearby enemies into the walls and each other.'},
+{id:'tidal',icon:83,name:'Tidal Dash',src:'Hades',cat:'Bounce',need:2,cd:8,desc:'A wave bursts out where you bounce and throws nearby enemies into walls and each other.'},
 ];
 const SKILL=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 /* moves that belong to a hero are not sold (Joshua: "character skills shouldnt appear as buyable skills"). SKILL keeps them, for old saves and the damage list; SKILLS (shop, enemies, archive) does not */
@@ -532,7 +532,7 @@ SKILLS.forEach(k=>{if(k.every)k.cd=k.every});
 /* stance: held spins, aimed tracks and fires, hover floats and darts, thrown leaves and returns. grow: what each hit improves this wave */
 const STANCE={'Elder Wand':'aimed','Super Mushroom':'hover','Power Ring':'hover','Infinity Gauntlet':'hover','Vibranium Shield':'thrown','Poké Ball':'thrown'};
 const GROW={'Lightsaber':'reach','Keyblade':'reach','Tessaiga':'reach','Zanpakutō':'spin','Energy Sword':'spin','Nichirin Blade':'spin','Elder Wand':'spin','Power Ring':'spin','Vibranium Shield':'bounce','Poké Ball':'bounce'};
-const GROWTXT={reach:'+2 reach',spin:'+4% speed',dmg:'+4% damage',bounce:'+1 ricochet per 3 hits'};
+const GROWTXT={reach:'+2 reach each hit',spin:'+4% speed each hit',dmg:'+4% damage each hit',bounce:'+1 ricochet per 3 hits'};
 const STTXT={held:'Spins around you',aimed:'Aims and fires',hover:'Hovers, then darts out',thrown:'Thrown, then returns'};
 THEMED.forEach(w=>{w.stance=STANCE[w.name]||'held';w.grow=GROW[w.name]||'dmg';if(w.name==='Buster Sword')w.swing='heavy';if(w.name==='Energy Sword')w.swing='stab'});
 const FUSIONS=[
@@ -765,7 +765,7 @@ babylon:"Golden gates open behind you and fire legendary blades. They ricochet o
 nopass:"A wide ring of light for 2 of your turns. Enemies that roll in are hurt, thrown back and drop down the turn order. Allies inside are covered."};
 const descOf=s=>BM()&&BTXT[s.id]||s.desc;
 const BTRIG={blackflash:'Chance on each collide',spidersense:'When an enemy is about to hit you',theone:'When an enemy is about to hit you',crimson:'When a hit would take 12% of your health'};
-const trig=s=>BM()&&isTap(s.id)?'Tap to use':BM()&&BTRIG[s.id]||s.on||(s.every?`Every ${s.every}s`:s.need?`Every ${s.need} ${s.cat==='Bounce'?(s.need>1?'bounces':'bounce'):s.cat==='Tag'?(s.need>1?'tags':'tag'):(s.need>1?'collides':'collide')}`:'Always on');
+const trig=s=>BM()&&isTap(s.id)?'Tap to use':BM()&&BTRIG[s.id]||s.on||(s.every?`Every ${s.every}s`:s.need?`Every ${s.need>1?s.need+' ':''}${s.cat==='Bounce'?(s.need>1?'bounces':'bounce'):s.cat==='Tag'?(s.need>1?'tags':'tag'):(s.need>1?'collides':'collide')}`:'Always on');
 const catLabel=c=>c.toUpperCase(),tag=(c,x='')=>`<span class="tag ${c} ${x}">${catLabel(c)}</span>`;
 function iconFor(id){const s=SKILL[id];return s.themedIcon!=null?ICONS.themed[s.themedIcon]:s.from?ICONS.fusions[s.id]:ICONS.skills[s.icon]}
 const $=id=>document.getElementById(id);
@@ -2022,7 +2022,7 @@ function part(id,add=0,h){const l=(G&&(h||heroOf()).skills[id]||0)+add,ok=l>=BAL
 function recipe(id,add,hero){const f=FUSE_OF[id];if(!f)return'';const o=f[0],hh=hero||heroOf(),h=hh.skills[o]||0,me=(hh.skills[id]||0)+add,F=f[1],need=[me<BAL.fuseLv?`${SKILL[id].name} level ${BAL.fuseLv}`:'',h<BAL.fuseLv?`${SKILL[o].name} level ${BAL.fuseLv}`:''].filter(Boolean);
   return box('fu','FUSION',`<div class="rc">${part(id,add,hh)}<i class="pl"></i>${part(o,0,hh)}<i class="ar"></i><img src="${iconFor(F.id)}" alt=""><span><b class="hint">${F.name}</b><br>${need.length?'Needs '+need.join(' and '):add?'Can fuse after this pick':'Ready to fuse'}</span></div>`)}
 function weaponPanel(w,cur,brief){const d=THEMED[w.themed],c=cur||w,same=cur&&cur.themed===w.themed,cs=SKILL[c.skill],R=RARITIES[w.rarity];
-  const st=`<div class="cells"><span><em>Damage</em>${dl(c.dmg,w.dmg)}</span><span><em>Reach</em>${dl(c.len,w.len)}</span><span class="wd"><em>${(BM()?STTXTB:STTXT)[d.stance]}</em>${GROWTXT[d.grow]} each hit</span></div>`;
+  const st=`<div class="cells"><span><em>Damage</em>${dl(c.dmg,w.dmg)}</span><span><em>Reach</em>${dl(c.len,w.len)}</span><span class="wd"><em>${(BM()?STTXTB:STTXT)[d.stance]}</em>${GROWTXT[d.grow]}</span></div>`;
   return (brief?'':`<h3>${w.name} <span class="rar" style="--rc:${R[1]}">${R[0]}</span></h3>`)+(cur?box(same?'good':'bad',same?'WEAPON UP':'NEW WEAPON',(same?`Your ${w.name} becomes ${R[0]}.`:`Sells ${cur.name} for ${sellFor()} WP. You lose ${cs.name}.`)+st):box('','WEAPON',st))+skillBox(w.skill,w.skillLv)}
 function skillPanel(id,lv,extra=''){const s=SKILL[id];return(extra||`<h3>${s.name} <span class="st">${s.from?'Fusion, ':''}${lv?'level '+lv:s.src}</span></h3>`)+skillBox(id)}
 /* what the open card does, for the hero picked below: its name, what it does, then old value and new value */
@@ -2039,7 +2039,7 @@ function lootPanel(){
     return cardHead(CHARS[c].name,'Legend hero')+note('swap',`Replaces ${nm}, keeps weapon and skills.`)+note('up','+25% health, +15% weapon and crash damage.')+`<div class="hs Passiveb"><h4><span>PASSIVE</span><b>${CHARS[c].skill}</b></h4>${CHARS[c].desc}</div><div class="hs Tagb"><h4><span>TAG</span><b>${T.name}</b><em>${T.cd} turn CD</em></h4>${T.desc}</div>`}
   const id=itemSkill(i),s=SKILL[id],body=`<p>${descOf(s)}</p>`;
   if(i.type==='weapon'){const w=afterPick(i),same=sameWeapon(i),c=p.weapon,d=THEMED[w.themed];
-    return cardHead(w.name,`${RARITIES[w.rarity][0]} weapon, gives ${s.name}`,id)+`<p>${trig(s)}: ${descOf(s)}</p>`+(same?'':note('swap',`Sells ${c.name} for ${sellFor()} WP and loses ${SKILL[c.skill].name}.`))+statRow('sword','Damage',c.dmg,w.dmg,'hi')+statRow('up','Reach',c.len,w.len)+(cdShort(s)?statRow('clock','Cooldown',null,cdShort(s).replace(' CD','').replace(/turn$/,'turns')):'')+moreInfo(box('',w.name.toUpperCase(),`${STTXTB[d.stance]}, ${GROWTXT[d.grow]} each hit`)+comboHtml(w.skill,c.skill))}
+    return cardHead(w.name,`${RARITIES[w.rarity][0]} weapon, gives ${s.name}`,id)+`<p>${trig(s)}: ${descOf(s)}</p>`+(same?'':note('swap',`Sells ${c.name} for ${sellFor()} WP and loses ${SKILL[c.skill].name}.`))+statRow('sword','Damage',c.dmg,w.dmg,'hi')+statRow('up','Reach',c.len,w.len)+(cdShort(s)?statRow('clock','Cooldown',null,cdShort(s).replace(' CD','').replace(/turn$/,'turns')):'')+moreInfo(box('',w.name.toUpperCase(),`${STTXTB[d.stance]}, ${GROWTXT[d.grow]}`)+comboHtml(w.skill,c.skill))}
   const was=p.skills[id]||0,top=(k,x='')=>cardHead(s.name,`${R} ${k}, ${trig(s).toLowerCase()}`,id)+body+x;
   if(s.from){
     if(was)return top('fusion')+skillStats(id,was,was+i.levels,i.rarity,p)+moreInfo(perkHtml(id,was+i.levels)+comboHtml(id));
@@ -3273,7 +3273,7 @@ const cb=(im,n,src,b)=>`<div class="cbx"><img src="${im}" alt=""><h3>${n}</h3><d
 const seen=seenGet(),fill=(id,all,known,draw)=>{const K=all.filter(known),n=all.length-K.length;$(id).innerHTML=K.map(draw).join('')+(n?`<div class="none">${n} more to discover. Pick one in the shop to reveal it here.</div>`:'')};
 fill('codexGrid',SKILLS,s=>seen.skills.includes(s.id),s=>cb(iconFor(s.id),s.name,s.src+(FUSE_OF[s.id]&&seen.skills.includes(FUSE_OF[s.id][0])?', fuses with '+SKILL[FUSE_OF[s.id][0]].name:''),skillBox(s.id)));
 fill('codexFusions',FUSIONS,f=>seen.skills.includes(f.id),f=>cb(iconFor(f.id),f.name,f.from.map(i=>SKILL[i].name).join(' + '),skillBox(f.id)));
-fill('codexWeapons',THEMED,w=>seen.weapons.includes(w.name),w=>cb(ICONS.themed[THEMED.indexOf(w)],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]} each hit`,skillBox(w.skill)));
+fill('codexWeapons',THEMED,w=>seen.weapons.includes(w.name),w=>cb(ICONS.themed[THEMED.indexOf(w)],w.name,`${w.src}. ${(BM()?STTXTB:STTXT)[w.stance]}, ${GROWTXT[w.grow]}`,skillBox(w.skill)));
 $('codexRelics').innerHTML=RELICS.map(x=>relicBox(x,0)).join('');$('codexHeroes').innerHTML=[...STARTERS,...LEGENDS].map(i=>[CHARS[i],i]).map(([c,i])=>cb(ICONS.profiles[i],c.name+(LEGEND[i]?' '+legTag:''),(LEGEND[i]?`Appears as a shop card after Wave ${LEGEND[i]}, ${legPrice(i)} WP. ${LEG_TXT}<br>`:'')+tag('Passive')+' '+c.skill,`<div class="bx sk Passiveb"><p>${tag('Passive')} <strong>${c.skill}.</strong> ${c.desc}</p></div><div class="bx sk Tagb"><p>${tag('Tag')} <strong>${CHAR_TAG[i].name}.</strong> ${CHAR_TAG[i].desc} (unlocks at Wave 5)</p></div>`)).join('');cxShow(cxTab,[seen.skills.filter(i=>!SKILL[i]||!SKILL[i].from).length+'/'+SKILLS.length,seen.skills.filter(i=>SKILL[i]&&SKILL[i].from).length+'/'+FUSIONS.length,seen.weapons.length+'/'+THEMED.length,RELICS.length,ACTIVE.length])}
 let cxTab=0,cxN=[];const CX=[['Skills','codexGrid','Learned from cards in the shop. Each hero can hold up to three.'],['Fusions','codexFusions','Get both skills to level 2 on one hero, then fuse them between waves.'],['Weapons','codexWeapons','Each weapon brings its own skill. Another copy makes it stronger.'],['Relics','codexRelics','Hold six. They work left to right, and a second copy raises the level, up to 3.'],['Heroes','codexHeroes','Each has a passive, and a Tag skill that unlocks at Wave 5. Legends are stronger and sold in the shop later in a run.']];
 function cxShow(t,n=cxN){cxTab=t;cxN=n;$('cxTabs').innerHTML=CX.map((c,i)=>`<button class="b ${i===t?'on':''}" data-cx="${i}">${c[0]}<small>${n[i]}</small></button>`).join('');$('cxNote').textContent=CX[t][2];CX.forEach((c,i)=>$(c[1]).hidden=i!==t);$('cxTabs').querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>cxShow(+b.dataset.cx))}
