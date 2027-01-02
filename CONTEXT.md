@@ -447,3 +447,9 @@ Every picture is its own file: `art/img/<group>/<name>.webp`. Groups: `chars`, `
 - `artGate()` looks at each new fight, shop or fight choice before it is painted, and `hold()` covers it if a picture it needs is missing. Solo fights wait under the cover, rooms do not.
 - The archive is filled when it is opened.
 - **Menu faces**: `FACE_X` and `FACE_Y` are the middle of each face in the sprite (share of width and height), so every face sits in the middle of its stripe at one eye level. A redrawn sprite needs its two numbers checked.
+
+## Shop text in pages (2 Jan 2027, Joshua: no scrolling down in the shop; extras on pages you swipe to)
+The shop's middle window (`.dp`) never scrolls up and down. `lootPages()` gives the open card as pages (Effect, then Levels, Fusion, Combos, Works with, Tag or Weapon when there is something to say) and `layPages()` lays them side by side with tabs below. The Fusions screen uses the same.
+- What is too tall for a page gets slightly smaller text, then moves, last part first, to the page named in `sp`, or to a second page of the same name. So put the most important part first, and never add `overflow:auto` here.
+- The page stays the same when another hero is tapped and goes back to Effect on another card. Someone only watching a co-op shop can turn pages too.
+- Older notes about "More info" in the shop no longer apply. The hero and skill pop-ups still have it.
