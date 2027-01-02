@@ -436,3 +436,14 @@ Looks and rules are unchanged: same seeded fights gave the same positions and he
 - **Fighter pictures.** `litAt()` keeps each at the size shown. `litPic()` costs 20 to 70 ms, so `warmPic()` makes them ahead in idle moments: heroes when picked, everyday enemies on the menu, the next fights' enemies and floors on the choose-a-fight screen. `draw()` makes at most one a frame (`litNow`).
 - **Hidden arena.** `covered()` skips drawing behind a full-screen menu.
 - **Fast screens.** 120 Hz and up draws every second frame; the rules run 60 steps a second anyway.
+
+## Art files (2 Jan 2027; replaces every older note about `art/*.js` bundles, `window.__ART` and pictures inside index.html)
+Every picture is its own file: `art/img/<group>/<name>.webp`. Groups: `chars`, `fullart`, `profiles` (00 to 31, the hero's number in `CHARS`), `enemies` (00 to 15), `skills` (00 to 83, the skill's `icon`), `themed` and `themedSprites` (00 to 17, weapon icon and weapon in the arena), `fusions`, `relics`, `floors`, `elem`, `fx` (by id).
+- **To change a picture, overwrite its file** (same name, webp, see-through background where it has one now). Nothing in index.html changes. Browsers pick it up within 10 minutes.
+- To add one: add the file, then raise the count or add the id in `ICONS` / `RELIC_IMG` at the top of the main script.
+- Never put pictures back into index.html or into `.js` files: the page would have to download them all before it starts.
+- Code that draws on a canvas gets pictures from `pic(path)` (or the lists `weaponImgs`, `elemArt`, `charImg(i)`...), never `new Image()`. `im.ok` says it is here; until then it is a see-through dot. Failed files are tried again.
+- Order: the cover `#pickLoad` is in the page's own HTML and lifts when the first four menu faces are here. Then the next draft's nine heroes, then the rest six at a time (`artRest`). Full art outside the draft is fetched for the team and for legend cards in the shop only.
+- `artGate()` looks at each new fight, shop or fight choice before it is painted, and `hold()` covers it if a picture it needs is missing. Solo fights wait under the cover, rooms do not.
+- The archive is filled when it is opened.
+- **Menu faces**: `FACE_X` and `FACE_Y` are the middle of each face in the sprite (share of width and height), so every face sits in the middle of its stripe at one eye level. A redrawn sprite needs its two numbers checked.
