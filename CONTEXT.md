@@ -461,6 +461,7 @@ The shop's middle window (`.dp`) never scrolls up and down. `lootPages()` gives 
 ## Sound (2 Jan 2027, Joshua: pinball and pachinko, but soft)
 No sound files. `SND` lists every sound as a small recipe built from `SB` (struck steel, pin, coil, heavy thud, blade, hiss, voice); each is rendered once into a buffer (`sndWarm`, after the first tap) and then only played. `sfx(name, x, len)`: x is the place on the arena, for left and right; len is how long a rail ride lasts.
 - Keep it quiet. Joshua called the first, louder set "way too annoying". What happens most often is the softest, a busy moment lowers everything (`sndBusy`), and the whole mix goes through a low-pass and a limiter (`sndOut`). Never connect a sound straight to `AC.destination`, and never use the game's seeded `R()` for sounds.
+- A rail is a steel ball on a pinball wire ramp (`SB.roll`): many tiny random taps through narrow metal resonances. Low rumble with a steady double knock was tried and sounded like a conveyor belt.
 - Bounces still ring softly up a five-note scale within a shot, up to the tenth.
 - Skills: `SK_SND` gives a skill its own sound (rumble, baby, boom, beam, ice and so on), played by `pop` when it fires. A new skill without an entry plays two soft notes. Golden babies cry again while they live.
 - Phone speakers carry little below about 300 Hz, so every deep sound also needs a part above that.
@@ -472,3 +473,8 @@ No sound files. `SND` lists every sound as a small recipe built from `SB` (struc
 
 ## Pictures that are not here yet
 Test `im.ok`, never `im.complete`: until its file arrives a picture from `pic()` is a complete 1x1 see-through dot. Baking that dot into `litC` made balls invisible for the rest of the session (fixed 2 Jan 2027).
+
+
+## Hero panel and skill icons (2 Jan 2027, Joshua)
+Tapping a hero opens a full screen laid out like hero select (`.hv` in `#infoSheet`): trimmed art (`heroPic`), text, Close. The art takes the height the text leaves, so it never scrolls. The Legend reveal uses the same trimmed art.
+Skill icons in the fight and the shop carry only the level, gold from level 10. Fork letters used to cover the fused icons; forks are read by tapping the skill.
