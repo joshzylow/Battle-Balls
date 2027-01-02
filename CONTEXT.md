@@ -455,3 +455,16 @@ The shop's middle window (`.dp`) never scrolls up and down. `lootPages()` gives 
 - What is too tall for a page gets slightly smaller text, then moves, last part first, to the page named in `sp`, or to a second page of the same name. So put the most important part first, and never add `overflow:auto` here.
 - The page stays the same when another hero is tapped and goes back to Effect on another card. Someone only watching a co-op shop can turn pages too.
 - Older notes about "More info" in the shop no longer apply. The hero and skill pop-ups still have it.
+
+## Sound (2 Jan 2027, Joshua: pinball, pachinko, arcade)
+No sound files. `SND` lists every sound as a small recipe built from `SB` (struck steel, pin click, coil thunk, hiss, tone); each is rendered once into a buffer (`sndWarm`, after the first tap) and then only played. `sfx(name, x)`: x is the place on the arena, for left and right.
+- Every wall bounce and crash in a shot rings the next note up a five-note scale (`sndStep`); a new shot starts at the bottom; every 12th note adds a bonus trill. Keep this: it is what makes a long shot feel like a pinball table.
+- Everything runs into one limiter (`sndOut`). Do not connect a sound straight to `AC.destination`, and do not use the game's seeded `R()` for sounds.
+
+## Who did what: wave summary and end screen (2 Jan 2027, Joshua)
+`G.wv` (this wave) and `G.tot` (the run, saved) count damage by hero and source, healing, blocked damage and what hurt the team: `tally`, `tallyIn`. `sumSheet` draws both screens; change it once and both change. It fits as many rows as the window holds, the rest become "Everything else". Versus keeps its own board.
+- `dmgPop`: the turn's damage, dropping from the top edge of the screen.
+- `relicAsk`: a relic bought with the last pick opens the relic row over the choice of fights, so its order can be set first. The choice of fights also has a Relics button.
+
+## Pictures that are not here yet
+Test `im.ok`, never `im.complete`: until its file arrives a picture from `pic()` is a complete 1x1 see-through dot. Baking that dot into `litC` made balls invisible for the rest of the session (fixed 2 Jan 2027).
