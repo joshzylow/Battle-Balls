@@ -422,3 +422,6 @@ Character/skill/weapon/relic art moved out of `index.html` into `art/*.js` (`win
 
 ## Full art + profile pics for all 32 heroes (2 Jan 2027, GameGen, Josh approved the Goku/Luffy/Gojo/Raiden test)
 Cutout splash full art (irregular silhouette, environment built in, magenta-keyed, 768px) in `art/fullart-a.js`/`fullart-b.js` (`ICONS.fullart`), profile pics (head-and-shoulders, flat hero-coloured background, 448px) in `art/profiles.js` (`ICONS.profiles`). Wiring: full art in hero selection portrait, legend-join reveal and the character click panel; profile pics on shop hero cards, shop give-to portraits, battle-bar portraits and codex heroes. Ball sprites unchanged in arena/menu showcase. Sheets at `~/workspace/game-assets/fullart-test/`.
+
+## Hero select taps (2 Jan 2027, Joshua: the full art was laggy)
+`heroSheet()` draws the sheet once per set of offers, with all three full arts stacked in `.ph` and only `.on` visible. A tap changes the text, colour, tile and `.on` in place (`.picked` runs the small motion). Do not go back to redrawing the sheet on a tap: the picture and panel blinked out and faded in each time. `warmArt()` unpacks the next three arts ahead; loading all 32 on start did not help, because loading is not unpacking. The first three of a run are drawn while the menu is up (`drawPool`).
