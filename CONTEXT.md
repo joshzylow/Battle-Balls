@@ -448,7 +448,7 @@ Every picture is its own file: `art/img/<group>/<name>.webp`. Groups: `chars`, `
 - Order: the cover `#pickLoad` is in the page's own HTML and lifts when the first four menu faces are here. Then the next draft's nine heroes, then the rest six at a time (`artRest`). Full art outside the draft is fetched for the team and for legend cards in the shop only.
 - `artGate()` looks at each new fight, shop or fight choice before it is painted, and `hold()` covers it if a picture it needs is missing. Solo fights wait under the cover, rooms do not.
 - The archive is filled when it is opened.
-- **Menu faces**: `FACE_X` and `FACE_Y` are the middle of each face in the sprite (share of width and height), so every face sits in the middle of its stripe at one eye level. A redrawn sprite needs its two numbers checked.
+- **Menu heroes** (2 Jan 2027, Joshua: faces centred and level, feet level, scaled to fit): `FACE_X`, `FACE_Y` (middle of the face) and `FOOT_Y` (lowest point of feet or seat, without effects) are shares of the sprite's width and height. Every hero is scaled so face and feet are `--D` apart, which puts all faces on one line and all feet on another. Change `--D` to make them all bigger or smaller; never give the menu sprites one fixed size. A redrawn sprite needs its three numbers checked.
 
 ## Shop text in pages (2 Jan 2027, Joshua: no scrolling down in the shop; extras on pages you swipe to)
 The shop's middle window (`.dp`) never scrolls up and down. `lootPages()` gives the open card as pages (Effect, then Levels, Fusion, Combos, Works with, Tag or Weapon when there is something to say) and `layPages()` lays them side by side with tabs below. The Fusions screen uses the same.
