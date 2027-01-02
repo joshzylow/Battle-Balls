@@ -451,9 +451,11 @@ Every picture is its own file: `art/img/<group>/<name>.webp`. Groups: `chars`, `
 - **Menu heroes** (2 Jan 2027, Joshua: feet on one line, whole bodies the same height, heads may differ in height, centred in the stripe): `TOP_Y` (top of the head, hair or hat), `FOOT_Y` (lowest point of feet or seat) and `BODY_X` (middle of the painted body) are shares of the sprite. Every body is `--H` tall and stands on one line; change `--H` to make them all bigger or smaller, never give the sprites one fixed size. On PC the three stripes sit to the right of the buttons so no hero is behind the logo. A redrawn sprite needs its three numbers checked.
 
 ## Shop text in pages (2 Jan 2027, Joshua: no scrolling down in the shop; extras on pages you swipe to)
-The shop's middle window (`.dp`) never scrolls up and down. `lootPages()` gives the open card as pages (Effect, then Levels, Fusion, Combos, Works with, Tag or Weapon when there is something to say) and `layPages()` lays them side by side with tabs below. The Fusions screen uses the same.
+The shop's middle window (`.dp`) never scrolls up and down. `lootPages()` gives the open card as pages (Effect, then Levels, Fusion, Combos, Works with, Tag or Weapon when there is something to say) and `layPages()` lays them side by side with tabs above. The Fusions screen uses the same.
 - What is too tall for a page gets slightly smaller text, then moves, last part first, to the page named in `sp`, or to a second page of the same name. So put the most important part first, and never add `overflow:auto` here.
 - The page stays the same when another hero is tapped and goes back to Effect on another card. Someone only watching a co-op shop can turn pages too.
+- The description sits in its own box (`.pg>p`). Under the name it says only "Uncommon Skill" or "Uncommon Weapon". A weapon's box starts with its skill's name in violet; a trigger other than a tap follows in pale gold (`whenOf`). A short window hides the dots, as the tabs say the same.
+- `layPages()` also draws the wave summary and the end screen, which pass no head. Find its parts by class, never by position, and look at all three screens after changing it.
 - Older notes about "More info" in the shop no longer apply. The hero and skill pop-ups still have it.
 
 ## Sound (2 Jan 2027, Joshua: pinball and pachinko, but soft)
