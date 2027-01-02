@@ -456,14 +456,16 @@ The shop's middle window (`.dp`) never scrolls up and down. `lootPages()` gives 
 - The page stays the same when another hero is tapped and goes back to Effect on another card. Someone only watching a co-op shop can turn pages too.
 - Older notes about "More info" in the shop no longer apply. The hero and skill pop-ups still have it.
 
-## Sound (2 Jan 2027, Joshua: pinball, pachinko, arcade)
-No sound files. `SND` lists every sound as a small recipe built from `SB` (struck steel, pin click, coil thunk, hiss, tone); each is rendered once into a buffer (`sndWarm`, after the first tap) and then only played. `sfx(name, x)`: x is the place on the arena, for left and right.
-- Every wall bounce and crash in a shot rings the next note up a five-note scale (`sndStep`); a new shot starts at the bottom; every 12th note adds a bonus trill. Keep this: it is what makes a long shot feel like a pinball table.
-- Everything runs into one limiter (`sndOut`). Do not connect a sound straight to `AC.destination`, and do not use the game's seeded `R()` for sounds.
+## Sound (2 Jan 2027, Joshua: pinball and pachinko, but soft)
+No sound files. `SND` lists every sound as a small recipe built from `SB` (struck steel, pin, coil, heavy thud, blade, hiss, voice); each is rendered once into a buffer (`sndWarm`, after the first tap) and then only played. `sfx(name, x, len)`: x is the place on the arena, for left and right; len is how long a rail ride lasts.
+- Keep it quiet. Joshua called the first, louder set "way too annoying". What happens most often is the softest, a busy moment lowers everything (`sndBusy`), and the whole mix goes through a low-pass and a limiter (`sndOut`). Never connect a sound straight to `AC.destination`, and never use the game's seeded `R()` for sounds.
+- Bounces still ring softly up a five-note scale within a shot, up to the tenth.
+- Skills: `SK_SND` gives a skill its own sound (rumble, baby, boom, beam, ice and so on), played by `pop` when it fires. A new skill without an entry plays two soft notes. Golden babies cry again while they live.
+- Phone speakers carry little below about 300 Hz, so every deep sound also needs a part above that.
 
 ## Who did what: wave summary and end screen (2 Jan 2027, Joshua)
 `G.wv` (this wave) and `G.tot` (the run, saved) count damage by hero and source, healing, blocked damage and what hurt the team: `tally`, `tallyIn`. `sumSheet` draws both screens; change it once and both change. It fits as many rows as the window holds, the rest become "Everything else". Versus keeps its own board.
-- `dmgPop`: the turn's damage, dropping from the top edge of the screen.
+- `dmgPop`: the turn's damage, in its own tab (`#dmgFx`) beside the relic tab (`#rowFx`) at the bottom of the arena; both sit in `#fxTabs`.
 - `relicAsk`: a relic bought with the last pick opens the relic row over the choice of fights, so its order can be set first. The choice of fights also has a Relics button.
 
 ## Pictures that are not here yet
