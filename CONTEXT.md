@@ -440,6 +440,7 @@ Looks and rules are unchanged: same seeded fights gave the same positions and he
 ## Art files (2 Jan 2027; replaces every older note about `art/*.js` bundles, `window.__ART` and pictures inside index.html)
 Every picture is its own file: `art/img/<group>/<name>.webp`. Groups: `chars`, `fullart`, `profiles` (00 to 31, the hero's number in `CHARS`), `enemies` (00 to 15), `skills` (00 to 83, the skill's `icon`), `themed` and `themedSprites` (00 to 17, weapon icon and weapon in the arena), `fusions`, `relics`, `floors`, `elem`, `fx` (by id).
 - **To change a picture, overwrite its file** (same name, webp, see-through background where it has one now). Nothing in index.html changes. Browsers pick it up within 10 minutes.
+- Skill, fusion and relic pictures are 320 px WebP at quality 75 (Joshua agreed, 2 Jan 2027). Save new ones the same way. Other groups keep their size.
 - To add one: add the file, then raise the count or add the id in `ICONS` / `RELIC_IMG` at the top of the main script.
 - Never put pictures back into index.html or into `.js` files: the page would have to download them all before it starts.
 - Code that draws on a canvas gets pictures from `pic(path)` (or the lists `weaponImgs`, `elemArt`, `charImg(i)`...), never `new Image()`. `im.ok` says it is here; until then it is a see-through dot. Failed files are tried again.
