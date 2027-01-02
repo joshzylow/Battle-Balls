@@ -280,7 +280,7 @@ const CHARS=[
 {name:'SpongeBob',skill:'Bubble Blower',desc:"Every bounce blows a bubble that drifts to enemies. It traps one and pushes back its turn. Allies who pop one heal 6%."},
 {name:'Guts',skill:'Berserker',desc:"Each crash fires his cannon arm: the enemy flies off and he kicks back up to speed, up to 4 times a shot. Once a wave he survives a killing blow."},
 {name:'Gandalf',skill:'You Shall Not Pass',desc:"Every other turn, a ring of light stands where he stops. Enemies who roll in are hurt, thrown back and lose their place in the order."},
-{name:'Lara Croft',skill:'Dual Pistols',desc:"Two pistols float around her. They fire ricochet shots as she rolls, and at any enemy who rolls past."},
+{name:'Lara Croft',skill:'Dual Wield',desc:"She wields her equipped weapon twice. Its basic attack strikes a second time; the weapon skill itself does not fire twice."},
 {name:'Frieren',skill:'Zoltraak',desc:"Every bounce leaves a magic circle, up to 6. When she stops, they all fire a beam through the enemies."},
 {name:'Edward Elric',skill:'Fullmetal Alchemy',desc:"Each crash raises a stone wall behind the enemy and throws it into the stone. The walls stay to bounce off."},
 {name:'Totoro',skill:'Launch Pad',desc:"Allies who bump him launch off at full speed. Every bounce drops an acorn that heals an ally 6% and speeds them up."},
@@ -1729,7 +1729,7 @@ function ring(e,r,color){boom(e.x,e.y,r,color)}
 function multi(e,o,n,gap,amt,id){for(let i=0;i<n;i++)G.scheduled.push({t:i*gap,src:e,tgt:o,amount:amt,label:id,last:i===n-1})}
 function throwShot(e,t,o){const a=Math.atan2(t.y-e.y,t.x-e.x)+(o.off?o.off*.7:0);G.shots.push(Object.assign({src:e,x:e.x+Math.cos(a)*(e.r+6),y:e.y+Math.sin(a)*(e.r+6),vx:Math.cos(a)*o.speed,vy:Math.sin(a)*o.speed,t:0,hit:{},bounces:0,a},o))}
 function weaponHit(e,o,mult=1){
-  const dealt=damage(e,o,wDmg(e)*mult*(BM()&&isP(e)?BAL.bWpn:1),'weapon');if(!dealt)return;
+  const dealt=damage(e,o,wDmg(e)*mult*(BM()&&isP(e)?BAL.bWpn:1),'weapon');if(!dealt)return;if(isHero(e)&&e.char===27&&!o.dead)damage(e,o,wDmg(e)*mult*(BM()&&isP(e)?BAL.bWpn:1),'weapon');
   if(isHero(e)&&has('tooth'))e.hp=Math.min(e.maxhp,e.hp+dealt*rows('tooth').reduce((a,r)=>a+rv('tooth',r.lv),0));
   if(e.hits<30)e.hits++;
   if(skillLv(e,'chakradrain'))e.hp=Math.min(e.maxhp,e.hp+dealt*.16*skillLv(e,'chakradrain'));
@@ -2916,9 +2916,7 @@ stepMore=(f=>(e,dt)=>{f(e,dt);if(e.dead)return;const act=G.phase==='roll'&&actin
     /* enemies rolling into a bubble shield bounce off it */
     for(const p of G.props)if(p.kind==='dome'&&p.owner.team!==e.team){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,vn=(e.vx*dx+e.vy*dy)/d;if(d<p.r+e.r&&d>p.r-12&&vn<0){e.vx-=1.85*vn*dx/d;e.vy-=1.85*vn*dy/d;e.x=p.x+dx/d*(p.r+e.r);e.y=p.y+dy/d*(p.r+e.r);keepIn(e);if(!(e.domeT>G.time)){e.domeT=G.time+.3;ring(p,p.r,'#7fd0f5');floatText(p.x,p.y-p.r,'DROP SHIELD','#a5e6ff')}}}
     if(e.guon>0&&spd(e)>80)for(const o of foesOf(e)){const k='g'+o.id;if(!(e.hitCd[k]>0)&&far2(e,o)<e.r+o.r+30){e.hitCd[k]=.55;damage(e,o,pow(6,5,skillLv(e,'guon')),'hit','guon')}}}
-  /* Lara: both pistols float round her and shoot while she rolls, and at whoever rolls past */
-  if(isHero(e)&&e.char===27&&G.phase==='roll'&&!G.ending&&LATE()<4){e.gunT=(e.gunT||0)-dt;if(e.gunT<=0){const o=act?seen(e):G.mover&&G.mover.team!==e.team&&!(G.mover.hid>0)&&far2(e,G.mover)<230&&clear(e,G.mover)?G.mover:null;if(o){e.gunT=act?.2:.45;e.gunN=(e.gunN||0)+1;const p=gunsOf(e)[e.gunN%2],a=angTo(p,o);e.gunR=G.time;slug(e,p.x+Math.cos(a)*14,p.y+Math.sin(a)*14,a,880,{kind:'slug',r:6,life:1.5,rico:2,dmg:tagDmg(act?8:6),skill:HERO})}}}
-})(stepMore);
+  })(stepMore);
 /* rico shots come off walls and cover. leech heals the shooter */
 stepShots=(f=>dt=>{const i=G.arena.inset||0;
   for(const s of G.shots)if(s.rico>0&&!(s.hold>0)){let n=0;const x=s.x+s.vx*dt*1.6,y=s.y+s.vy*dt*1.6,m=i+(s.r||8);if(x<m||x>W-m){s.vx*=-1;n=1}if(y<m||y>H-m){s.vy*=-1;n=1}if(!n&&!COVERLESS.has(s.kind)){const c=coverHit(x,y,(s.r||8)*.6);if(c){const vn=s.vx*c[0]+s.vy*c[1];if(vn<0){s.vx-=2*vn*c[0];s.vy-=2*vn*c[1];n=1}}}if(n){s.rico--;s.hit={};s.t=Math.max(0,s.t-.3);burst(s.x,s.y,'#ffe9a3',5,120)}}
@@ -2961,7 +2959,6 @@ shotFx=(f=>(g,s)=>{if(s.kind!=='blood')return f(g,s);const a=Math.atan2(s.vy,s.v
 function pistol(g,x,y,a,kick){g.save();g.translate(x-Math.cos(a)*kick*5,y-Math.sin(a)*kick*5);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);g.scale(1.6,1.6);poly(g,[[-9,0],[-2,0],[-5,13],[-12,12]]);ink(g,'#7a4a2a',1.9);g.beginPath();g.roundRect(-11,-6,28,8,2);ink(g,'#aab4c4',1.9);g.fillStyle='#e8eef6';g.fillRect(-9,-5,24,2.2);g.fillStyle='#3a4254';g.fillRect(3,-.5,11,1.8);if(kick>.35){star(g,24,-2,11,6,vR(3),LINE);star(g,24,-2,8.6,6,vR(3),'#ffd34d')}g.restore()}
 stateFx=(f=>(g,e)=>{f(g,e);const T=G.time,x=e.x,y=e.y,r=e.r,z=e.pz||{};
   if(isHero(e)){
-    if(e.char===27){const o=seen(e)||nearest(e,opponents(e));gunsOf(e).forEach((p,i)=>{glow(g,p.x,p.y,24,'255,220,130',.25);pistol(g,p.x,p.y,o?angTo(p,o):-Math.PI/2,(e.gunN||0)%2===i?clamp(1-(T-(e.gunR||-9))*7,0,1):0)})}
     if(e.char===4&&e.tr&&e.tr.length>2){const P=e.tr,n=P.length;for(const[w,c]of[[17,'#123f78'],[13,'#2f86e0'],[6.5,'#8fd6ff'],[2.4,'#ffffff']]){g.fillStyle=c;for(let i=0;i<n;i++){const q=.3+.7*(i+1)/n,o=Math.sin(i*.9+T*9)*4*q;dot(g,P[i][0]+o,P[i][1]-o,w*q);g.fill()}}for(let i=0;i<n;i+=3)star(g,P[i][0],P[i][1]-11*(i+1)/n,5,5,vR(i+(T*12|0)),'#eaffff')}
     if(z.g&&z.g.length)for(const o of opponents(e))if(z.g.includes(o.id)){const mx=(x+o.x)/2+Math.sin(T*9)*10,my=(y+o.y)/2-14;for(const[w,c]of[[13,'#7a2a0a'],[9,'#ff8a2a'],[3,'#ffe09a']]){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(mx,my,o.x,o.y);g.stroke()}vRing(g,o.x,o.y,o.r+5,'#ff9e3a',4,7,T*14)}
     if(e.char===9&&G.phase==='roll'&&acting(e)&&spd(e)>40)swirl(g,x,y,150,5,1.5,-T*5,'rgba(255,190,225,.5)',5);
@@ -3118,7 +3115,7 @@ function drawWeapon(e){
   if(w.stance==='held'||w.stance==='aimed'){
     const len=reachOf(e)*(1+.35*(e.stab||0))*S,vis=(e.weapon.len+BAL.reach)*(e.bankai>0?1.4:1)*(1+.35*(e.stab||0))*S,s=(vis-e.r*S*.55)/42,off=w.stance==='aimed'?-(e.recoil||0)*6:0,mid=vis-21*s+off,X=e.x*S,Y=e.y*S,c=Math.cos(e.angle),q=Math.sin(e.angle);
     if(w.stance==='held'&&!w.swing&&e.stun<=0||w.swing==='heavy'&&Math.sin(e.swT||0)>.4)vPen(g=>{g.globalAlpha=.62;slash(g,e.x,e.y,len/S,e.angle-.36,.72,9,p?'#fff3cf':'#ff9a8a');g.globalAlpha=.4;slash(g,e.x,e.y,len/S*.8,e.angle-.3,.6,6,p?'#fff3cf':'#ff9a8a')});
-    blitHi(im,X+c*mid,Y+q*mid,e.angle,s/6,Math.cos(e.angle)<0)}
+    blitHi(im,X+c*mid,Y+q*mid,e.angle,s/6,Math.cos(e.angle)<0);if(isHero(e)&&e.char===27)blitHi(im,X-c*mid,Y-q*mid,e.angle+Math.PI,s/6,Math.cos(e.angle)>0)}
   else if(w.stance==='hover'){const h=hoverPos(e);if(e.dart>0)vPen(g=>streak(g,h.x,h.y,Math.atan2(h.y-e.y,h.x-e.x),Math.min(70,dist(h,e)),7,'rgba(255,246,220,.75)'));blitHi(im,h.x*S,h.y*S,0,1/6)}
   else if(!e.away)blitHi(im,(e.x+Math.cos(e.angle)*(e.r+12))*S,(e.y+Math.sin(e.angle)*(e.r+12))*S,0,1/6);
 }
